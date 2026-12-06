@@ -76,6 +76,6 @@ terms.
 
 ## License
 
-Open source under the [MIT License](./LICENSE): use, change and share it freely, including commercially. Copies keep
-the license's copyright line, which names Michael Frenchik as the founder of RHE. [`CREDITS.md`](./CREDITS.md)
-lists RHE's founder and the supporting works; please keep it with copies and derivative works.
+Open source under the [Apache License 2.0](./LICENSE). You may use, change and share it, including commercially.
+Copies and derivative works keep the [`NOTICE`](./NOTICE) file, which carries the credit to Michael Frenchik as the
+founder of RHE and the credits to the supporting works.
