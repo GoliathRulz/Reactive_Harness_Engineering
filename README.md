@@ -57,5 +57,25 @@ in a Chromium-based browser.
 ## Credit
 
 Reactive Harness Engineering (RHE) was founded by Michael Frenchik, who conceived it on November 24, 2026. RHE, the
-Reactor, seeds, driving statements and requirements channels are his concepts. Outside sources are cited with APA
-references in each document.
+Reactor, seeds, driving statements and requirements channels are his concepts.
+
+## Supporting works
+
+RHE and this package build on open standards and open work, credited here and cited with APA references in each
+document. Their text is not copied here beyond short attributed quotations and summaries; each stays under its own
+terms.
+
+- **NIST SP 800-63B-4** (National Institute of Standards and Technology, 2025): passwords, passcodes, two-factor and
+  session rules.
+- **OWASP Cheat Sheet Series** (OWASP Foundation, CC BY-SA 4.0): authentication, authorization, multifactor
+  authentication, password storage and secrets management.
+- **OWASP ASVS 5.0.0** (OWASP Foundation, 2025): application security verification.
+- **DMN 1.5** (Object Management Group, 2024): the decision-table hit policies the Reactor uses.
+- **Harness engineering** (Rizzi, 2026, Red Hat Developer): the practice RHE adds to.
+- **Rete** (Forgy, 1982): the classic rules-engine matching method, cited as the one RHE deliberately does not use.
+
+## License
+
+Open source under the [Apache License 2.0](./LICENSE). You may use, change and share it, including commercially.
+Copies and derivative works keep the [`NOTICE`](./NOTICE) file, which carries the credit to Michael Frenchik as the
+founder of RHE and the credits to the supporting works.
