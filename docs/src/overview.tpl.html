@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rules management for an AI harness</title>
+<link rel="stylesheet" href="brochure.css">
+<style>
+.cover { --c1:#14324a; --c2:#1f5a6e; --c3:#1f8a70; }
+.grid2 .card p, .grid3 .card p { font-size: 9.3pt; line-height: 1.4; }
+.files .card h3 code { font-size: 10pt; }
+.num { font-weight: 700; color: var(--a1); }
+table.sec { font-size: 8.7pt; } table.sec td, table.sec th { padding: 1.5mm 2mm; } table.sec td:first-child { white-space: nowrap; font-weight: 600; }
+.refs p { font-size: 8.8pt; padding-left: 6mm; text-indent: -6mm; margin-bottom: 2mm; }
+.credit { font-size: 9pt; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 3mm; margin-top: 5mm; }
+pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); border: 1px solid var(--rule); border-radius: 2mm; padding: 3mm; white-space: pre-wrap; margin: 2mm 0 4mm; break-inside: avoid; }
+@page { @bottom-left { content: "Rules management for an AI harness, version 1.0.0"; font-family: Helvetica, Arial, sans-serif; font-size: 8pt; color: #5b6577; } }
+</style></head>
+<body>
+
+<div class="cover">
+  <svg class="deco" viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="2">
+    <rect x="20" y="20" width="160" height="160" rx="14"/><path d="M45 60h110M45 90h110M45 120h80M45 150h60"/>
+    <circle cx="160" cy="150" r="18" fill="#fff"/></g></svg>
+  <div class="kicker">Rules package, version 1.0.0, December 2026</div>
+  <h1>Rules management for an AI harness</h1>
+  <p class="sub">How any project gives its AI agents a structured, lean and secure rule set: what the package does, how
+    the rules work, and the process it leaves running in your harness.</p>
+  <div class="big">
+    <div><b>71</b><span>baseline rules in 9 areas, each with an id and a holder</span></div>
+    <div><b>38</b><span>of them on accounts, two-factor, passwords, passcodes and secrets</span></div>
+    <div><b>4</b><span>files to hand your AI: start, rules, organizer, check script</span></div>
+    <div><b>6</b><span>steps from first analysis to a harness kept up to spec</span></div>
+  </div>
+  <p class="foot">Project-agnostic: no product, host or vendor assumed. Security rules follow NIST SP 800-63B-4 and the
+    OWASP Cheat Sheet Series, cited on every rule. Reactive Harness Engineering (RHE) founded by
+    Michael Frenchik. A person decides at every point marked HUMAN in the diagrams.</p>
+</div>
+
+<section>
+  <h2><small>The short answer</small>What this package does</h2>
+  <p class="lead">You give your AI coding agent four files. It analyzes your harness for rule structure, security and
+    speed, reports what it found, asks you a short series of questions about what you want to fix, and turns your
+    answers into a plan you approve. After that, every change in your project follows one lean rule set that an agent
+    can read in a fraction of the words, with the mechanical rules checked by a script instead of memory.</p>
+  <div class="grid2">
+    <div class="callout"><h3>The problem it solves</h3><p>A harness collects rules faster than anyone can remember
+      them. Rules held only by documents get missed, and an agent that re-reads every document for every change burns
+      tokens and time. Copies of the same rule drift apart, and security rules get traded for speed without anyone
+      deciding to.</p></div>
+    <div class="callout warm"><h3>The four goals, in order</h3><p><b>1 Security</b> is never reduced. <b>2
+      Quality:</b> every rule still applies when it should. <b>3 Speed:</b> the line never waits on rule reading.
+      <b>4 Tokens:</b> the fewest words read per task. A saving on a later goal that costs an earlier one is refused.</p></div>
+  </div>
+</section>
+<section class="newpage">
+  <h2><small>The package</small>What each file does</h2>
+  <p>Put the four files in your repository (for example under <code>rules/</code>), open your AI coding agent at the
+    top of the repository, and paste one line:</p>
+<pre>Read rules/START-HERE.md and follow it exactly. Start with Step 1.</pre>
+  <div class="grid2 files">
+    <div class="card"><div class="badge b3">1</div><h3><code>START-HERE.md</code>: the input</h3><p>The instructions
+      your AI follows first. It takes stock of the repository (read only), analyzes it through three lenses, writes
+      <code>HARNESS-ASSESSMENT.md</code>, interviews the owner in rounds of at most three questions, records the answers
+      in <code>DECISIONS.md</code>, and writes <code>RULES-PLAN.md</code>. Nothing is built until the owner approves
+      the plan.</p></div>
+    <div class="card"><div class="badge b1">2</div><h3><code>GENERIC-RULES.md</code>: the baseline</h3><p>71 rules in
+      9 areas: working with agents (W), the pipeline and spending (P), checks (T), accounts and access (A), two-factor
+      (M), passwords and passcodes (C), secrets and sessions (S), documents (D), where work runs (R). Each rule has an
+      id, a holder tag and, for security, its source. Ends with a done-checklist.</p></div>
+    <div class="card"><div class="badge b5">3</div><h3><code>RULE-ORGANIZER.md</code>: the structure</h3><p>How rules
+      are filed, shaped (one sentence title, 1,600 character cap, one home), indexed, read in the cheapest order,
+      added without merge conflicts, merged, retired and promoted to checks; the rules engine with its seed and driving
+      statements; the guards that keep lean from becoming weak; the weekly score.</p></div>
+    <div class="card"><div class="badge b2">4</div><h3><code>rules-check.mjs</code> and <code>INDEX.md</code></h3><p>A
+      dependency-free script for the precheck. It checks every rule has a unique id and a holder tag, stays under the
+      cap and uses no em or en dashes; it writes the one-line index and fails when the index is stale. On this
+      package: 71 rules, 47 marked to be held by checks.</p></div>
+  </div>
+</section>
+
+<section class="newpage">
+  <h2><small>The process</small>From first look to a harness kept up to spec</h2>
+  <p>The owner pastes one line into their AI agent: <code>Read rules/START-HERE.md and follow it exactly.</code> The
+    agent then runs six steps. It may change no file but its three reports until the owner approves the plan, it never
+    prints a secret it finds, and every finding names its evidence or is marked Unknown.</p>
+  {{D1}}
+  <table>
+    <thead><tr><th>Step</th><th>What the AI does</th><th>Where the owner comes in</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1 Take stock</td><td>Lists the agent instruction files, rules, gate, local checks, tests, deploy,
+        sign-in code, secret handling, third-party code and run records. About ten minutes of reading.</td><td>None.</td></tr>
+      <tr><td class="k">2 Analyze</td><td>Gives each of the 71 rules a status: Met, Partly, Missing, Not applicable or
+        Unknown, with evidence. Lens A: the rules engine. Lens B: security. Lens C: tokens, speed and cost.</td><td>None.</td></tr>
+      <tr><td class="k">3 Assessment</td><td>Writes a report of about three pages: summary, secrets found (place only),
+        a scorecard per area, findings ordered security first, unknowns.</td><td>Reads the summary.</td></tr>
+      <tr><td class="k">4 Interview</td><td>Asks up to 14 questions in four rounds: goals and limits, security scope,
+        optimization, adopting the rules. Each has options, a recommendation and a default.</td><td>Answers; "your call"
+        takes the recommendation, recorded as a default.</td></tr>
+      <tr><td class="k">5 Plan</td><td>An ordered list of small changes: exposed secrets, security gaps, rules layout,
+        precheck and gate, measurement, then the engine seed.</td><td>Approves all, some or none. Nothing is built
+        before.</td></tr>
+      <tr><td class="k">6 Build and keep</td><td>One change at a time; every fail and fix becomes a rule file; the
+        assessment is rerun on the owner's schedule.</td><td>Approves anything that changes the goal or cannot be undone.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="newpage">
+  <h2><small>How the rules work</small>One shape, one home, one line in the index</h2>
+  <p>Every rule has the same shape, so an agent can find it, a script can check it and a reviewer can tell whether it is
+    enforced:</p>
+<pre>- **S-4. Session secrets are random, scoped and short-lived.** At least 64 random bits; cookies Secure,
+  HttpOnly and SameSite, for the fewest hosts and paths; not in browser local storage; erased at sign-out.
+  [NIST 800-63B-4 sec. 5] *Holds it:* [check].</pre>
+  <div class="grid3">
+    <div class="card tint"><h3>Id and title</h3><p>An area letter and a number that is never reused. The bold title is
+      the whole rule in one sentence: it is all the index shows.</p></div>
+    <div class="card tint"><h3>Holder tag</h3><p><b>[check]</b> a script or test enforces it; <b>[doc]</b> only
+      documents and reviewers; <b>[none]</b> an open gap. Turning [doc] into [check] means one less rule to remember.</p></div>
+    <div class="card tint"><h3>Source and cap</h3><p>Rules that rest on a standard cite it, and the standard wins when it
+      changes. 1,600 characters at most: a longer rule is two rules.</p></div>
+  </div>
+  <h3 style="margin-top:5mm">The reading order, where the tokens are saved</h3>
+  {{D2}}
+  <p>On one large real project the one-line index measured 156 KB against 1.53 MB of full rule text, so reading the
+    index lines first cut the words read before a task to about a tenth (measured on that project's files; your ratio
+    will differ). The rules engine cuts it further by naming the rules that apply to a change.</p>
+</section>
+<section class="newpage">
+  <h2><small>How the rules work</small>The life of a rule</h2>
+  <p class="lead">Rules grow from what the project pays for. Every failure and every fix becomes a rule in the same
+    change, so the next agent does not pay for it again; and every rule moves, over time, from a document an agent
+    must remember to a check that holds it.</p>
+  {{D3}}
+  <div class="grid2">
+    <div class="card"><h3>Adding without conflicts</h3><p>A change adds its new rule as a file of its own,
+      <code>rules/new/&lt;ID&gt;.md</code>, never as lines at the top of a shared log. A scheduled fold (weekly is the
+      default) moves new files into <code>RULES.md</code> and rebuilds the index, so two changes never edit the same
+      lines.</p></div>
+    <div class="card"><h3>Merging and retiring</h3><p>Two rules that say the same thing become one, and the other id
+      says "Merged into X-n". A rule whose subject is gone is retired by a reviewed change with its reason. Security
+      rules are retired only by the owner.</p></div>
+    <div class="card"><h3>One copy</h3><p>Other files link a rule's id and never paste its text. Where copies drift,
+      the home in <code>RULES.md</code> wins.</p></div>
+    <div class="card"><h3>Lean, never weak</h3><p>An index line is a pointer, not a substitute: the agent acts on the
+      full text. A rule is never shortened by dropping its limit or its source, and every saving is measured before
+      and after.</p></div>
+  </div>
+</section>
+
+<section class="newpage">
+  <h2><small>The rules engine</small>Reactive Harness Engineering</h2>
+  <p class="lead">Reactive Harness Engineering (RHE), founded by Michael Frenchik, is added to this package as a
+    feature layered onto the rules process. It writes the rules that have a right answer as small decision tables. A rules engine, the Reactor, applies them the same way every time, in
+    milliseconds, and says why each rule applies. People decide everything else.</p>
+  {{D4}}
+  <div class="grid2">
+    <div class="card"><h3>Seed and driving statements</h3><p>A project starts from a seed of five rows: a conflict
+      marker is refused, a dirty tree proves nothing, a change to the gate's own configuration is an owner decision, a
+      private key in an added line is refused, and a change to sign-in or sessions sends the agent to the security
+      rules. One driving statement, rewritten in the owner's words, says what the engine pushes toward and what
+      measures it. Driving statements rank new rows; they never loosen one.</p></div>
+    <div class="card"><h3>Human in the loop</h3><ul class="tight">
+      <li>An ASK is answered only by a person, never by the engine or another agent.</li>
+      <li>Rows only add requirements; a row that skips a check is gate loosening (P-7).</li>
+      <li>Learning proposes; a person approves every new row.</li>
+      <li>Moving a step from advisory to acting is the owner's call, one step at a time, after a shadow period.</li></ul></div>
+  </div>
+  <p class="src">Phases: 0 catalog, 1 advisory, 2 shadow, 3 in the precheck, 4 promotion. Hit policies (collect,
+    first, unique) follow the DMN 1.5 decision-table standard.</p>
+</section>
+
+<section class="newpage">
+  <h2><small>Deep dive: Reactive Harness Engineering</small>The RHE enhancement process</h2>
+  <p class="lead">Reactive Harness Engineering (RHE) was founded by Michael Frenchik, who conceived it on November 24,
+    2026. In this package it is an additive feature: it layers onto harness engineering and the rules process,
+    adding requirements, reasons and measurements, and never removing a check, a rule or a review. The full account is
+    <code>RHE-DEEP-DIVE.md</code>.</p>
+  <div class="callout"><p><i>"Reactive and essentially optimized for speed, optimized for efficiency, optimized for
+    token usage ... self-regulating, self-learning, and self-improving. I want to call this reactive harness
+    engineering."</i> Michael Frenchik, founder of RHE, 2026-11-24</p></div>
+  {{D6}}
+  <p>The change loop names the rules that apply to a change and why, so an agent stops re-reading every rules document;
+    the gate still runs every check it would have run. The learning loop is where the harness improves: each approved
+    row moves one more rule from "remembered" to "held".</p>
+  <div class="grid2">
+    <div class="card"><h3>The additive guarantee</h3><ul class="tight">
+      <li>Rows only add requirements; a row that skips a check is gate loosening.</li>
+      <li>An ASK is answered only by a person.</li>
+      <li>Driving statements come only from people.</li>
+      <li>Learning proposes; people approve.</li>
+      <li>Advisory first; acting is the owner's call, one step at a time.</li></ul></div>
+    <div class="card"><h3>What RHE is not</h3><ul class="tight">
+      <li>Not a faster gate: deciding takes microseconds; the minutes are in the suites.</li>
+      <li>Not a suite chooser: proof of what each suite read decides that.</li>
+      <li>Not a replacement for judgement, and not autonomous.</li>
+      <li>Not a Rete engine (Forgy, 1982): a plain pass over hundreds of rows is fast enough.</li></ul></div>
+  </div>
+</section>
+
+<section class="newpage">
+  <h2><small>Deep dive: Reactive Harness Engineering</small>Additive by design, phase by phase</h2>
+  <table>
+    <thead><tr><th>The harness already has</th><th>RHE adds</th><th>What does not change</th></tr></thead>
+    <tbody>
+      <tr><td>A rules file and an index</td><td>Tables that name the rules for this change, with the reason</td><td>The rules file stays each rule's one home</td></tr>
+      <tr><td>Checks and a gate</td><td>Rows that add a STEP, READ, ASK or REFUSE before the push</td><td>Every suite still runs; RHE never skips one</td></tr>
+      <tr><td>A rule per failure</td><td>A score per row, and draft rows proposed from misses</td><td>A person approves every new rule and row</td></tr>
+      <tr><td>The owner's decisions</td><td>Driving statements that steer what the engine pushes toward</td><td>Only people write them; they never loosen a row</td></tr>
+      <tr><td>Chat threads where work starts</td><td>Requirements channels: seed, contract, reports, done</td><td>The owner approves the contract before any build</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Phase</th><th>What</th><th>Ends when</th><th>Human in the loop</th></tr></thead>
+    <tbody>
+      <tr><td class="k">0 Catalog</td><td>Sort document-only rules: mechanical, trigger, judgement, not the engine's</td><td>The owner approves the first rows</td><td>Owner approves the catalog</td></tr>
+      <tr><td class="k">1 Advisory</td><td>Seed plus first rows; it prints; nothing depends on it</td><td>Its tests are green; no gate minutes added</td><td>Owner approves the build</td></tr>
+      <tr><td class="k">2 Shadow</td><td>Runs beside the precheck, logs what it would have held, never fails a run</td><td>7 days or 20 changes</td><td>A person reads every disagreement</td></tr>
+      <tr><td class="k">3 In the precheck</td><td>Prints its steps; only a REFUSE already enforced elsewhere may fail</td><td>Precheck stays fast; rollback recorded</td><td>Owner approves; harness owner reviews</td></tr>
+      <tr><td class="k">3b, 3c</td><td>Listens for events and scores rows; drafts rows from misses</td><td>A week of scores; a first batch judged</td><td>A person reads the score and each draft</td></tr>
+      <tr><td class="k">4 Promotion</td><td>Approved rows become the holders of their rules, one at a time</td><td>Document-only rules fall</td><td>Owner approves each promotion</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="newpage">
+  <h2><small>The security baseline</small>Accounts, two-factor, passwords and passcodes</h2>
+  <p>38 of the 71 rules are security rules, and they are the first thing the assessment checks and the first thing the
+    plan fixes. Every number below comes from the cited source, read on 2026-12-06. Where two-factor "applies" is
+    settled in the interview, starting from the recommendation below; a dropped security rule is recorded with the
+    owner's reason, never silently.</p>
+  <table class="sec">
+    <thead><tr><th>Topic</th><th>The rule, in short</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Access</td><td>Deny by default; the server checks a capability on every request; least privilege,
+        reviewed for privilege creep (A-1, A-2).</td><td>OWASP Authorization</td></tr>
+      <tr><td>Accounts</td><td>One named holder each; separate credentials for people, agents and runners; join by a
+        one-time code; leavers out at once; an audit log that is never trimmed (A-3 to A-5, A-10).</td><td>Practice;
+        OWASP Authentication</td></tr>
+      <tr><td>Sign-in</td><td>One generic error; throttle per account and address, never above 100 consecutive
+        failures per authenticator; re-authenticate for sensitive changes (A-6 to A-8).</td><td>NIST 3.2.2; OWASP</td></tr>
+      <tr><td>Two-factor: who</td><td>Required for the owner, admins and anyone who can deploy, read secrets, move money
+        or see personal data; offered to all; enforced on every sign-in path (M-1, M-2).</td><td>OWASP MFA</td></tr>
+      <tr><td>Two-factor: how</td><td>No session before both factors; offer a phishing-resistant option (passkey or
+        security key) at AAL2, require it at AAL3; app codes used once, current step plus at most one before, key of
+        112 bits or more; SMS restricted, email never a factor (M-3 to M-6).</td><td>NIST 2.2.2, 2.3.1, 3.1.3 to 3.1.5</td></tr>
+      <tr><td>Factor changes</td><td>Adding or removing a factor takes an existing one and notifies the holder on an
+        independent channel; recovery codes at setup (M-7, M-8).</td><td>NIST 4.1.2.1; OWASP MFA</td></tr>
+      <tr><td>Session timeouts</td><td>AAL2: 24 hours overall, 1 hour idle; AAL3: 12 hours overall, 15 minutes idle
+        (M-9).</td><td>NIST 2.2.3, 2.3.3</td></tr>
+      <tr><td>Passwords</td><td>15 or more characters alone, 8 or more with two-factor, allow 64 or more; no composition
+        rules or forced rotation; blocklist check; password managers and paste allowed; no hints or security questions
+        (C-1 to C-5).</td><td>NIST 3.1.1.2</td></tr>
+      <tr><td>Password storage</td><td>Argon2id (19 MiB, 2 iterations, parallelism 1) first; scrypt (N=2^17, r=8, p=1);
+        bcrypt cost 10 or more for legacy; PBKDF2-HMAC-SHA-256 at 600,000 where FIPS-140 applies (C-6).</td><td>OWASP
+        Password Storage</td></tr>
+      <tr><td>Passcodes (PINs)</td><td>An activation passcode is 4 or more characters (6 recommended, digits allowed),
+        stays on the device, and the device is disabled after at most 10 wrong tries (C-8).</td><td>NIST 3.2.10</td></tr>
+      <tr><td>One-time codes</td><td>Random, single use, short-lived, kept as a hash; out-of-band codes expire within
+        10 minutes; recovery codes carry 64 random bits or more (C-9, A-9).</td><td>NIST 3.1.3, 4.2</td></tr>
+      <tr><td>Secrets and sessions</td><td>Secrets only in the environment or a secrets manager, scanned for before
+        commit, shown once, rotated at once on suspicion; short-lived pipeline credentials; session secrets of 64 bits
+        or more in Secure, HttpOnly, SameSite cookies, erased at sign-out (S-1 to S-4).</td><td>OWASP Secrets
+        Management; NIST sec. 5</td></tr>
+    </tbody>
+  </table>
+
+</section>
+
+<section class="newpage">
+  <h2><small>The result</small>The everyday flow the rules leave in your harness</h2>
+  <p class="lead">Once the plan has landed, every change runs the same loop. The agent reads only the rules that apply,
+    the cheap checks run first on your own machine, the paid gate runs once, and every failure makes the rules
+    stronger. A person decides at each HUMAN point.</p>
+  {{D5}}
+  <div class="grid3">
+    <div class="card"><h3>Reliable</h3><p>The mechanical rules are held by checks and engine rows, so they apply the same
+      way every time; a red is fixed and proven, never retried to see.</p></div>
+    <div class="card"><h3>Fast and cheap</h3><p>Index-first reading, a local precheck, one paid run per ready change, and
+      passes reused only with proof that nothing they read changed.</p></div>
+    <div class="card"><h3>Secure</h3><p>Security suites run on every push; secrets never enter code or chat; gate
+      changes and loosening need the owner and a second reviewer.</p></div>
+  </div>
+  <h3 style="margin-top:5mm">The weekly score</h3>
+  <table>
+    <thead><tr><th>Number</th><th>What it watches</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Rules missed</td><td>Quality: found in review or after release</td></tr>
+      <tr><td class="k">Share held by checks</td><td>Fewer rules to remember</td></tr>
+      <tr><td class="k">Rule documents read per change</td><td>Tokens (from the agent's log, or an estimate marked as one)</td></tr>
+      <tr><td class="k">ASKs answered and their wait</td><td>Human in the loop, and speed</td></tr>
+      <tr><td class="k">Open security gaps</td><td>Security: none is tolerated without the owner's recorded reason</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="newpage refs">
+  <h2><small>Sources</small>References</h2>
+  <p>Forgy, C. L. (1982). Rete: A fast algorithm for the many pattern/many object pattern match problem. <i>Artificial
+    Intelligence, 19</i>(1), 17-37. https://doi.org/10.1016/0004-3702(82)90020-0</p>
+  <p>Frenchik, M. (2026). <i>Reactive harness engineering</i> [Unpublished concept and white paper]. Conceived
+    November 24, 2026.</p>
+  <p>Object Management Group. (2024). <i>Decision model and notation (DMN)</i> (Version 1.5).
+    https://www.omg.org/spec/DMN/1.5</p>
+  <p>OWASP Foundation. (n.d.-a). <i>Authentication cheat sheet</i>. OWASP Cheat Sheet Series. Retrieved December 6,
+    2026, from https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html</p>
+  <p>OWASP Foundation. (n.d.-b). <i>Authorization cheat sheet</i>. OWASP Cheat Sheet Series. Retrieved December 6,
+    2026, from https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html</p>
+  <p>OWASP Foundation. (n.d.-c). <i>Multifactor authentication cheat sheet</i>. OWASP Cheat Sheet Series. Retrieved
+    December 6, 2026, from https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html</p>
+  <p>OWASP Foundation. (n.d.-d). <i>Password storage cheat sheet</i>. OWASP Cheat Sheet Series. Retrieved December 6,
+    2026, from https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html</p>
+  <p>OWASP Foundation. (n.d.-e). <i>Secrets management cheat sheet</i>. OWASP Cheat Sheet Series. Retrieved December
+    6, 2026, from https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html</p>
+  <p>OWASP Foundation. (2025). <i>Application security verification standard</i> (Version 5.0.0).
+    https://github.com/OWASP/ASVS</p>
+  <p>Rizzi, M. (2026, April 7). Harness engineering: Structured workflows for AI-assisted development. <i>Red Hat
+    Developer</i>. https://developers.redhat.com/articles/2026/04/07/harness-engineering-structured-workflows-ai-assisted-development</p>
+  <p>Temoshok, D., Fenton, J., Choong, Y.-Y., Lefkovitz, N., Regenscheid, A., Galluzzo, R., &amp; Richer, J. (2025).
+    <i>Digital identity guidelines: Authentication and authenticator management</i> (NIST Special Publication
+    800-63B-4). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-63b-4</p>
+  <p class="src" style="padding-left:0;text-indent:0">NIST section numbers are those of the online edition
+    (pages.nist.gov/800-63-4), read on 2026-12-06; NIST published SP 800-63B-4 as final on July 31, 2025. When a
+    source is revised, the source wins: update the rule and the package version.</p>
+  <div class="credit"><b>Credits.</b> Reactive Harness Engineering (RHE) was founded by Michael Frenchik;
+    the Reactor, seeds, driving statements and requirements channels are his concepts, added here as a feature
+    layered onto harness engineering. "Harness engineering" as a term is from Rizzi (2026); the
+    decision-table hit policies are from DMN 1.5; Rete is cited as the matching method the engine deliberately does
+    not use, because a plain pass over a few hundred rows takes microseconds.</div>
+</section>
+
+</body></html>

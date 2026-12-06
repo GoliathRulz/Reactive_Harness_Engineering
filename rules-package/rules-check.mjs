@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// rules-check.mjs: lint a harness's rules files and build their one-line index. No packages; Node 18+.
+// Usage: node rules-check.mjs [--write | --check] [files...]
+//   files default to RULES.md (or GENERIC-RULES.md) plus new/*.md, in this script's folder.
+//   --write rebuilds INDEX.md; --check fails when INDEX.md is out of date. Exit 1 on any problem.
+// Rule shape: a line starting "- **ID. Title.**" (ID like W-7 or PRJ-12), continued by indented lines,
+// containing "*Holds it:* [check|doc|none]". Rules package 1.0.0, see RULE-ORGANIZER.md.
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, dirname, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const mode = args.includes('--write') ? 'write' : args.includes('--check') ? 'check' : 'lint';
+let files = args.filter((a) => !a.startsWith('--'));
+if (!files.length) {
+  const main = ['RULES.md', 'GENERIC-RULES.md'].map((f) => join(here, f)).find(existsSync);
+  if (main) files.push(main);
+  const nd = join(here, 'new');
+  if (existsSync(nd)) files.push(...readdirSync(nd).filter((f) => f.endsWith('.md')).sort().map((f) => join(nd, f)));
+}
+if (!files.length) { console.error('rules-check: no rules file found'); process.exit(1); }
+
+const CAP = 1600;
+const DASHES = /[\u2013\u2014]/;
+const START = /^- \*\*([A-Z][A-Z0-9]*-\d+)\. /;
+const TITLE = /^- \*\*[A-Z][A-Z0-9]*-\d+\. ([\s\S]+?)\*\*/;
+const problems = [];
+const rules = [];
+const seen = new Map();
+
+for (const file of files) {
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+  let area = '';
+  let cur = null;
+  const close = () => {
+    if (!cur) return;
+    const t = cur.text.match(TITLE);
+    cur.title = t ? t[1].replace(/\s+/g, ' ').trim().replace(/[.,:;]$/, '') : '(no bold title)';
+    rules.push(cur); cur = null;
+  };
+  lines.forEach((line, i) => {
+    if (DASHES.test(line)) problems.push(`${basename(file)}:${i + 1}: em or en dash`);
+    const h = line.match(/^## (.+)/);
+    if (h) { close(); area = h[1].trim(); return; }
+    const m = line.match(START);
+    if (m) {
+      close();
+      cur = { id: m[1], title: '', text: line, file: basename(file), line: i + 1, area };
+      return;
+    }
+    if (cur && /^\s{2,}\S/.test(line)) { cur.text += '\n' + line; return; }
+    close();
+  });
+  close();
+}
+
+for (const r of rules) {
+  const where = `${r.file}:${r.line} ${r.id}`;
+  if (seen.has(r.id)) problems.push(`${where}: id also used at ${seen.get(r.id)}`);
+  else seen.set(r.id, `${r.file}:${r.line}`);
+  const tag = r.text.match(/\*Holds it:\*\s*\[(check|doc|none)\]/);
+  if (!tag) problems.push(`${where}: no "*Holds it:* [check|doc|none]" tag`);
+  r.holder = tag ? tag[1] : '?';
+  if (r.text.length > CAP) problems.push(`${where}: ${r.text.length} characters, over ${CAP}`);
+}
+
+const out = ['# Rules: the index', '',
+  'Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: its id, what holds it',
+  '([check] a check enforces it, [doc] only a document or a reviewer, [none] nothing yet) and its rule.', ''];
+let last = null;
+for (const r of rules) {
+  if (r.area !== last) { out.push('', `## ${r.area}`, ''); last = r.area; }
+  out.push(`- ${r.id} [${r.holder}] ${r.title}`);
+}
+const index = out.join('\n').replace(/\n{3,}/g, '\n\n') + '\n';
+const indexPath = join(here, 'INDEX.md');
+if (mode === 'write') writeFileSync(indexPath, index);
+if (mode === 'check' && (!existsSync(indexPath) || readFileSync(indexPath, 'utf8') !== index)) {
+  problems.push('INDEX.md is out of date: run node rules-check.mjs --write');
+}
+
+const checks = rules.filter((r) => r.holder === 'check').length;
+console.log(`rules-check: ${rules.length} rules in ${files.length} file(s); ` +
+  `${checks} held by checks (${rules.length ? Math.round((100 * checks) / rules.length) : 0}%)` +
+  (mode === 'write' ? '; INDEX.md written' : ''));
+for (const p of problems) console.error('  ' + p);
+process.exit(problems.length ? 1 : 0);
