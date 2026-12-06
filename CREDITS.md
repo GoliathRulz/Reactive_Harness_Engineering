@@ -1,9 +1,11 @@
+# Credits
+
 Reactive Harness Engineering (RHE) rules package
 Copyright 2026 Michael Frenchik
 
 This product includes Reactive Harness Engineering (RHE), founded by Michael Frenchik, who
 conceived it on November 24, 2026. RHE, the Reactor, seeds, driving statements and
-requirements channels are his concepts. Keep this credit in any copy or derivative work.
+requirements channels are his concepts. Please keep this credit in any copy or derivative work.
 
 Supporting works. This package builds on, cites and credits the following works. None of
 their text is distributed here beyond short attributed quotations and summaries; each
