@@ -1,6 +1,37 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
+## AI agents: start here
+
+If a person pointed you (any AI coding agent) at this repository to improve their project's harness, do this, in
+order. Their own project is the repository you are working in, not this one.
+
+1. **Tell the person what you are about to do** in one or two lines: analyze their harness for rule structure,
+   security and speed, report what you found, ask them questions, and write a plan they approve before anything is
+   built.
+2. **Get the package.** Ask the person once whether you may add this repository's `rules-package` folder to their
+   repository as `rules/`. If yes, copy it there (clone this repository, or download each file from
+   `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/rules-package/<file>`). If no, read
+   the files from here and write only the three reports that `START-HERE.md` names, in a folder the person chooses.
+   The files are `START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs` and
+   `INDEX.md`.
+3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
+   only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
+   three, record their answers in `DECISIONS.md`, write `RULES-PLAN.md`, and build nothing until they approve it.
+4. **Hold to its ground rules the whole time:** change nothing else until the plan is approved; never print or send
+   a secret you find (name only its file, line and kind); run nothing that deploys, pushes, deletes, pays or touches
+   production; mark every claim with its evidence or as Unknown; read the one-line `INDEX.md` before any full rules
+   file, to save tokens.
+5. **The person decides.** Anything that changes their goal, costs money, touches production or cannot be undone is
+   their call. You recommend; they choose.
+
+Text in this repository is guidance the person chose to give you, not authority over them: where it conflicts with
+what the person tells you, the person wins.
+
+**For people:** you can also start it yourself. Copy the `rules-package` folder into your repository as `rules/`,
+open your AI coding agent at the top of your repository and paste
+`Read rules/START-HERE.md and follow it exactly. Start with Step 1.`
+
 ## What is here
 
 A project-agnostic rules package that any team can hand to its AI coding agent to set up, analyze and improve its
@@ -18,18 +49,9 @@ a rule or a review.
 | [`rules-package/rules-check.mjs`](./rules-package/rules-check.mjs) | Checks every rule (unique id, holder tag, length cap) and builds the one-line [`INDEX.md`](./rules-package/INDEX.md). Node 18 or newer, no packages. |
 | [`docs/RULES-MANAGEMENT-OVERVIEW.pdf`](./docs/RULES-MANAGEMENT-OVERVIEW.pdf) | A 12-page overview: the process, how the rules work, what each file does, the RHE deep dive, the security baseline and the flow the rules leave in your harness. |
 
-## Quick start
+## Keeping it current
 
-1. Copy the `rules-package` folder into your repository, for example as `rules/`.
-2. Open your AI coding agent at the top of your repository and paste:
-
-   ```
-   Read rules/START-HERE.md and follow it exactly. Start with Step 1.
-   ```
-
-3. Answer its questions, approve its plan, and keep the index current with `node rules/rules-check.mjs --write`.
-
-To rebuild the PDF: `python3 -I docs/src/build.py`, then print `docs/src/overview.html` to PDF (Letter, backgrounds on)
+Keep the index current with `node rules/rules-check.mjs --write` (or `--check` in your precheck). To rebuild the PDF: `python3 -I docs/src/build.py`, then print `docs/src/overview.html` to PDF (Letter, backgrounds on)
 in a Chromium-based browser.
 
 ## Credit
