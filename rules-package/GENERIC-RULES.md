@@ -1,0 +1,263 @@
+# Generic Rules: the baseline for any project's harness
+
+Version 1.0.0, 2026-12-06. Project-agnostic: no product, host or vendor is assumed.
+
+A harness is everything around the AI agents that build your software: the rules they read first, the checks that
+stand between a change and your users, the record of every run, and the habit of turning each failure into a rule.
+This file is the starting rule set. A new project starts at [`START-HERE.md`](./START-HERE.md), which has its AI
+analyze the harness against these rules and then ask the owner what to fix. Copy it into your repository as `RULES.md` (or keep the name), then add your own
+project rules with ids of your own. How the rules are filed, indexed and kept lean is in
+[`RULE-ORGANIZER.md`](./RULE-ORGANIZER.md).
+
+**How to read this file (and spend fewest tokens).** Do not read it top to bottom for every task. Read the one-line
+index (`INDEX.md`, made by `node rules-check.mjs --write`), pick the areas your task touches, then read only the full
+text of the rules you need. Run **Before you call it done** at the end of every task.
+
+**Every rule has the same shape:** an id, the rule in one sentence, why (where it is not obvious), and *Holds it:*
+with a tag: **[check]** a script or test enforces it, **[doc]** only this document and a reviewer hold it, **[none]**
+nothing named yet (an open gap). In this baseline the tag names the holder each rule *should* have; your
+project's assessment (`START-HERE.md`, Step 2) records whether it has it yet. A rule with a source names it in brackets; the full references are at the end.
+
+**The areas:** **W** working with AI agents and the owner; **P** the pipeline and its spending; **T** checks that
+hold; **A** accounts and access; **M** two-factor (multi-factor) sign-in; **C** passwords and passcodes; **S**
+secrets, sessions and supply chain; **D** documents and handoff; **R** where work runs.
+
+Words used: **the owner** is the person accountable for the project; **the gate** is the one required check run
+before a change reaches users; **the precheck** is the same checks run on your own machine first; **must** is a
+rule, **should** is a strong default you may depart from with a written reason.
+
+---
+
+## W. Working with AI agents and the owner
+
+- **W-1. Don't make stuff up.** Every number, rule and claim comes from the code, a check, an official source or the
+  owner, and says which. What was inferred is marked as inferred; what nobody measured is shown as "not measured".
+  *Holds it:* [doc] reviewer.
+- **W-2. "Verify" means run it.** Reading code does not settle a claim about behaviour. Run the check; if it cannot run
+  where you are, say which check did not run. *Holds it:* [doc] the pull request's evidence section.
+- **W-3. Do what was asked, and only that.** A problem seen outside the ask is written down and raised, not fixed on
+  the side. *Holds it:* [doc] reviewer.
+- **W-4. Default the small things, ask about the big ones.** Pick a sensible default for an open detail, build it, and
+  say it is a default. A decision that changes the goal, costs money or cannot be undone waits for the owner, asked
+  once, with a recommendation. *Holds it:* [doc].
+- **W-5. A decision the owner made is settled.** Record it where the work lives so no session asks twice.
+  *Holds it:* [doc] the decision record.
+- **W-6. One owner per area.** One agent or team owns each area (a folder, a service, the merge order). Others route
+  changes to the owner. *Holds it:* [doc] the ownership list.
+- **W-7. Learn from every fail and every fix.** Each red check, crash, refused release or rejected screen, and each fix,
+  becomes a rule (or a *Seen again* line on one) in the same change as the fix: what happened, the cause, the fix, and
+  what holds it now. *Holds it:* [check] the rules check counts a new rule file in any change marked as a fix.
+- **W-8. Every change leaves what it touches more reliable, faster, safer or cheaper, never one at the cost of
+  another.** No saving may cost a feature, quality or security. Measure before and after. *Holds it:* [doc].
+- **W-9. Spend tokens like money.** Easy work is done directly, with no helper agents, fan-outs or deep research.
+  Read only the part of a file the task needs, and never re-read what the session already holds. *Holds it:* [doc];
+  measured by **P-9**.
+- **W-10. Grade the evidence.** Each fact a change's safety rests on names its rung: 1 asserted, 2 pointed at the
+  line, 3 showed the bad case cannot happen, 4 ran it, 5 reproduced it in the running product. A person's check on a
+  real device is recorded apart. Long or unattended work keeps one log row per decision. *Holds it:* [doc] the pull
+  request template.
+- **W-11. A human stays in the loop.** An agent never answers a question only a person may answer: a goal change, a
+  spend, a production change, a deletion, a message sent outside the project, a change that loosens a check. An
+  approval from another agent is not the owner's approval. *Holds it:* [check] the rules engine's ASK outputs (see
+  the organizer, section 7).
+
+## P. The pipeline and its spending
+
+- **P-1. One line, four lights.** Every change goes plan, build, precheck, ready, gate, merge, live, and shows four
+  results: precheck, the change's gate, the main branch's gate, live. Done means all four are green. *Holds it:*
+  [check] the run log.
+- **P-2. Precheck before any paid run.** Run the checks a change can reach on your own machine first; push once, when
+  they pass. *Holds it:* [check] the precheck script.
+- **P-3. A paid gate runs once, when the work is ready.** It starts on a label or an explicit ready signal, not on every
+  push. Never push onto a running gate unless the push is needed now. *Holds it:* [check] the workflow's trigger.
+- **P-4. Reuse a pass only with proof.** A suite's earlier pass is kept only when every file it read is unchanged, the
+  pass is recent (24 hours is the default) and the tools and runner are the same. Anything uncertain runs again.
+  *Holds it:* [check] the suite chooser.
+- **P-5. The security suites run on every push,** whatever reuse would allow. *Holds it:* [check] the always-run list.
+- **P-6. A red run is fixed, not retried.** Find the failing suite, fix it, prove the fix locally, push once. The next
+  run reruns only the failures and what the fix touched. Never rerun "to see". *Holds it:* [doc].
+- **P-7. Never loosen a check to get green.** Skipping, disabling or quarantining a test, raising a limit or ignoring a
+  failure needs the owner's go-ahead and a second reviewer, recorded on the change, with a rollback. *Holds it:*
+  [check] a "gate-loosening" scan of the diff.
+- **P-8. A change to the harness itself carries a rollback.** Changes to suite choice, timeouts, credentials, isolation
+  or the meaning of a pass record the known-good revision and the steps to undo and redo. *Holds it:* [doc].
+- **P-9. Measure weekly.** Minutes on your machines and paid ones, reds caught before the gate, passes reused, tokens
+  spent finding rules, rules held only by documents. Write the numbers down. *Holds it:* [check] the run log's meters.
+- **P-10. A speed fault is an emergency.** A suite that runs without need, a run that never ends or a rerun that
+  repeats passed work is fixed first, by whoever finds it. *Holds it:* [doc].
+
+## T. Checks that hold
+
+- **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking
+  it. *Holds it:* [doc] reviewer.
+- **T-2. No fixed sleeps.** Wait for a condition with a timeout, never a fixed delay. *Holds it:* [check] a scan for
+  sleep calls in tests.
+- **T-3. Each suite starts clean and cleans up.** No suite reads what another left; each removes its temp folders,
+  browser profiles and processes, and a suite that leaves anything fails. *Holds it:* [check] the runner.
+- **T-4. A check run proves a commit only on a clean tree.** *Holds it:* [check] the precheck refuses a dirty tree.
+- **T-5. Every new suite is registered in the same change,** and a security suite joins the always-run list.
+  *Holds it:* [check].
+
+## A. Accounts and access
+
+- **A-1. Deny by default, and check on every request.** The server decides; the page only draws. Each route asks a
+  capability, never a role name, on every request. [OWASP Authorization] *Holds it:* [check] a route-coverage test.
+- **A-2. Least privilege.** Each account gets only the capabilities its job needs, and privileges are reviewed on a
+  schedule the owner sets for privilege creep. [OWASP Authorization] *Holds it:* [doc] the review record.
+- **A-3. One account, one named holder.** No shared logins. People, AI agents and runners get separate credentials,
+  each scoped to its own routes. *Holds it:* [doc].
+- **A-4. Join by invitation.** A new staff account starts from a one-time join code that expires, is shown once and is
+  kept only as a hash (rule **C-9**). *Holds it:* [check] the accounts test.
+- **A-5. Leavers are out at once.** Disabling an account ends all its sessions and keys immediately. *Holds it:*
+  [check].
+- **A-6. Sensitive changes ask for the current credentials again.** Changing a password, an email, a factor or a
+  privilege, and entering an admin mode, take a fresh sign-in or code. [OWASP Authentication; OWASP MFA] *Holds it:*
+  [check].
+- **A-7. Sign-in errors say nothing about which part was wrong.** One generic message for an unknown account, a wrong
+  password or a locked account, with similar response times. [OWASP Authentication] *Holds it:* [check].
+- **A-8. Throttle sign-in, without handing attackers a lockout.** Count failures per account as well as per address.
+  NIST's ceiling is 100 consecutive failures per authenticator; set yours lower. Give a locked-out person a safe way
+  back. [NIST 800-63B-4 sec. 3.2.2; OWASP Authentication] *Holds it:* [check].
+- **A-9. Recovery is never a back door.** Recovery codes carry at least 64 random bits, work once and are stored
+  hashed. Every recovery notifies the account holder. [NIST 800-63B-4 sec. 4.2] *Holds it:* [check].
+- **A-10. Every privileged change is in an audit log that is never trimmed,** with who, when, what and from where,
+  and never a secret, code or password. Sign-in failures and lockouts are logged and reviewed. [OWASP Authentication]
+  *Holds it:* [check].
+
+## M. Two-factor (multi-factor) sign-in
+
+- **M-1. Where two-factor applies.** It is required for the owner, admins, anyone who can deploy, read secrets, move
+  money or see personal data, and offered to every other user. [OWASP MFA] *Holds it:* [check] the capability table
+  marks which capabilities need it.
+- **M-2. Every sign-in path enforces it,** including an API, a mobile app or a command-line login. [OWASP MFA]
+  *Holds it:* [check].
+- **M-3. No session before the second factor.** A sign-in is complete only after both factors; no session is issued,
+  replaced or revoked before then. *Holds it:* [check].
+- **M-4. Offer a phishing-resistant option.** At NIST's AAL2 at least one phishing-resistant option (such as a passkey
+  or security key using WebAuthn) must be offered; at AAL3 it is required. A typed code (app or SMS) is not
+  phishing-resistant. [NIST 800-63B-4 sec. 2.2.2, 2.3.1, 3.2.5] *Holds it:* [doc].
+- **M-5. Authenticator-app codes (TOTP) done right.** Accept each code only once; give codes a defined lifetime;
+  accept the current time step and at most one before it; the shared key has at least 112 bits; keys are stored
+  encrypted and never shown again after setup; attempts are rate limited. [NIST 800-63B-4 sec. 3.1.4, 3.1.5; OWASP
+  MFA] *Holds it:* [check].
+- **M-6. SMS and voice codes are restricted; email is not a second factor.** If SMS is offered, also offer an
+  unrestricted option and tell people the risk. [NIST 800-63B-4 sec. 3.1.3] *Holds it:* [doc].
+- **M-7. Adding or removing a factor takes an existing factor,** and the holder is notified through a channel
+  independent of that change. [NIST 800-63B-4 sec. 4.1.2.1; OWASP MFA] *Holds it:* [check].
+- **M-8. Recovery codes are issued at setup** (rule **A-9**). [OWASP MFA] *Holds it:* [check].
+- **M-9. Sessions re-authenticate on time.** At AAL2: at most 24 hours overall and 1 hour idle (both should); at AAL3:
+  at most 12 hours overall (shall) and 15 minutes idle (should). [NIST 800-63B-4 sec. 2.2.3, 2.3.3] *Holds it:*
+  [check].
+
+## C. Passwords and passcodes
+
+- **C-1. Length, not tricks.** At least 15 characters when the password is the only factor, at least 8 when it is
+  part of multi-factor sign-in; allow at least 64. Count each Unicode code point as one character, and check the whole
+  password (never truncate). [NIST 800-63B-4 sec. 3.1.1.2] *Holds it:* [check].
+- **C-2. No composition rules and no scheduled changes.** Do not demand mixes of character types; do not force
+  periodic changes; do force a change on evidence of compromise. [NIST 800-63B-4 sec. 3.1.1.2] *Holds it:* [check].
+- **C-3. Refuse known-bad passwords.** Compare each new password against a blocklist of common, expected or breached
+  passwords. [NIST 800-63B-4 sec. 3.1.1.2] *Holds it:* [check].
+- **C-4. Let people use password managers.** Allow autofill and password managers (shall) and paste (should); allow
+  all characters, spaces and Unicode included. [NIST 800-63B-4 sec. 3.1.1.2; OWASP Authentication] *Holds it:*
+  [check] the sign-in page test.
+- **C-5. No hints and no security questions.** [NIST 800-63B-4 sec. 3.1.1.2] *Holds it:* [doc].
+- **C-6. Store only a salted, slow hash.** In order of preference: Argon2id (at least 19 MiB memory, 2 iterations,
+  parallelism 1), scrypt (N=2^17, r=8, p=1), bcrypt for legacy systems (work factor at least 10; 72-byte input limit),
+  PBKDF2-HMAC-SHA-256 with 600,000 iterations where FIPS-140 is required. Salt at least 32 bits. [OWASP Password
+  Storage; NIST 800-63B-4 sec. 3.1.1.2] *Holds it:* [check].
+- **C-7. Passwords travel only over an encrypted, authenticated channel** (TLS) for the sign-in page and every
+  signed-in page. [NIST 800-63B-4 sec. 3.1.1.2; OWASP Authentication] *Holds it:* [check] the security probe.
+- **C-8. Passcodes (PINs) that unlock a device or key.** An activation passcode is at least 4 characters (6
+  recommended; numbers only is fine), stays on the device, and the device is disabled after at most 10 consecutive
+  wrong tries. [NIST 800-63B-4 sec. 3.2.10] *Holds it:* [doc] (held by the authenticator you choose).
+- **C-9. One-time codes (join, invite, reset).** Random, good once, short-lived, kept only as a hash and shown once. A
+  code sent out of band expires within 10 minutes; a saved recovery code has at least 64 random bits. [NIST
+  800-63B-4 sec. 3.1.3, 4.2] *Holds it:* [check].
+
+## S. Secrets, sessions and supply chain
+
+- **S-1. Secrets live in the environment or a secrets manager,** never in code, a tracked file, a chat or a log. Scan
+  for them before each commit. [OWASP Secrets Management sec. 1, 8.1] *Holds it:* [check] a secret scan in the
+  precheck.
+- **S-2. A key is shown once, kept as a hash where only checked, revoked at once, rotated immediately on suspicion.**
+  [OWASP Secrets Management sec. 2.4] *Holds it:* [check].
+- **S-3. Pipelines get short-lived, narrow credentials.** No static bootstrap keys on runners where short-lived
+  tokens are possible; runtime secrets are fetched by the running service, not passed through the pipeline. [OWASP
+  Secrets Management sec. 3.2] *Holds it:* [doc].
+- **S-4. Session secrets are random, scoped and short-lived.** At least 64 random bits; cookies Secure, HttpOnly and
+  SameSite, for the fewest hosts and paths; not in browser local storage; erased at sign-out. [NIST 800-63B-4 sec. 5]
+  *Holds it:* [check].
+- **S-5. Pin outside code.** Each third-party library is served from your own origin, pinned by version and hash; a
+  new outside source needs the owner's yes. *Holds it:* [check] a pin check.
+- **S-6. The gate's own configuration is locked.** Its steps are pinned, its token is read-only, and a change to it is
+  an owner decision with a second reviewer (rule **P-7**). *Holds it:* [check].
+- **S-7. Tests never act on the real world.** No real post, payment, email or live-network call from a test; checks
+  refuse to run where a production marker is set. *Holds it:* [check].
+- **S-8. Everything a stranger can reach is bounded.** Every public route is rate limited, size limited and refuses
+  (never trims) when full, and keeps nothing it was not given. *Holds it:* [check].
+- **S-9. Every record about people can forget them,** and every log names how long it is kept and what removes it.
+  Audit, security and money records are never removed automatically. *Holds it:* [check].
+- **S-10. Security is never traded for speed or cost.** A saving that weakens a lock, a check or a limit is refused.
+  *Holds it:* [doc] reviewer; rule **P-7**.
+
+## D. Documents and handoff
+
+- **D-1. Every release updates its documents in the same change,** checked before the push. *Holds it:* [check] a
+  docs build that fails the precheck.
+- **D-2. One copy of each rule.** Other files point to it; where two copies differ, the named home wins. *Holds it:*
+  [check] the rules check.
+- **D-3. A change writes its notes, handoff and new rules as files of its own,** never lines at the top of a shared
+  log, and a scheduled fold merges them. No merge conflicts in shared logs. *Holds it:* [check].
+- **D-4. Checkpoint after every major step:** what was done, the evidence, what remains, the next action. It rides
+  the next code push. *Holds it:* [doc].
+- **D-5. Plain words.** Short sentences; exact screen and button names for anything a person must do; never ask for a
+  key in chat. *Holds it:* [doc].
+
+## R. Where work runs
+
+- **R-1. Work runs on the cheapest place that does it right:** your own machines first, paid runners only for the
+  gate. The live server never runs the checks. *Holds it:* [check] the production marker refusal.
+- **R-2. Long runs go where they fit,** and anything wasted (a duplicate, superseded or doomed run) is cancelled and
+  logged. *Holds it:* [doc].
+
+---
+
+## Before you call it done
+
+1. It does what was asked, and nothing that was not (W-3).
+2. Anything visible was looked at on a desktop and a phone, and shown to the owner (W-10).
+3. The precheck passed on this exact commit, on a clean tree, with nothing skipped (P-2, T-4).
+4. Nothing loosens a check, a limit or a lock; no secret is in a tracked file; every new public route is bounded
+   (P-7, S-1, S-8).
+5. Accounts, sign-in and sessions still meet sections A, M, C and S; a change to any of them ran the security suites.
+6. Every kept log names its keeping time (S-9).
+7. Documents are current (D-1), and every fail and fix met on the way is a rule file in this change (W-7).
+8. After deploy, all four lights are green (P-1).
+
+## References
+
+Temoshok, D., Fenton, J., Choong, Y.-Y., Lefkovitz, N., Regenscheid, A., Galluzzo, R., & Richer, J. (2025).
+*Digital identity guidelines: Authentication and authenticator management* (NIST Special Publication 800-63B-4).
+National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-63b-4
+
+OWASP Foundation. (n.d.-a). *Authentication cheat sheet*. OWASP Cheat Sheet Series. Retrieved December 6, 2026,
+from https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+
+OWASP Foundation. (n.d.-b). *Authorization cheat sheet*. OWASP Cheat Sheet Series. Retrieved December 6, 2026, from
+https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+
+OWASP Foundation. (n.d.-c). *Multifactor authentication cheat sheet*. OWASP Cheat Sheet Series. Retrieved December
+6, 2026, from https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+
+OWASP Foundation. (n.d.-d). *Password storage cheat sheet*. OWASP Cheat Sheet Series. Retrieved December 6, 2026,
+from https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+
+OWASP Foundation. (n.d.-e). *Secrets management cheat sheet*. OWASP Cheat Sheet Series. Retrieved December 6, 2026,
+from https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+
+OWASP Foundation. (2025). *Application security verification standard* (Version 5.0.0). https://github.com/OWASP/ASVS
+
+NIST section numbers are those printed in the online edition (pages.nist.gov/800-63-4), read on 2026-12-06. NIST
+published SP 800-63B-4 as final on July 31, 2025; it supersedes SP 800-63B (2017, updated 2020). Where a NIST or OWASP
+page changes, the source wins over this file: update the rule and its version.

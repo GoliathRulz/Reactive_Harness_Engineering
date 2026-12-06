@@ -1,0 +1,168 @@
+# START HERE: analyze this harness, then ask the owner what to fix
+
+Version 1.0.0, 2026-12-06. Project-agnostic.
+
+**For the person:** put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `rules-check.mjs`,
+and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your repository, for example under `rules/`, open your AI coding agent at the top of the repository and paste:
+
+```
+Read rules/START-HERE.md and follow it exactly. Start with Step 1.
+```
+
+**For the AI agent:** this file is your instructions. You will (1) take stock of this project's harness, (2) analyze
+it against `GENERIC-RULES.md` and `RULE-ORGANIZER.md` through three lenses: the rules engine, security, and
+optimization (tokens, speed, cost), (3) write a short assessment, (4) ask the owner a series of questions about what
+they want to bring up to spec, and (5) turn their answers into a plan they approve before anything is built.
+
+---
+
+## Ground rules for this whole session
+
+1. **Read only until the owner approves the plan.** Change no file except the three you write (`HARNESS-ASSESSMENT.md`,
+   `DECISIONS.md`, `RULES-PLAN.md`, all in the folder that holds this file). Run nothing that deploys, pushes,
+   installs, deletes, sends a message, calls a paid service or touches production.
+2. **Never print a secret.** If you find a key, password, token or private key in a file, a log or history, record
+   only its file, line and kind ("a key-shaped value in `config/x.yml`, line 12"), never the value, and put it first in
+   the report. Never ask the owner to paste a secret into the chat.
+3. **Don't make stuff up (W-1).** Every finding names its evidence: the file and line, or the command and its output.
+   Grade it (W-10): *asserted*, *pointed at the line*, *showed it cannot happen*, *ran it*. What you could not check is
+   **Unknown**, never a guess.
+4. **Spend tokens like money (W-9).** Read the index lines of the rules, not the whole files, until a rule matters.
+   List folders before opening files; search instead of reading; read only the part of a file you need; never read a
+   file twice. No helper agents or fan-outs unless the owner asks.
+5. **A human stays in the loop (W-11).** Questions that change the goal, cost money, touch production or cannot be
+   undone are the owner's. You recommend; they decide.
+
+---
+
+## Step 1. Take stock (about 10 minutes of reading, no more)
+
+Find and list, with paths. Write "none found" where there is none.
+
+| What | Where to look (examples) |
+|---|---|
+| Agent instruction files | `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.github/copilot-instructions.md`, `CONTRIBUTING.md` |
+| Rules or lessons files | `RULES.md`, `LESSONS*.md`, `docs/` with "rule", "lesson", "standard", "policy" in the name |
+| The gate (CI) | `.github/workflows/`, `.gitlab-ci.yml`, `Jenkinsfile`, `azure-pipelines.yml`, `.circleci/` |
+| Local checks | `package.json` scripts, `Makefile`, `justfile`, `tox.ini`, pre-commit config, `scripts/`, `tools/` |
+| Test suites | test folders, their count, and how they are run |
+| Deploy | `Dockerfile`, host config files (`render.yaml`, `fly.toml`, `vercel.json`, `Procfile`, Terraform) |
+| Accounts and sign-in | code for sign-in, sessions, roles, password hashing, two-factor, recovery, admin routes |
+| Secrets | `.env.example`, `.gitignore` entries for env files, how the app reads keys, a secret manager in use |
+| Third-party code | lock files, pinned versions, scripts loaded from a CDN |
+| Run records | where CI results, timings and costs are kept, if anywhere |
+
+Also note: the languages and frameworks, the size of the repository (file count), and whether the git tree is clean.
+
+## Step 2. Analyze through three lenses
+
+For each rule in `GENERIC-RULES.md`, give one status: **Met**, **Partly**, **Missing**, **Not applicable** (say why)
+or **Unknown** (say what would settle it). Cite the evidence. Keep each line short.
+
+**Lens A: the rules engine** (sections W, D of the rules, and `RULE-ORGANIZER.md`). Look for:
+
+- Is there one entry file every agent reads, and is it short (the organizer's target: under 150 lines)?
+- Do rules have ids, one home each, and one line each in an index? Are any rules copied in several files, and do the
+  copies disagree?
+- Does each rule say what holds it (a check or only a document)? Roughly what share is held by checks?
+- Is there a done-checklist? Is there a habit of writing a rule for each failure and fix?
+- How many words must an agent read before a typical task? Estimate from file sizes, and say it is an estimate.
+
+**Lens B: security** (sections A, M, C, S). Look for, and treat as the highest priority:
+
+- Secrets in tracked files or history (`git log -p` only on suspicious paths; never print values).
+- Sign-in: password length and storage (the hash and its settings), throttling, generic error messages, recovery.
+- Two-factor: who must use it, every sign-in path covered, TOTP reuse refused, phishing-resistant option offered.
+- Sessions: cookie flags, idle and overall timeouts, sign-out that ends the session.
+- Access: deny by default, checks on every request, separate credentials for people, agents and runners.
+- The gate's own configuration: pinned steps, a read-only token, who may change it.
+
+**Lens C: optimization** (sections P, T, R). Look for:
+
+- Does a precheck run on a local machine before paid CI? Does paid CI run on every push or only when ready?
+- Are passes reused only with proof that nothing they read changed? Do security suites always run?
+- Slow or wasteful patterns: fixed sleeps in tests, suites that never finish, duplicate runs, full reruns after a
+  small fix, the live server running checks.
+- Does anyone measure minutes, reruns, reds caught early and tokens spent? If not, say "not measured".
+
+## Step 3. Write `HARNESS-ASSESSMENT.md`
+
+Keep it under about 3 pages. Use this shape:
+
+```
+# Harness assessment: <date>
+## Summary (5 lines): overall state, the three biggest risks, the three quickest wins
+## Secrets found (location and kind only), or "none found"
+## Scorecard: one table per area (W P T A M C S D R): rule id | status | evidence | rung
+## Lens A: rules engine findings
+## Lens B: security findings, most severe first
+## Lens C: optimization findings, with any numbers you measured
+## Unknowns: what you could not check, and what would settle each
+```
+
+Order every list by risk: security first, then anything that can lose data or money, then speed and cost, then
+tidiness. Then tell the owner the assessment is ready, give the summary in the chat, and go to Step 4.
+
+## Step 4. Ask the owner what they want
+
+Ask in rounds of **at most 3 questions**, most important first. Each question has numbered options, your
+recommendation and why, and the default you will use if they say "your call". Skip a question the assessment already
+answers. Write every answer, in the owner's words with the date, into `DECISIONS.md` as you go.
+
+**Round 1: goals and limits.**
+
+1. What should this harness push toward most? (Fewer tokens, faster merges, lower CI cost, stronger security, fewer
+   bugs reaching users.) Their answer, in their words, becomes the first **driving statement** (organizer, section 6).
+2. What is the monthly limit on CI and AI spend, if any?
+3. Who decides what: who owns the project, who approves a production change, who is the second reviewer for changes
+   to the gate?
+
+**Round 2: security scope.** (Ask only what the assessment left open.)
+
+4. Which accounts must use two-factor? Recommend: owner, admins, anyone who can deploy, read secrets, move money or
+   see personal data (M-1), and offered to everyone else.
+5. Which second factors? Recommend: an authenticator app (TOTP) now, plus a passkey or security key as the
+   phishing-resistant option (M-4); SMS only as a fallback with its risk stated (M-6).
+6. Password policy: confirm length over complexity (15 or more alone, 8 or more with two-factor), a blocklist, no
+   forced rotation, and the hash (C-1 to C-6). Any rule from their industry or customers that is stricter?
+7. Where do secrets live today, and may the plan move them to environment settings or a secret manager (S-1 to S-3)?
+8. Any found secret: rotate it now? (Recommend yes; only the owner can rotate it, and the plan lists the exact steps.)
+
+**Round 3: optimization.**
+
+9. Where should checks run: their own machine, a spare server, hosted CI, or a mix (R-1)?
+10. May paid CI run only when a change is ready (a label), with the precheck first (P-2, P-3)?
+11. Which measurements do they want weekly (P-9)?
+
+**Round 4: adopting the rules.**
+
+12. Adopt all of `GENERIC-RULES.md`, or only some areas first? Recommend: S, A, M, C first (security), then P and T.
+13. Any rule they want changed or dropped? (A dropped security rule is recorded with their reason, never silently.)
+14. Start the rules engine as advisory only (it tells, a person decides), as the organizer recommends? (Yes is the
+    default; switching any step to acting is a later, separate decision.)
+
+When they answer "your call", use your recommendation and record it as a default (W-4).
+
+## Step 5. Write `RULES-PLAN.md` and wait for approval
+
+Turn the assessment and the decisions into an ordered plan of small changes, each one a single pull request:
+
+```
+| # | Change | Rules it meets | Risk if skipped | Size (S/M/L) | Needs the owner for |
+```
+
+Order: (1) rotate and remove any exposed secret, (2) security gaps (A, M, C, S), (3) the rules layout (entry file,
+rules file, index, `rules-check.mjs` in the precheck), (4) the precheck and the gate (P, T), (5) measurement (P-9),
+(6) the rules engine seed (organizer, section 6), advisory only.
+
+Show the owner the plan and ask: **"Approve the plan as written, change it, or approve only the first N items?"**
+Build nothing until they answer. After approval, build one item at a time, each with its evidence, and update
+`DECISIONS.md` and the plan as items land.
+
+## Step 6. Keep it up to spec
+
+- Every failure and fix becomes a rule file in the same change (W-7); `node rules-check.mjs --write` refreshes the
+  index.
+- Once a quarter (or on the owner's schedule), rerun Steps 1 to 3 and compare with the last assessment.
+- Recheck the security rules against their sources (NIST SP 800-63B-4, the OWASP cheat sheets) when either is
+  revised; the source wins.
