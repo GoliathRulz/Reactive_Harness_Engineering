@@ -17,6 +17,9 @@ remains under its own terms.
   CC BY-SA 4.0). https://cheatsheetseries.owasp.org
 - OWASP Application Security Verification Standard 5.0.0 (OWASP Foundation, 2025).
   https://github.com/OWASP/ASVS
+- NIST SP 800-207, Zero Trust Architecture (Rose, Borchert, Mitchell and Connelly,
+  National Institute of Standards and Technology, 2020): network location is not trust.
+  https://doi.org/10.6028/NIST.SP.800-207
 - Decision Model and Notation (DMN) 1.5 (Object Management Group, 2024): the decision
   table hit policies. https://www.omg.org/spec/DMN/1.5
 - Harness engineering: Structured workflows for AI-assisted development (M. Rizzi,

@@ -62,7 +62,7 @@ specs = [
     ('ai', '1 Take stock', 'read only', 'find rules, gate,', 'auth, secrets'),
     ('ai', '2 Analyze', 'three lenses:', 'rules engine,', 'security, speed'),
     ('file', '3 Assessment', 'scorecard per rule', 'secrets: place only', 'risks first'),
-    ('human', '4 Interview', 'rounds of 3', 'questions, each with', 'a recommendation'),
+    ('human', '4 Interview', 'login? firewall?', 'then rounds of 3,', 'each recommended'),
     ('human', '5 Approve plan', 'small changes,', 'security first;', 'nothing built before'),
     ('ai', '6 Build + keep', 'one change at a time', 'every fail a rule', 'rerun quarterly'),
 ]
@@ -143,7 +143,7 @@ r1 = [('human', 'Ask + goal', 'owner seed,', 'driving statements'),
       ('tool', 'Which rules?', 'index or engine', 'STEP READ ASK'),
       ('ai', 'Build', 'one change;', 'evidence graded'),
       ('tool', 'Precheck', 'own machine; security', 'always; lint rules'),
-      ('human', 'Ready', 'driver labels; owner', 'OKs loosening')]
+      ('human', 'Receipt + label', 'GREEN on this exact', 'commit, then label')]
 r2 = [('tool', 'Gate', 'paid, once;', 'reuse only proven'),
       ('human', 'Merge', 'owner for production', 'and no-undo steps'),
       ('tool', 'Live', 'four lights', 'green = done'),
@@ -194,11 +194,27 @@ d6 += label(400, 156, 'approved rows return to the tables', 9)
 d6 += legend(276)
 D6 = svg(722, 292, d6)
 
+# Diagram 7: updates, offered and decided
+d7 = ''
+sp7 = [('tool', 'New version', 'VERSION and', 'RELEASE-NOTES.md'),
+       ('ai', 'Compare + offer', 'one line per', 'improvement'),
+       ('human', 'Owner decides', 'apply, skip', 'or later'),
+       ('file', 'Record', 'UPDATE-DECISIONS.md', 'kept for next time'),
+       ('ai', 'Apply approved', 'own change each,', 'one-revert rollback')]
+for i, sp in enumerate(sp7):
+    d7 += box(5 + i * 143, 10, 130, 66, *sp)
+    if i < 4:
+        d7 += arrow(f'M{135+i*143} 43H{146+i*143}')
+d7 += arrow('M642 76 V104 H70 V78', dash=True)
+d7 += label(356, 118, 'next version: offered again, skipped and later answers included', 9)
+d7 += legend(130)
+D7 = svg(720, 146, d7)
+
 def page(name):
     return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name)).read()
 
 out = page('overview.tpl.html')
-for k, v in {'{{D1}}': D1, '{{D2}}': D2, '{{D3}}': D3, '{{D4}}': D4, '{{D5}}': D5, '{{D6}}': D6}.items():
+for k, v in {'{{D1}}': D1, '{{D2}}': D2, '{{D3}}': D3, '{{D4}}': D4, '{{D5}}': D5, '{{D6}}': D6, '{{D7}}': D7}.items():
     out = out.replace(k, v)
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'overview.html'), 'w').write(out)
 print('overview.html written')

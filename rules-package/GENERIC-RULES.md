@@ -1,6 +1,6 @@
 # Generic Rules: the baseline for any project's harness
 
-Version 1.0.0, 2026-12-06. Project-agnostic: no product, host or vendor is assumed.
+Version 1.1.0, 2026-12-07. Project-agnostic: no product, host or vendor is assumed.
 
 A harness is everything around the AI agents that build your software: the rules they read first, the checks that
 stand between a change and your users, the record of every run, and the habit of turning each failure into a rule.
@@ -60,6 +60,11 @@ rule, **should** is a strong default you may depart from with a written reason.
   spend, a production change, a deletion, a message sent outside the project, a change that loosens a check. An
   approval from another agent is not the owner's approval. *Holds it:* [check] the rules engine's ASK outputs (see
   the organizer, section 7).
+- **W-12. An update is offered, never applied unasked.** When a new version of these rules (or of any harness package
+  the project adopted) is out, the agent tells the owner which improvements it brings, what each changes and how each
+  rolls back, and asks per improvement: apply, skip or later. It applies only what the owner approved, each as its own
+  change with its rollback point, records every answer with the version, and asks again on the next version.
+  *Holds it:* [check] `UPDATES.md` and the decision record it keeps.
 
 ## P. The pipeline and its spending
 
@@ -86,12 +91,23 @@ rule, **should** is a strong default you may depart from with a written reason.
 - **P-10. A speed fault is an emergency.** A suite that runs without need, a run that never ends or a rerun that
   repeats passed work is fixed first, by whoever finds it. *Holds it:* [doc].
 
+
+- **P-11. No ready label without a green receipt for that exact commit.** Words like "prove it green first" get
+  followed by eye: a red line read as a pass, a label while the precheck still runs, a known environment red waved
+  through, more work folded in after the pass. Let a script answer from the precheck's run log alone: the newest
+  finished run on this exact tree, from a clean tree, that ran every suite or the changed-files set against today's
+  merge base, with nothing failed, skipped or stopped. An environment red counts only from a listed entry with the
+  owner's go-ahead, proof that the gate passes it and an expiry; a suite known to be flaky on the gate needs a pass
+  under load. A new commit, fold or merge makes the receipt stale by itself. The verdict starts and ends with GREEN or
+  RED, and the step that applies the label refuses without GREEN. *Holds it:* [check] `green-receipt.mjs`.
 ## T. Checks that hold
 
 - **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking
   it. *Holds it:* [doc] reviewer.
-- **T-2. No fixed sleeps.** Wait for a condition with a timeout, never a fixed delay. *Holds it:* [check] a scan for
-  sleep calls in tests.
+- **T-2. No fixed sleeps, and every wait has a deadline.** Wait for a condition with a timeout, never a fixed delay.
+  Every wait has a deadline, a call to a browser, a driver or another process included: a call that never answers
+  fails by its deadline, naming what it waited on, instead of hanging the run with no CPU used. *Holds it:* [check] a
+  scan for sleep calls in tests; [doc] reviewer for call deadlines.
 - **T-3. Each suite starts clean and cleans up.** No suite reads what another left; each removes its temp folders,
   browser profiles and processes, and a suite that leaves anything fails. *Holds it:* [check] the runner.
 - **T-4. A check run proves a commit only on a clean tree.** *Holds it:* [check] the precheck refuses a dirty tree.
@@ -227,7 +243,8 @@ rule, **should** is a strong default you may depart from with a written reason.
 
 1. It does what was asked, and nothing that was not (W-3).
 2. Anything visible was looked at on a desktop and a phone, and shown to the owner (W-10).
-3. The precheck passed on this exact commit, on a clean tree, with nothing skipped (P-2, T-4).
+3. The precheck passed on this exact commit, on a clean tree, with nothing skipped, and the receipt says GREEN for
+   it (P-2, P-11, T-4).
 4. Nothing loosens a check, a limit or a lock; no secret is in a tracked file; every new public route is bounded
    (P-7, S-1, S-8).
 5. Accounts, sign-in and sessions still meet sections A, M, C and S; a change to any of them ran the security suites.
@@ -257,6 +274,9 @@ OWASP Foundation. (n.d.-e). *Secrets management cheat sheet*. OWASP Cheat Sheet 
 from https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
 OWASP Foundation. (2025). *Application security verification standard* (Version 5.0.0). https://github.com/OWASP/ASVS
+
+Rose, S., Borchert, O., Mitchell, S., & Connelly, S. (2020). *Zero trust architecture* (NIST Special Publication
+800-207). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-207
 
 NIST section numbers are those printed in the online edition (pages.nist.gov/800-63-4), read on 2026-12-06. NIST
 published SP 800-63B-4 as final on July 31, 2025; it supersedes SP 800-63B (2017, updated 2020). Where a NIST or OWASP
