@@ -38,6 +38,18 @@ undo it), and **Owner decides** (what needs a person). An improvement never remo
 - **Rollback:** remove that line. The decision record stays as history.
 - **Owner decides:** every improvement, every time.
 
+### I-1.1.0-3. Every wait has a deadline, a browser call included (rule T-2, extended)
+
+- **What:** rule T-2 now also says every wait has a deadline, a call to a browser, a driver or another process
+  included. A call that never answers fails by its deadline with the method it waited on.
+- **Why:** in a production harness a browser suite sat for over 45 minutes using no CPU. Its browser driver sent a
+  call (an evaluate that awaited a page promise) with no deadline of its own; the page promise never settled under
+  load, so the call waited forever and only a quiet-process alarm noticed.
+- **Apply:** give each call your browser or process driver sends a deadline (a timer that rejects the pending call),
+  set a little above the call's own timeout. Prove it once with a call that never answers.
+- **Rollback:** raise the deadline, or remove the timer. No other behaviour changes.
+- **Owner decides:** the default deadline for your slowest legitimate call.
+
 ### Also in 1.1.0
 
 - `VERSION` and this file are new; the README says how to use the repository, how updates reach you, and what your

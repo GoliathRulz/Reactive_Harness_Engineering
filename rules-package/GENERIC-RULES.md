@@ -104,8 +104,10 @@ rule, **should** is a strong default you may depart from with a written reason.
 
 - **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking
   it. *Holds it:* [doc] reviewer.
-- **T-2. No fixed sleeps.** Wait for a condition with a timeout, never a fixed delay. *Holds it:* [check] a scan for
-  sleep calls in tests.
+- **T-2. No fixed sleeps, and every wait has a deadline.** Wait for a condition with a timeout, never a fixed delay.
+  Every wait has a deadline, a call to a browser, a driver or another process included: a call that never answers
+  fails by its deadline, naming what it waited on, instead of hanging the run with no CPU used. *Holds it:* [check] a
+  scan for sleep calls in tests; [doc] reviewer for call deadlines.
 - **T-3. Each suite starts clean and cleans up.** No suite reads what another left; each removes its temp folders,
   browser profiles and processes, and a suite that leaves anything fails. *Holds it:* [check] the runner.
 - **T-4. A check run proves a commit only on a clean tree.** *Holds it:* [check] the precheck refuses a dirty tree.

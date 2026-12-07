@@ -35,7 +35,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 ## T. Checks that hold
 
 - T-1 [doc] A check proves the thing it guards
-- T-2 [check] No fixed sleeps
+- T-2 [check] No fixed sleeps, and every wait has a deadline
 - T-3 [check] Each suite starts clean and cleans up
 - T-4 [check] A check run proves a commit only on a clean tree
 - T-5 [check] Every new suite is registered in the same change
