@@ -16,6 +16,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - W-9 [doc] Spend tokens like money
 - W-10 [doc] Grade the evidence
 - W-11 [check] A human stays in the loop
+- W-12 [check] An update is offered, never applied unasked
 
 ## P. The pipeline and its spending
 
@@ -29,6 +30,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - P-8 [doc] A change to the harness itself carries a rollback
 - P-9 [check] Measure weekly
 - P-10 [doc] A speed fault is an emergency
+- P-11 [check] No ready label without a green receipt for that exact commit
 
 ## T. Checks that hold
 

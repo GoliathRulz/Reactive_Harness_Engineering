@@ -1,11 +1,15 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
+**Version 1.1.0** (2026-12-07). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+
 ## AI agents: start here
 
 If a person pointed you (any AI coding agent) at this repository to improve their project's harness, do this, in
 order. Their own project is the repository you are working in, not this one.
 
+0. **Already set up?** If their repository already has `rules/` from this package, follow `rules/UPDATES.md` instead:
+   offer the person each improvement newer than their `rules/VERSION`, with its rollback, and record their answers.
 1. **Tell the person what you are about to do** in one or two lines: analyze their harness for rule structure,
    security and speed, report what you found, ask them questions, and write a plan they approve before anything is
    built.
@@ -13,8 +17,8 @@ order. Their own project is the repository you are working in, not this one.
    repository as `rules/`. If yes, copy it there (clone this repository, or download each file from
    `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/rules-package/<file>`). If no, read
    the files from here and write only the three reports that `START-HERE.md` names, in a folder the person chooses.
-   The files are `START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs` and
-   `INDEX.md`.
+   The files are `START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs`,
+   `INDEX.md`, `green-receipt.mjs`, `UPDATES.md` and `VERSION`.
 3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
    only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
    three, record their answers in `DECISIONS.md`, write `RULES-PLAN.md`, and build nothing until they approve it.
@@ -32,6 +36,27 @@ what the person tells you, the person wins.
 open your AI coding agent at the top of your repository and paste
 `Read rules/START-HERE.md and follow it exactly. Start with Step 1.`
 
+## How to use this repository
+
+1. **Set up once.** Point your AI coding agent at this repository (or copy `rules-package/` into yours as `rules/`)
+   and have it follow `START-HERE.md`: it analyzes your harness, asks you questions, and builds only the plan you
+   approve.
+2. **Every change after that** follows the flow the rules leave in your harness: the agent reads the index, builds one
+   change, runs your precheck, and the change takes its ready label only when `green-receipt.mjs` says **GREEN** for
+   that exact commit (rule P-11). A red read by eye, a label on a precheck still running, or work folded in after the
+   pass can no longer reach your gate.
+3. **Updates: your agent asks, you answer.** This repository is versioned (`VERSION`), and every version lists its
+   improvements in [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), each with what it changes, why, how to apply it and how
+   to roll it back. At the start of a session your agent follows `rules/UPDATES.md` (rule W-12):
+   - it checks this repository's `VERSION` against yours, and tells you in a few lines which improvements are
+     available, with what it recommends;
+   - you answer each one: **apply** (as its own small change, with a rollback point), **skip**, or **later**;
+   - it records every answer, with the version and who decided, in `rules/UPDATE-DECISIONS.md`, and keeps that record
+     for future updates;
+   - on the next version it asks again, including anything you skipped or kept for later.
+
+   Nothing is applied without your yes, and anything applied can be rolled back with one revert.
+
 ## What is here
 
 A project-agnostic rules package that any team can hand to its AI coding agent to set up, analyze and improve its
@@ -43,13 +68,19 @@ a rule or a review.
 | File | What it does |
 |---|---|
 | [`rules-package/START-HERE.md`](./rules-package/START-HERE.md) | The input. Your AI analyzes your harness (rules engine, security, optimization), writes an assessment, asks you a series of questions, and writes a plan you approve before anything is built. |
-| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 71 baseline rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP. |
+| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 73 baseline rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP. |
 | [`rules-package/RULE-ORGANIZER.md`](./rules-package/RULE-ORGANIZER.md) | How rules are structured, indexed and kept lean to save tokens without losing quality, speed or security, with the RHE seed and driving statements. |
 | [`rules-package/RHE-DEEP-DIVE.md`](./rules-package/RHE-DEEP-DIVE.md) | The RHE enhancement process in depth: the change loop, the learning loop, the phases, requirements channels and the human in the loop. |
+| [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). Node 18 or newer, no packages. |
+| [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each new version to you, records your answers and asks again next time (rule W-12). |
+| [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), [`VERSION`](./VERSION) | What changed in each version, improvement by improvement, for people and for agents. |
 | [`rules-package/rules-check.mjs`](./rules-package/rules-check.mjs) | Checks every rule (unique id, holder tag, length cap) and builds the one-line [`INDEX.md`](./rules-package/INDEX.md). Node 18 or newer, no packages. |
-| [`docs/RULES-MANAGEMENT-OVERVIEW.pdf`](./docs/RULES-MANAGEMENT-OVERVIEW.pdf) | A 12-page overview: the process, how the rules work, what each file does, the RHE deep dive, the security baseline and the flow the rules leave in your harness. |
+| [`docs/RULES-MANAGEMENT-OVERVIEW.pdf`](./docs/RULES-MANAGEMENT-OVERVIEW.pdf) | A 13-page overview: the process, how the rules work, what each file does, the RHE deep dive, the security baseline, the flow the rules leave in your harness, and how updates reach you. |
 
 ## Keeping it current
+
+Every release bumps `VERSION` (at the top and in `rules-package/`), adds its entry to `RELEASE-NOTES.md` with an id per
+improvement, and rebuilds the PDF, so adopters' agents can offer it improvement by improvement (`rules-package/UPDATES.md`).
 
 Keep the index current with `node rules/rules-check.mjs --write` (or `--check` in your precheck). To rebuild the PDF: `python3 -I docs/src/build.py`, then print `docs/src/overview.html` to PDF (Letter, backgrounds on)
 in a Chromium-based browser.

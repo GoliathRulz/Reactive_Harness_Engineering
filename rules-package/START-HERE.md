@@ -1,9 +1,9 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.0.0, 2026-12-06. Project-agnostic.
+Version 1.1.0, 2026-12-07. Project-agnostic.
 
 **For the person:** put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `rules-check.mjs`,
-and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your repository, for example under `rules/`, open your AI coding agent at the top of the repository and paste:
+`green-receipt.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your repository, for example under `rules/`, open your AI coding agent at the top of the repository and paste:
 
 ```
 Read rules/START-HERE.md and follow it exactly. Start with Step 1.
@@ -164,5 +164,9 @@ Build nothing until they answer. After approval, build one item at a time, each 
 - Every failure and fix becomes a rule file in the same change (W-7); `node rules-check.mjs --write` refreshes the
   index.
 - Once a quarter (or on the owner's schedule), rerun Steps 1 to 3 and compare with the last assessment.
+- Before every ready label, the receipt says GREEN for that exact commit (P-11): `node rules/green-receipt.mjs --runs
+  <your precheck's run log>`. If your precheck writes no run log yet, adding one is a plan item (Step 5, group 4).
+- At the start of a session, follow `UPDATES.md` (W-12): offer each new version of this package to the owner,
+  improvement by improvement, with its rollback; record every answer; ask again on the next version.
 - Recheck the security rules against their sources (NIST SP 800-63B-4, the OWASP cheat sheets) when either is
   revised; the source wins.
