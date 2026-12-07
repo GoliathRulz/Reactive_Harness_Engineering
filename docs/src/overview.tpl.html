@@ -93,8 +93,9 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
         Unknown, with evidence. Lens A: the rules engine. Lens B: security. Lens C: tokens, speed and cost.</td><td>None.</td></tr>
       <tr><td class="k">3 Assessment</td><td>Writes a report of about three pages: summary, secrets found (place only),
         a scorecard per area, findings ordered security first, unknowns.</td><td>Reads the summary.</td></tr>
-      <tr><td class="k">4 Interview</td><td>Asks up to 14 questions in four rounds: goals and limits, security scope,
-        optimization, adopting the rules. Each has options, a recommendation and a default.</td><td>Answers; "your call"
+      <tr><td class="k">4 Interview</td><td>Asks up to 16 questions in five rounds, starting with the exposure profile (a login
+        interface? behind a firewall or public?), then goals and limits, security scope, optimization, adopting the
+        rules. Each has options, a recommendation and a default.</td><td>Answers; "your call"
         takes the recommendation, recorded as a default.</td></tr>
       <tr><td class="k">5 Plan</td><td>An ordered list of small changes: exposed secrets, security gaps, rules layout,
         precheck and gate, measurement, then the engine seed.</td><td>Approves all, some or none. Nothing is built
@@ -228,7 +229,8 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
   <p>38 of the 73 rules are security rules, and they are the first thing the assessment checks and the first thing the
     plan fixes. Every number below comes from the cited source, read on 2026-12-06. Where two-factor "applies" is
     settled in the interview, starting from the recommendation below; a dropped security rule is recorded with the
-    owner's reason, never silently.</p>
+    owner's reason, never silently. No login interface: the project's own sign-in rules are not applicable (the
+    accounts that run it keep them). A firewall never switches a rule off (NIST SP 800-207).</p>
   <table class="sec">
     <thead><tr><th>Topic</th><th>The rule, in short</th><th>Source</th></tr></thead>
     <tbody>
@@ -347,6 +349,8 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
     https://github.com/OWASP/ASVS</p>
   <p>Rizzi, M. (2026, April 7). Harness engineering: Structured workflows for AI-assisted development. <i>Red Hat
     Developer</i>. https://developers.redhat.com/articles/2026/04/07/harness-engineering-structured-workflows-ai-assisted-development</p>
+  <p>Rose, S., Borchert, O., Mitchell, S., &amp; Connelly, S. (2020). <i>Zero trust architecture</i> (NIST Special
+    Publication 800-207). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-207</p>
   <p>Temoshok, D., Fenton, J., Choong, Y.-Y., Lefkovitz, N., Regenscheid, A., Galluzzo, R., &amp; Richer, J. (2025).
     <i>Digital identity guidelines: Authentication and authenticator management</i> (NIST Special Publication
     800-63B-4). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-63b-4</p>

@@ -22,6 +22,8 @@ order. Their own project is the repository you are working in, not this one.
 3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
    only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
    three, record their answers in `DECISIONS.md`, write `RULES-PLAN.md`, and build nothing until they approve it.
+   The first questions are always the exposure profile: does the project have a login interface, and is it behind a
+   firewall or reachable from the internet?
 4. **Hold to its ground rules the whole time:** change nothing else until the plan is approved; never print or send
    a secret you find (name only its file, line and kind); run nothing that deploys, pushes, deletes, pays or touches
    production; mark every claim with its evidence or as Unknown; read the one-line `INDEX.md` before any full rules
@@ -40,7 +42,12 @@ open your AI coding agent at the top of your repository and paste
 
 1. **Set up once.** Point your AI coding agent at this repository (or copy `rules-package/` into yours as `rules/`)
    and have it follow `START-HERE.md`: it analyzes your harness, asks you questions, and builds only the plan you
-   approve.
+   approve. It asks first whether your project has a login interface and whether it sits behind a firewall. With no
+   login, the rules for your project's own sign-in (two-factor for its users, its passwords, its sessions) are marked
+   not applicable, with that reason recorded; the accounts that build and run it still need them. A firewall never
+   switches a security rule off by itself: being inside a network is not trust (NIST SP 800-207), so it only changes
+   what is fixed first, and dropping a rule still takes your recorded decision. "Not sure" counts as the stricter
+   answer, and the agent asks again when a sign-in or a public route is added.
 2. **Every change after that** follows the flow the rules leave in your harness: the agent reads the index, builds one
    change, runs your precheck, and the change takes its ready label only when `green-receipt.mjs` says **GREEN** for
    that exact commit (rule P-11). A red read by eye, a label on a precheck still running, or work folded in after the
@@ -98,6 +105,8 @@ terms.
 
 - **NIST SP 800-63B-4** (National Institute of Standards and Technology, 2025): passwords, passcodes, two-factor and
   session rules.
+- **NIST SP 800-207** (National Institute of Standards and Technology, 2020): zero trust; network location is not
+  trust, which is why a firewall never switches a security rule off by itself.
 - **OWASP Cheat Sheet Series** (OWASP Foundation, CC BY-SA 4.0): authentication, authorization, multifactor
   authentication, password storage and secrets management.
 - **OWASP ASVS 5.0.0** (OWASP Foundation, 2025): application security verification.

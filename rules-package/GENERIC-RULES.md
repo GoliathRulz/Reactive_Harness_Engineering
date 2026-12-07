@@ -275,6 +275,9 @@ from https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_She
 
 OWASP Foundation. (2025). *Application security verification standard* (Version 5.0.0). https://github.com/OWASP/ASVS
 
+Rose, S., Borchert, O., Mitchell, S., & Connelly, S. (2020). *Zero trust architecture* (NIST Special Publication
+800-207). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-207
+
 NIST section numbers are those printed in the online edition (pages.nist.gov/800-63-4), read on 2026-12-06. NIST
 published SP 800-63B-4 as final on July 31, 2025; it supersedes SP 800-63B (2017, updated 2020). Where a NIST or OWASP
 page changes, the source wins over this file: update the rule and its version.

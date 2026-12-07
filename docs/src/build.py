@@ -62,7 +62,7 @@ specs = [
     ('ai', '1 Take stock', 'read only', 'find rules, gate,', 'auth, secrets'),
     ('ai', '2 Analyze', 'three lenses:', 'rules engine,', 'security, speed'),
     ('file', '3 Assessment', 'scorecard per rule', 'secrets: place only', 'risks first'),
-    ('human', '4 Interview', 'rounds of 3', 'questions, each with', 'a recommendation'),
+    ('human', '4 Interview', 'login? firewall?', 'then rounds of 3,', 'each recommended'),
     ('human', '5 Approve plan', 'small changes,', 'security first;', 'nothing built before'),
     ('ai', '6 Build + keep', 'one change at a time', 'every fail a rule', 'rerun quarterly'),
 ]

@@ -50,6 +50,23 @@ undo it), and **Owner decides** (what needs a person). An improvement never remo
 - **Rollback:** raise the deadline, or remove the timer. No other behaviour changes.
 - **Owner decides:** the default deadline for your slowest legitimate call.
 
+### I-1.1.0-4. Setup asks the exposure profile first: a login interface? behind a firewall? (`START-HERE.md`)
+
+- **What:** the interview now opens with Round 0: does the project have a login interface, and is it behind a
+  firewall or reachable from the internet? With no login, the rules for the project's own sign-in (M, C, S-4) are
+  marked Not applicable with that reason; they still hold for the accounts that build and run it. A firewall never
+  makes a rule Not applicable by itself (NIST SP 800-207: network location is not trust); it only orders the plan.
+  "Not sure" counts as the stricter answer. Both answers go in `DECISIONS.md` and are asked again at every
+  reassessment and when a sign-in or public route is added.
+- **Why:** which security rules apply depends on what can sign in and what can be reached. Asking once, explicitly,
+  stops an agent from applying sign-in rules to a project with no sign-in, or from skipping protections because a
+  firewall was assumed to be enough.
+- **Apply:** nothing to copy beyond the new `START-HERE.md`. If you already set up, have your agent ask Round 0 now
+  and update the Not applicable reasons in your assessment.
+- **Rollback:** use the previous `START-HERE.md`. Rules marked Not applicable for "no login interface" go back to
+  their earlier status.
+- **Owner decides:** both answers; dropping any security rule still goes through question 13 with your reason.
+
 ### Also in 1.1.0
 
 - `VERSION` and this file are new; the README says how to use the repository, how updates reach you, and what your

@@ -71,6 +71,8 @@ or **Unknown** (say what would settle it). Cite the evidence. Keep each line sho
 **Lens B: security** (sections A, M, C, S). Look for, and treat as the highest priority:
 
 - Secrets in tracked files or history (`git log -p` only on suspicious paths; never print values).
+- Exposure: does anything sign people in (users, staff, admins, API keys), and what can be reached from the
+  internet at all? Note what you see; the owner confirms it in Round 0 of Step 4.
 - Sign-in: password length and storage (the hash and its settings), throttling, generic error messages, recovery.
 - Two-factor: who must use it, every sign-in path covered, TOTP reuse refused, phishing-resistant option offered.
 - Sessions: cookie flags, idle and overall timeouts, sign-out that ends the session.
@@ -109,6 +111,32 @@ Ask in rounds of **at most 3 questions**, most important first. Each question ha
 recommendation and why, and the default you will use if they say "your call". Skip a question the assessment already
 answers. Write every answer, in the owner's words with the date, into `DECISIONS.md` as you go.
 
+**Round 0: exposure (always asked first, even when the assessment seems to answer it).**
+
+- E-1. Does the project have a login interface: any way a person or a program signs in to it (users, staff, an admin
+  panel, API keys or tokens)? (Yes / No / Not sure.)
+- E-2. Is it reachable only from behind a firewall or private network (VPN, office network, internal only), or can
+  any part of it be reached from the internet (a site, an API, a webhook, an admin page, a VPN portal)? (Behind a
+  firewall / Public / Partly / Not sure.)
+
+What the answers change, and what they never change:
+
+- **No login interface:** the rules about the project's own sign-in (two-factor for its users, M; its passwords and
+  passcodes, C; its sessions, S-4) are marked **Not applicable to the project**, with "no login interface" and the
+  date as the reason. They still apply in full to the accounts that build and run it (the code host, CI, cloud,
+  deploy and secret store): M-1 for the owner, admins and anyone who can deploy or read secrets stays. The A and S
+  rules about secrets, pipelines, supply chain and tests always apply.
+- **Behind a firewall:** this never makes a rule Not applicable on its own. Being inside a network is not trust: NIST
+  SP 800-207 (Zero Trust Architecture, section 2.1) secures every connection regardless of network location, because
+  insiders, a stolen VPN login or one exposed port reach what the firewall hides. It may change the order of the plan
+  (what the internet reaches is fixed first) and the owner may then choose to drop a rule, but only through question
+  13, recorded with their reason. Anything reachable from the internet counts as public for S-8.
+- **Not sure:** use the stricter answer (a login exists; it is public) until it is settled, and list it under
+  Unknowns.
+- Record both answers in `DECISIONS.md` as the **exposure profile**, in the owner's words with the date. Ask again at
+  every rerun of Steps 1 to 3, and at once when a sign-in or a public route is added; a rule marked Not applicable
+  for "no login interface" comes back the day a login does.
+
 **Round 1: goals and limits.**
 
 1. What should this harness push toward most? (Fewer tokens, faster merges, lower CI cost, stronger security, fewer
@@ -117,7 +145,8 @@ answers. Write every answer, in the owner's words with the date, into `DECISIONS
 3. Who decides what: who owns the project, who approves a production change, who is the second reviewer for changes
    to the gate?
 
-**Round 2: security scope.** (Ask only what the assessment left open.)
+**Round 2: security scope.** (Ask only what the assessment and Round 0 left open. With no login interface, ask 4 and
+5 for the accounts that build and run the project, and skip 6 unless one of those uses a password you set.)
 
 4. Which accounts must use two-factor? Recommend: owner, admins, anyone who can deploy, read secrets, move money or
    see personal data (M-1), and offered to everyone else.
@@ -151,7 +180,7 @@ Turn the assessment and the decisions into an ordered plan of small changes, eac
 | # | Change | Rules it meets | Risk if skipped | Size (S/M/L) | Needs the owner for |
 ```
 
-Order: (1) rotate and remove any exposed secret, (2) security gaps (A, M, C, S), (3) the rules layout (entry file,
+Order: (1) rotate and remove any exposed secret, (2) security gaps (A, M, C, S), what the internet reaches first, (3) the rules layout (entry file,
 rules file, index, `rules-check.mjs` in the precheck), (4) the precheck and the gate (P, T), (5) measurement (P-9),
 (6) the rules engine seed (organizer, section 6), advisory only.
 
