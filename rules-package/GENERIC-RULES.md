@@ -1,6 +1,6 @@
 # Generic Rules: the baseline for any project's harness
 
-Version 1.1.0, 2026-12-07. Project-agnostic: no product, host or vendor is assumed.
+Version 1.2.0, 2026-12-08. Project-agnostic: no product, host or vendor is assumed.
 
 A harness is everything around the AI agents that build your software: the rules they read first, the checks that
 stand between a change and your users, the record of every run, and the habit of turning each failure into a rule.
@@ -100,6 +100,14 @@ rule, **should** is a strong default you may depart from with a written reason.
   owner's go-ahead, proof that the gate passes it and an expiry; a suite known to be flaky on the gate needs a pass
   under load. A new commit, fold or merge makes the receipt stale by itself. The verdict starts and ends with GREEN or
   RED, and the step that applies the label refuses without GREEN. *Holds it:* [check] `green-receipt.mjs`.
+- **P-12. A feature's slow suites run only when the change touches what launches that feature.** Suites that test one
+  feature through a heavy or fragile path (a headset in a browser, a device lab, a GPU) read a lot of shared code, so
+  a change anywhere in it picks them although the feature did not move. The owner may list such a feature's suites and
+  what launches it (words of a path, exact files, and the code that starts it, found before or after the change); then
+  a changed-files precheck and a gate run leave them out when nothing listed changed. Never a suite outside the list,
+  never on an unknown change list, and on the gate never one whose newest result is not a pass (that pass is carried
+  with its own time). A run by hand, an idle refresh and a full precheck still run them. It changes when a check runs,
+  so it needs the owner's written go-ahead. *Holds it:* [check] `scope-skip.mjs`.
 ## T. Checks that hold
 
 - **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking

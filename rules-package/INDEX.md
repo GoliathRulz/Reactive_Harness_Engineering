@@ -31,6 +31,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - P-9 [check] Measure weekly
 - P-10 [doc] A speed fault is an emergency
 - P-11 [check] No ready label without a green receipt for that exact commit
+- P-12 [check] A feature's slow suites run only when the change touches what launches that feature
 
 ## T. Checks that hold
 

@@ -1,6 +1,6 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.1.0, 2026-12-07. Project-agnostic.
+Version 1.2.0, 2026-12-08. Project-agnostic.
 
 **For the person:** put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `rules-check.mjs`,
 `green-receipt.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your repository, for example under `rules/`, open your AI coding agent at the top of the repository and paste:

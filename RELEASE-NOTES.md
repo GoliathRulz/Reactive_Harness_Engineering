@@ -7,6 +7,29 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.2.0, 2026-12-08
+
+### I-1.2.0-1. A feature's slow suites run only when the change touches what launches it (rule P-12)
+
+- **What:** a new rule, P-12, and a script, `rules-package/scope-skip.mjs`. You list a feature's suites and what
+  launches that feature (words of a path, exact files, and tokens of the code that starts it, found before or after
+  the change). A changed-files precheck and a gate run then leave those suites out when nothing listed changed. Never
+  a suite outside the list, never on an unknown change list, and on the gate never one whose newest result is not a
+  pass. A run by hand, an idle refresh and a full precheck still run them.
+- **Why:** in a production harness the headset (VR) suites read a lot of shared code, so a batch that changed nothing
+  in VR still picked them, and they were the slowest and most fragile suites it ran: a batch with no VR change stalled
+  on them. The owner's rule: no VR change, no VR test, unless something that launches VR changes.
+- **Apply:** copy `scope-skip.mjs` to `rules/`, write a scope file (its shape is in the script's header), and call
+  `scopeTouched` then `splitByScope` in your precheck's changed-files mode and in your gate, passing each suite's
+  newest recorded result so a red one always runs. Carry a left-out suite's last pass into the run's record.
+- **Rollback:** empty the suite list in your scope file; nothing is left out.
+- **Owner decides:** whether to use it at all (it changes when a check runs), which suites, and what counts as
+  launching the feature.
+
+### Also in 1.2.0
+
+- 74 rules (was 73), 50 held by checks. README and the overview PDF name the new script.
+
 ## 1.1.0, 2026-12-07
 
 ### I-1.1.0-1. A green receipt before every ready label (rule P-11)
