@@ -18,7 +18,7 @@ order. Their own project is the repository you are working in, not this one.
    `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/rules-package/<file>`). If no, read
    the files from here and write only the three reports that `START-HERE.md` names, in a folder the person chooses.
    The files are `START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs`,
-   `INDEX.md`, `green-receipt.mjs`, `UPDATES.md` and `VERSION`.
+   `INDEX.md`, `green-receipt.mjs`, `scope-skip.mjs`, `housekeep.mjs`, `UPDATES.md` and `VERSION`.
 3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
    only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
    three, record their answers in `DECISIONS.md`, write `RULES-PLAN.md`, and build nothing until they approve it.
@@ -51,7 +51,8 @@ open your AI coding agent at the top of your repository and paste
 2. **Every change after that** follows the flow the rules leave in your harness: the agent reads the index, builds one
    change, runs your precheck, and the change takes its ready label only when `green-receipt.mjs` says **GREEN** for
    that exact commit (rule P-11). A red read by eye, a label on a precheck still running, or work folded in after the
-   pass can no longer reach your gate.
+   pass can no longer reach your gate. If you list a feature's slow suites and what launches it (rule P-12,
+   `scope-skip.mjs`), a change that touches none of it leaves them out, never a red one.
 3. **Updates: your agent asks, you answer.** This repository is versioned (`VERSION`), and every version lists its
    improvements in [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), each with what it changes, why, how to apply it and how
    to roll it back. At the start of a session your agent follows `rules/UPDATES.md` (rule W-12):
@@ -75,9 +76,11 @@ a rule or a review.
 | File | What it does |
 |---|---|
 | [`rules-package/START-HERE.md`](./rules-package/START-HERE.md) | The input. Your AI analyzes your harness (rules engine, security, optimization), writes an assessment, asks you a series of questions, and writes a plan you approve before anything is built. |
-| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 73 baseline rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP. |
+| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 75 baseline rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP. |
 | [`rules-package/RULE-ORGANIZER.md`](./rules-package/RULE-ORGANIZER.md) | How rules are structured, indexed and kept lean to save tokens without losing quality, speed or security, with the RHE seed and driving statements. |
 | [`rules-package/RHE-DEEP-DIVE.md`](./rules-package/RHE-DEEP-DIVE.md) | The RHE enhancement process in depth: the change loop, the learning loop, the phases, requirements channels and the human in the loop. |
+| [`rules-package/scope-skip.mjs`](./rules-package/scope-skip.mjs) | Leaves a feature's slow suites out of a run when the change touches nothing that launches that feature, never a suite whose last result is a fail (rule P-12). Node 18 or newer, no packages. |
+| [`rules-package/housekeep.mjs`](./rules-package/housekeep.mjs) | Plans and runs the cleanup of a machine that runs checks: plainly temporary leftovers past their age, never a protected path or a folder a run still holds, and a free-space floor that stops new runs (rule R-3). Node 18 or newer, no packages. |
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). Node 18 or newer, no packages. |
 | [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each new version to you, records your answers and asks again next time (rule W-12). |
 | [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), [`VERSION`](./VERSION) | What changed in each version, improvement by improvement, for people and for agents. |

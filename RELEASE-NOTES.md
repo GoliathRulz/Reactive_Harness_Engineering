@@ -7,6 +7,74 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.2.0, 2026-12-09
+
+### I-1.2.0-1. A feature's slow suites run only when the change touches what launches it (rule P-12)
+
+- **What:** a new rule, P-12, and a script, `rules-package/scope-skip.mjs`. You list a feature's suites and what
+  launches that feature (words of a path, exact files, and tokens of the code that starts it, found before or after
+  the change). A changed-files precheck and a gate run then leave those suites out when nothing listed changed. Never
+  a suite outside the list, never on an unknown change list, and on the gate never one whose newest result is not a
+  pass. A run by hand, an idle refresh and a full precheck still run them.
+- **Why:** in a production harness the headset (VR) suites read a lot of shared code, so a batch that changed nothing
+  in VR still picked them, and they were the slowest and most fragile suites it ran: a batch with no VR change stalled
+  on them. The owner's rule: no VR change, no VR test, unless something that launches VR changes.
+- **Apply:** copy `scope-skip.mjs` to `rules/`, write a scope file (its shape is in the script's header), and call
+  `scopeTouched` then `splitByScope` in your precheck's changed-files mode and in your gate, passing each suite's
+  newest recorded result so a red one always runs. Carry a left-out suite's last pass into the run's record.
+- **Rollback:** empty the suite list in your scope file; nothing is left out.
+- **Owner decides:** whether to use it at all (it changes when a check runs), which suites, and what counts as
+  launching the feature.
+
+### I-1.2.0-2. "Local" means the owner's machine, and a cloud precheck says why (rule R-1)
+
+- **What:** rule R-1 now says that when agents work from rented cloud sessions, "local" means the owner's machine,
+  not the session. A precheck runs there; in a cloud session it runs only when the owner's machine is overloaded or
+  cannot be reached, and it refuses to start unless it is given that reason, which goes into the run's record.
+- **Why:** in a production harness an agent read "run it local" as its own cloud session, which was slower, ran out of
+  room for heavy suites and left the owner's machine idle. The owner's words: "local" is my machine; the cloud only
+  when it is overloaded.
+- **Apply:** in your precheck, when it sees it is in a cloud session and is about to report a run, refuse (exit 2)
+  unless a reason flag is given, and write the reason into the run's record. Tell your agents which machine "local"
+  is.
+- **Rollback:** remove the refusal; the reason field can stay.
+- **Owner decides:** which machine is "local", and what counts as overloaded.
+
+### I-1.2.0-3. Machines that run checks clean up on their own and alarm before a disk fills (rule R-3)
+
+- **What:** a new rule, R-3, and a script, `rules-package/housekeep.mjs`. You list sweeps (a folder, name patterns,
+  an age in days), protected paths and free-space floors. After every run and on a schedule it removes what is
+  plainly temporary and past its age, never a protected path and never a folder that holds a running run's lock file;
+  it names a drive under its floor, so the precheck refuses to start and the owner is alarmed; and it says when a
+  virtual disk is worth compacting. Anything old that is not plainly temporary is listed for the owner, never deleted.
+- **Why:** in a production harness a runner machine's drive reached zero free space (temp folders, old checkouts and a
+  virtual disk that had grown past what it held), and every run stopped at once. Cleanup by hand had not kept up.
+- **Apply:** copy `housekeep.mjs` to `rules/`; write your sweeps, protected paths (backups, another agent's working
+  folder) and floors; call `planSweeps` then `applyPlan` at the end of each precheck and from a scheduled task, and
+  `checkFloors` before a run starts. Run it once listing only, and show the owner the list before the first removal.
+- **Rollback:** remove the calls and the scheduled task; nothing else depends on it.
+- **Owner decides:** the protected paths, each sweep's age, the floors, and anything on the "old, not plainly
+  temporary" list.
+
+### I-1.2.0-4. A scope's own bookkeeping launches nothing (rule P-12, `scope-skip.mjs`)
+
+- **What:** the change that brings a scope file in, a new scoped suite's script line, files the scope lists under
+  `ignore` (the rule's own code) and a document that only mentions a launch token (tokens are read only in the file
+  endings listed under `tokenIn`) no longer count as touching the feature. A scoped suite with no record yet is left
+  out like a pass, so it waits for the first change that touches its feature; a red one still always runs. Editing an
+  existing scope file, or a script line a scoped suite already had, still counts.
+- **Why:** in a production harness the batch that brought the rule in ran every headset suite once because of the
+  rule's own files, and a brand-new headset suite ran on a batch with no headset change and hung there.
+- **Apply:** replace `scope-skip.mjs`; pass `scopeFileNew` (true when the change's base has no scope file) to
+  `scopeTouched`; in your gate, leave out a scoped suite with no record without carrying anything. `ignore` and
+  `tokenIn` are optional scope keys.
+- **Rollback:** restore the previous `scope-skip.mjs`.
+- **Owner decides:** what goes under `ignore`, and which file endings can hold launch code.
+
+### Also in 1.2.0
+
+- 75 rules (was 73), 51 held by checks. README and the overview PDF name the new scripts.
+
 ## 1.1.0, 2026-12-07
 
 ### I-1.1.0-1. A green receipt before every ready label (rule P-11)

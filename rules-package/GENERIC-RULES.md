@@ -1,6 +1,6 @@
 # Generic Rules: the baseline for any project's harness
 
-Version 1.1.0, 2026-12-07. Project-agnostic: no product, host or vendor is assumed.
+Version 1.2.0, 2026-12-09. Project-agnostic: no product, host or vendor is assumed.
 
 A harness is everything around the AI agents that build your software: the rules they read first, the checks that
 stand between a change and your users, the record of every run, and the habit of turning each failure into a rule.
@@ -100,6 +100,15 @@ rule, **should** is a strong default you may depart from with a written reason.
   owner's go-ahead, proof that the gate passes it and an expiry; a suite known to be flaky on the gate needs a pass
   under load. A new commit, fold or merge makes the receipt stale by itself. The verdict starts and ends with GREEN or
   RED, and the step that applies the label refuses without GREEN. *Holds it:* [check] `green-receipt.mjs`.
+- **P-12. A feature's slow suites run only when the change touches what launches that feature.** Suites that test one
+  feature through a heavy or fragile path (a headset in a browser, a device lab, a GPU) read a lot of shared code, so
+  a change anywhere in it picks them although the feature did not move. The owner may list such a feature's suites and
+  what launches it (words of a path, exact files, and the code that starts it, found before or after the change); then
+  a changed-files precheck and a gate run leave them out when nothing listed changed. The scope's own bookkeeping (its
+  file arriving, a new suite's script line, its own code) launches nothing. Never a suite outside the list, never on
+  an unknown change list, and never one whose newest result is a fail (a pass is carried with its own time; a suite
+  with no record yet waits like a pass). A run by hand, an idle refresh and a full precheck still run them. It changes when a check runs,
+  so it needs the owner's written go-ahead. *Holds it:* [check] `scope-skip.mjs`.
 ## T. Checks that hold
 
 - **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking
@@ -233,9 +242,21 @@ rule, **should** is a strong default you may depart from with a written reason.
 ## R. Where work runs
 
 - **R-1. Work runs on the cheapest place that does it right:** your own machines first, paid runners only for the
-  gate. The live server never runs the checks. *Holds it:* [check] the production marker refusal.
+  gate. The live server never runs the checks. When agents work from rented cloud sessions, "local" means the owner's
+  machine, not the session: a precheck runs there, and in a cloud session only when the owner's machine is overloaded
+  or cannot be reached, with that reason written into the run's record. *Holds it:* [check] the production marker
+  refusal; [check] the precheck refuses a cloud run without a stated reason.
 - **R-2. Long runs go where they fit,** and anything wasted (a duplicate, superseded or doomed run) is cancelled and
   logged. *Holds it:* [doc].
+- **R-3. Every machine that runs checks cleans up on its own, and alarms before a disk fills.** Suites clean what they
+  make (T-3), but a runner machine still fills: temp folders a killed run left, caches, crash dumps, old checkouts of
+  finished batches, logs, and a virtual disk that never gives back what it freed. A full disk stops every run at
+  once, so cleaning is a job, not a chore: after every run and on a schedule, it removes what is plainly temporary
+  and older than its age, never a protected path (backups, another agent's checkout) and never a folder a run still
+  holds. Logs keep the owner's number of days; a virtual disk is compacted while its runner is idle. Each drive has a
+  free-space floor: below it the owner is alarmed and no new run starts. Anything old that is not plainly temporary
+  is listed with its size for the owner, never deleted by a guess. *Holds it:* [check] `housekeep.mjs` and the
+  precheck's floor refusal.
 
 ---
 
