@@ -56,6 +56,21 @@ undo it), and **Owner decides** (what needs a person). An improvement never remo
 - **Owner decides:** the protected paths, each sweep's age, the floors, and anything on the "old, not plainly
   temporary" list.
 
+### I-1.2.0-4. A scope's own bookkeeping launches nothing (rule P-12, `scope-skip.mjs`)
+
+- **What:** the change that brings a scope file in, a new scoped suite's script line, files the scope lists under
+  `ignore` (the rule's own code) and a document that only mentions a launch token (tokens are read only in the file
+  endings listed under `tokenIn`) no longer count as touching the feature. A scoped suite with no record yet is left
+  out like a pass, so it waits for the first change that touches its feature; a red one still always runs. Editing an
+  existing scope file, or a script line a scoped suite already had, still counts.
+- **Why:** in a production harness the batch that brought the rule in ran every headset suite once because of the
+  rule's own files, and a brand-new headset suite ran on a batch with no headset change and hung there.
+- **Apply:** replace `scope-skip.mjs`; pass `scopeFileNew` (true when the change's base has no scope file) to
+  `scopeTouched`; in your gate, leave out a scoped suite with no record without carrying anything. `ignore` and
+  `tokenIn` are optional scope keys.
+- **Rollback:** restore the previous `scope-skip.mjs`.
+- **Owner decides:** what goes under `ignore`, and which file endings can hold launch code.
+
 ### Also in 1.2.0
 
 - 75 rules (was 73), 51 held by checks. README and the overview PDF name the new scripts.

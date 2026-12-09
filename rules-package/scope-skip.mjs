@@ -26,19 +26,29 @@ const globOk = (pattern, file) => (pattern.startsWith('*/') ? file === pattern.s
  * absent. scopeFile: the scope's own path. scriptsBase/scriptsHead: the suite scripts before and after (objects).
  * changed === null (unknown) counts as touched: nothing is skipped on a guess.
  */
-export function scopeTouched(changed, scope, { text = () => null, scopeFile = null, scriptsBase = {}, scriptsHead = {} } = {}) {
+export function scopeTouched(changed, scope, { text = () => null, scopeFile = null, scopeFileNew = false, scriptsBase = {}, scriptsHead = {} } = {}) {
   if (!Array.isArray(changed)) return 'the change list is unknown';
   const words = new Set((scope.pathWords || []).map((w) => String(w).toLowerCase()));
   const files = scope.files || [];
   const tokens = scope.tokens || [];
+  // ignore: the rule's own code, named for the feature but launching nothing (the scope's tool, its kit part).
+  const ignore = scope.ignore || [];
   for (const f of changed) {
-    if (scopeFile && f === scopeFile) return f + ' (the scope itself)';
+    // The rule's own bookkeeping is not the feature: the change that brings the scope file in, or a
+    // new suite's script line, launches nothing. An edit of a scope that was already there still counts.
+    if (scopeFile && f === scopeFile) { if (scopeFileNew) continue; return f + ' (the scope itself)'; }
+    if (ignore.some((p) => globOk(p, f))) continue;
     const w = pathWords(f).find((x) => words.has(x));
     if (w) return f + ' (its path names "' + w + '")';
     if (files.some((p) => globOk(p, f))) return f + ' (a file that launches it)';
   }
+  // tokenIn: the file endings the tokens are read in (code that can launch it); none listed reads every file. A document
+  // that names the launch call launches nothing.
+  const tokenIn = scope.tokenIn || null;
   if (tokens.length) {
     for (const f of changed) {
+      if (tokenIn && !tokenIn.some((e) => f.endsWith(e))) continue;
+      if (ignore.some((p) => globOk(p, f)) || (scopeFile && f === scopeFile)) continue;
       for (const rev of ['head', 'base']) {
         const t = text(rev, f);
         if (typeof t !== 'string') continue;
@@ -48,15 +58,16 @@ export function scopeTouched(changed, scope, { text = () => null, scopeFile = nu
     }
   }
   for (const s of scope.suites || []) {
-    if ((scriptsBase[s] || null) !== (scriptsHead[s] || null)) return 'the script line of ' + s;
+    if (scriptsBase[s] && scriptsBase[s] !== (scriptsHead[s] || null)) return 'the script line of ' + s;
   }
   return null;
 }
 
 /**
  * Split picked suites into those that run and those the scope leaves out. touched: scopeTouched's answer.
- * lastResult(s): the suite's newest recorded result ('pass', 'fail' or undefined for none); only a 'pass' may be left
- * out. Returns { run: [...], left: [{ s, why }] }.
+ * lastResult(s): the suite's newest recorded result ('pass', 'fail' or undefined for none); a 'fail' always runs (a red
+ * stays red), a pass or no record at all is left out (a new suite waits for the first change that touches its feature,
+ * the owner's rule). Returns { run: [...], left: [{ s, why }] }.
  */
 export function splitByScope(picked, scope, touched, lastResult = () => 'pass') {
   const inScope = new Set(scope.suites || []);
@@ -64,8 +75,8 @@ export function splitByScope(picked, scope, touched, lastResult = () => 'pass') 
   for (const s of picked) {
     if (!inScope.has(s) || touched) { run.push(s); continue; }
     const r = lastResult(s);
-    if (r !== 'pass') { run.push(s); continue; }
-    left.push({ s, why: 'the change touches nothing that launches it, and its last result is a pass' });
+    if (r !== undefined && r !== null && r !== 'pass') { run.push(s); continue; }
+    left.push({ s, why: 'the change touches nothing that launches it, and its last result is ' + (r === 'pass' ? 'a pass' : 'none yet') });
   }
   return { run, left };
 }

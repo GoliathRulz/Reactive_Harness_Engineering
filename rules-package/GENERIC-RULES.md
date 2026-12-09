@@ -104,9 +104,10 @@ rule, **should** is a strong default you may depart from with a written reason.
   feature through a heavy or fragile path (a headset in a browser, a device lab, a GPU) read a lot of shared code, so
   a change anywhere in it picks them although the feature did not move. The owner may list such a feature's suites and
   what launches it (words of a path, exact files, and the code that starts it, found before or after the change); then
-  a changed-files precheck and a gate run leave them out when nothing listed changed. Never a suite outside the list,
-  never on an unknown change list, and on the gate never one whose newest result is not a pass (that pass is carried
-  with its own time). A run by hand, an idle refresh and a full precheck still run them. It changes when a check runs,
+  a changed-files precheck and a gate run leave them out when nothing listed changed. The scope's own bookkeeping (its
+  file arriving, a new suite's script line, its own code) launches nothing. Never a suite outside the list, never on
+  an unknown change list, and never one whose newest result is a fail (a pass is carried with its own time; a suite
+  with no record yet waits like a pass). A run by hand, an idle refresh and a full precheck still run them. It changes when a check runs,
   so it needs the owner's written go-ahead. *Holds it:* [check] `scope-skip.mjs`.
 ## T. Checks that hold
 
