@@ -103,3 +103,4 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 
 - R-1 [check] Work runs on the cheapest place that does it right
 - R-2 [doc] Long runs go where they fit
+- R-3 [check] Every machine that runs checks cleans up on its own, and alarms before a disk fills

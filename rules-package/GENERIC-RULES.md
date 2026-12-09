@@ -1,6 +1,6 @@
 # Generic Rules: the baseline for any project's harness
 
-Version 1.2.0, 2026-12-08. Project-agnostic: no product, host or vendor is assumed.
+Version 1.2.0, 2026-12-09. Project-agnostic: no product, host or vendor is assumed.
 
 A harness is everything around the AI agents that build your software: the rules they read first, the checks that
 stand between a change and your users, the record of every run, and the habit of turning each failure into a rule.
@@ -241,9 +241,21 @@ rule, **should** is a strong default you may depart from with a written reason.
 ## R. Where work runs
 
 - **R-1. Work runs on the cheapest place that does it right:** your own machines first, paid runners only for the
-  gate. The live server never runs the checks. *Holds it:* [check] the production marker refusal.
+  gate. The live server never runs the checks. When agents work from rented cloud sessions, "local" means the owner's
+  machine, not the session: a precheck runs there, and in a cloud session only when the owner's machine is overloaded
+  or cannot be reached, with that reason written into the run's record. *Holds it:* [check] the production marker
+  refusal; [check] the precheck refuses a cloud run without a stated reason.
 - **R-2. Long runs go where they fit,** and anything wasted (a duplicate, superseded or doomed run) is cancelled and
   logged. *Holds it:* [doc].
+- **R-3. Every machine that runs checks cleans up on its own, and alarms before a disk fills.** Suites clean what they
+  make (T-3), but a runner machine still fills: temp folders a killed run left, caches, crash dumps, old checkouts of
+  finished batches, logs, and a virtual disk that never gives back what it freed. A full disk stops every run at
+  once, so cleaning is a job, not a chore: after every run and on a schedule, it removes what is plainly temporary
+  and older than its age, never a protected path (backups, another agent's checkout) and never a folder a run still
+  holds. Logs keep the owner's number of days; a virtual disk is compacted while its runner is idle. Each drive has a
+  free-space floor: below it the owner is alarmed and no new run starts. Anything old that is not plainly temporary
+  is listed with its size for the owner, never deleted by a guess. *Holds it:* [check] `housekeep.mjs` and the
+  precheck's floor refusal.
 
 ---
 

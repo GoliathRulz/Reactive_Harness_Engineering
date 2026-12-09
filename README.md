@@ -18,7 +18,7 @@ order. Their own project is the repository you are working in, not this one.
    `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/rules-package/<file>`). If no, read
    the files from here and write only the three reports that `START-HERE.md` names, in a folder the person chooses.
    The files are `START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs`,
-   `INDEX.md`, `green-receipt.mjs`, `scope-skip.mjs`, `UPDATES.md` and `VERSION`.
+   `INDEX.md`, `green-receipt.mjs`, `scope-skip.mjs`, `housekeep.mjs`, `UPDATES.md` and `VERSION`.
 3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
    only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
    three, record their answers in `DECISIONS.md`, write `RULES-PLAN.md`, and build nothing until they approve it.
@@ -76,10 +76,11 @@ a rule or a review.
 | File | What it does |
 |---|---|
 | [`rules-package/START-HERE.md`](./rules-package/START-HERE.md) | The input. Your AI analyzes your harness (rules engine, security, optimization), writes an assessment, asks you a series of questions, and writes a plan you approve before anything is built. |
-| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 74 baseline rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP. |
+| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 75 baseline rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP. |
 | [`rules-package/RULE-ORGANIZER.md`](./rules-package/RULE-ORGANIZER.md) | How rules are structured, indexed and kept lean to save tokens without losing quality, speed or security, with the RHE seed and driving statements. |
 | [`rules-package/RHE-DEEP-DIVE.md`](./rules-package/RHE-DEEP-DIVE.md) | The RHE enhancement process in depth: the change loop, the learning loop, the phases, requirements channels and the human in the loop. |
 | [`rules-package/scope-skip.mjs`](./rules-package/scope-skip.mjs) | Leaves a feature's slow suites out of a run when the change touches nothing that launches that feature, never a suite whose last result is a fail (rule P-12). Node 18 or newer, no packages. |
+| [`rules-package/housekeep.mjs`](./rules-package/housekeep.mjs) | Plans and runs the cleanup of a machine that runs checks: plainly temporary leftovers past their age, never a protected path or a folder a run still holds, and a free-space floor that stops new runs (rule R-3). Node 18 or newer, no packages. |
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). Node 18 or newer, no packages. |
 | [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each new version to you, records your answers and asks again next time (rule W-12). |
 | [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), [`VERSION`](./VERSION) | What changed in each version, improvement by improvement, for people and for agents. |
