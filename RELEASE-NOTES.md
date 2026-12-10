@@ -7,6 +7,82 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.4.0, 2026-12-10
+
+From an optimization review of a production harness (speed, accuracy, tokens). Every improvement is additive.
+
+### I-1.4.0-1. A note named for a feature does not run its slow suites (rule P-12, `scope-skip.mjs`)
+
+- **What:** a scope may list `notes` (folders or files of release notes, handoffs and lessons). A changed file there
+  never counts as touching the feature by a word of its path. A launch file you list by name still counts, and code
+  tokens are read as before.
+- **Why:** in a production harness the gate ran its headset suites, the slowest it has, because a handoff file's name
+  said "vr". The batch did carry a real headset change, but a note alone would have run them too.
+- **Apply:** replace `scope-skip.mjs`; add `"notes": ["docs/changes/", "docs/lessons/", ...]` to your scope file.
+- **Rollback:** remove `notes` from the scope file (or restore the previous script).
+- **Owner decides:** which folders are notes.
+
+### I-1.4.0-2. Search the rules before reading them (rule W-13)
+
+- **What:** a new rule. An agent asks an index of the rules, lessons and guide sections first, and reads only the
+  lines it names; the search runs offline, with no AI call, no key and no network.
+- **Why:** in a production harness an agent's usual way to find a rule was to read whole guides of 100 KB or more.
+  A search over about 1,700 rules and sections answered in about a quarter of a second with an answer of about 1.5 KB.
+- **Apply:** give your agents a search over your rule files (any offline full-text search will do) and add one line to
+  your agent instructions: search first, then read only the cited lines. An optional search tool for this package is
+  planned as a separate add-on.
+- **Rollback:** remove the line from your agent instructions.
+- **Owner decides:** nothing new; which files are searched.
+
+### I-1.4.0-3. A local model stays on the owner's network, and rules go first (rule R-4)
+
+- **What:** a new rule for a small model on the owner's machine (LM Studio and similar servers): a private numeric
+  address only, a token kept out of chats, files and logs, no tools in a request, the server's remote and prompt
+  logging off, and a question with a right answer goes to a rule or a script before any model.
+- **Why:** a local model costs nothing a call, so it is tempting to send everything to it; without these locks a
+  prompt can leave the network, a token can land in a chat, or a model can be handed tools it should not call.
+- **Apply:** in your model adapter, refuse any address that is not `localhost`, `::1` or a private address written as
+  a number; read the token from an environment variable; send no tools. Turn on the server's authentication and turn
+  off its network serving beyond the address you bind, and its logging of prompts.
+- **Rollback:** remove the local model from your roles; nothing else depends on it.
+- **Owner decides:** whether to use a local model at all, which one, and which roles it may advise.
+
+### I-1.4.0-4. Suites that need an idle machine run together, once (rule P-13)
+
+- **What:** a new rule. Suites that need the machine to themselves run in one block right after the always-run
+  suites, so the machine drains once.
+- **Why:** in a production harness two such suites sat at the end of a 90 minute run, each waiting for every other
+  suite to finish before it started.
+- **Apply:** in your gate's suite order, move the idle suites into one block after the always-run ones; keep
+  everything else in order.
+- **Rollback:** restore the previous order.
+- **Owner decides:** nothing new; which suites need an idle machine.
+
+### I-1.4.0-5. A run that ends is said at once (rule P-14)
+
+- **What:** a new rule. A finished precheck or gate run, green or red, is posted in the same minute where the owner
+  and the agents work, with the change, the machine, the failed suites and their last lines; the newest notice closes
+  the older ones for the same change.
+- **Why:** in a production harness a release candidate's run went red at night and sat unnoticed for over four hours.
+- **Apply:** have your run reporter post a notice when a run finishes; have the agent that started a long run check
+  on it on a schedule.
+- **Rollback:** remove the notice; runs and their logs are unchanged.
+- **Owner decides:** where notices go.
+
+### I-1.4.0-6. The suite chooser reads its proof in parallel (rule P-4)
+
+- **What:** rule P-4 now says that reading the proof for reused passes is done for every record at once, each
+  commit's files read once. The answer is the same.
+- **Why:** in a production harness choosing the suites took about three minutes before any suite ran, reading
+  records one after another.
+- **Apply:** in your chooser, fetch the records' proof together and cache it per commit.
+- **Rollback:** restore the one-after-another loop.
+- **Owner decides:** nothing new.
+
+### Also in 1.4.0
+
+- 79 rules (was 75), 51 held by checks. The README counts them and the overview PDF names them.
+
 ## 1.3.0, 2026-12-09
 
 ### I-1.3.0-1. A stand-in device waits for each frame to be drawn, and a stalled step fails only its page (rule T-2)

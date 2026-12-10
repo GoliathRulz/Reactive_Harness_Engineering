@@ -17,6 +17,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - W-10 [doc] Grade the evidence
 - W-11 [check] A human stays in the loop
 - W-12 [check] An update is offered, never applied unasked
+- W-13 [doc] Search the rules before reading them
 
 ## P. The pipeline and its spending
 
@@ -32,6 +33,8 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - P-10 [doc] A speed fault is an emergency
 - P-11 [check] No ready label without a green receipt for that exact commit
 - P-12 [check] A feature's slow suites run only when the change touches what launches that feature
+- P-13 [doc] Suites that need an idle machine run together, once
+- P-14 [doc] A run that ends is said at once
 
 ## T. Checks that hold
 
@@ -104,3 +107,4 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - R-1 [check] Work runs on the cheapest place that does it right
 - R-2 [doc] Long runs go where they fit
 - R-3 [check] Every machine that runs checks cleans up on its own, and alarms before a disk fills
+- R-4 [doc] A local model stays on the owner's network, and rules go first
