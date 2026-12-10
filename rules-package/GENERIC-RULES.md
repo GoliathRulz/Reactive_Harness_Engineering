@@ -115,8 +115,11 @@ rule, **should** is a strong default you may depart from with a written reason.
   it. *Holds it:* [doc] reviewer.
 - **T-2. No fixed sleeps, and every wait has a deadline.** Wait for a condition with a timeout, never a fixed delay.
   Every wait has a deadline, a call to a browser, a driver or another process included: a call that never answers
-  fails by its deadline, naming what it waited on, instead of hanging the run with no CPU used. *Holds it:* [check] a
-  scan for sleep calls in tests; [doc] reviewer for call deadlines.
+  fails by its deadline, naming what it waited on, instead of hanging the run with no CPU used, and fails only its own
+  page or case while the run goes on. A stand-in for a device (a headset, a GPU, a phone) paces like the real one: it
+  waits for each frame to be drawn before it starts the next, so no queue builds up that a later read-back must wait
+  out. *Holds it:* [check] a scan for sleep calls in tests; [check] a selftest that fails with the frame wait removed;
+  [doc] reviewer for call deadlines.
 - **T-3. Each suite starts clean and cleans up.** No suite reads what another left; each removes its temp folders,
   browser profiles and processes, and a suite that leaves anything fails. *Holds it:* [check] the runner.
 - **T-4. A check run proves a commit only on a clean tree.** *Holds it:* [check] the precheck refuses a dirty tree.

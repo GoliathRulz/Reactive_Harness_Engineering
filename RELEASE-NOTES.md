@@ -7,6 +7,28 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.3.0, 2026-12-09
+
+### I-1.3.0-1. A stand-in device waits for each frame to be drawn, and a stalled step fails only its page (rule T-2)
+
+- **What:** rule T-2 now also says that a stand-in for a device (a headset, a GPU, a phone) paces like the real one:
+  it waits for each frame to be drawn before it starts the next. A wait that runs out names what it waited on and
+  fails only its own page or case; the run goes on to the next. A selftest proves the pacing by failing with the
+  frame wait removed.
+- **Why:** in a production harness the headset suites hung on the gate under load and on their second page in a
+  cloud session. The stand-in headset never waited for the graphics to finish, so a page with software rendering
+  queued about 60 frames a second while about 12 were drawn, and the next synchronous picture read waited for the
+  whole queue (37.6 s, past a 45 s limit once other suites ran beside it). With a GPU fence per frame the same read
+  takes about 0.2 s, and drawing the test picture at half size cut a two-headset suite from about 18 minutes to 6.
+- **Apply:** in your stand-in device, after each frame of the active session place a GPU fence (in WebGL 2,
+  `fenceSync` then `flush`) and skip the next frame until the fence is signalled. Draw test pictures no larger than
+  the checks read. In your runner, catch a thrown page, mark its unreached checks failed with the reason, and go on.
+  Add a selftest that counts fenced frames and fails when the wait is taken out. Suites that time their frames run
+  alone, not beside other heavy suites.
+- **Rollback:** remove the fence and the skip; the checks stay as they were.
+- **Owner decides:** nothing new: this tightens how an existing wait behaves. Whether timing suites run alone is the
+  owner's call on machine use.
+
 ## 1.2.0, 2026-12-09
 
 ### I-1.2.0-1. A feature's slow suites run only when the change touches what launches it (rule P-12)
