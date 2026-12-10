@@ -1,6 +1,6 @@
 # Generic Rules: the baseline for any project's harness
 
-Version 1.2.0, 2026-12-09. Project-agnostic: no product, host or vendor is assumed.
+Version 1.4.0, 2026-12-10. Project-agnostic: no product, host or vendor is assumed.
 
 A harness is everything around the AI agents that build your software: the rules they read first, the checks that
 stand between a change and your users, the record of every run, and the habit of turning each failure into a rule.
@@ -65,6 +65,11 @@ rule, **should** is a strong default you may depart from with a written reason.
   rolls back, and asks per improvement: apply, skip or later. It applies only what the owner approved, each as its own
   change with its rollback point, records every answer with the version, and asks again on the next version.
   *Holds it:* [check] `UPDATES.md` and the decision record it keeps.
+- **W-13. Search the rules before reading them.** An agent that needs a rule asks an index first: a search over the
+  rules, the lessons and the guides' sections that returns the few that answer, each with its file and line, and reads
+  only those lines, not whole files. The search runs offline, with no AI call, no key and no network, so it costs no
+  tokens and cannot leak. When the search finds nothing, the agent reads the guide's own index, then the guide.
+  *Holds it:* [doc]; measured by **P-9** (tokens spent finding rules).
 
 ## P. The pipeline and its spending
 
@@ -77,7 +82,8 @@ rule, **should** is a strong default you may depart from with a written reason.
   push. Never push onto a running gate unless the push is needed now. *Holds it:* [check] the workflow's trigger.
 - **P-4. Reuse a pass only with proof.** A suite's earlier pass is kept only when every file it read is unchanged, the
   pass is recent (24 hours is the default) and the tools and runner are the same. Anything uncertain runs again.
-  *Holds it:* [check] the suite chooser.
+  Reading that proof is part of every run, so it is done at once for every record (in parallel, each commit's files
+  read once), never one record after another: the answer is the same, only sooner. *Holds it:* [check] the suite chooser.
 - **P-5. The security suites run on every push,** whatever reuse would allow. *Holds it:* [check] the always-run list.
 - **P-6. A red run is fixed, not retried.** Find the failing suite, fix it, prove the fix locally, push once. The next
   run reruns only the failures and what the fix touched. Never rerun "to see". *Holds it:* [doc].
@@ -105,10 +111,23 @@ rule, **should** is a strong default you may depart from with a written reason.
   a change anywhere in it picks them although the feature did not move. The owner may list such a feature's suites and
   what launches it (words of a path, exact files, and the code that starts it, found before or after the change); then
   a changed-files precheck and a gate run leave them out when nothing listed changed. The scope's own bookkeeping (its
-  file arriving, a new suite's script line, its own code) launches nothing. Never a suite outside the list, never on
+  file arriving, a new suite's script line, its own code) launches nothing. Nor does a note: a release note, a handoff or a
+  lesson named for the feature is about it, not a launch of it, so the owner lists those folders as notes and their
+  names never count (a launch file listed by name still does). Never a suite outside the list, never on
   an unknown change list, and never one whose newest result is a fail (a pass is carried with its own time; a suite
   with no record yet waits like a pass). A run by hand, an idle refresh and a full precheck still run them. It changes when a check runs,
   so it needs the owner's written go-ahead. *Holds it:* [check] `scope-skip.mjs`.
+- **P-13. Suites that need an idle machine run together, once.** A suite that times itself or holds a device alone
+  needs the machine to itself, so the run drains every other suite before it starts. Spread through the order, each
+  one drains the machine again; at the end, they wait for the slowest suite of the whole run. Put them in one block,
+  right after the always-run suites, so the machine drains once and the rest of the run goes on in parallel after
+  them. The order of everything else is unchanged, and nothing is left out. *Holds it:* [doc].
+- **P-14. A run that ends is said at once.** When a precheck or a gate run finishes, green or red, the line's owner is
+  told in the same minute where the owner and the agents work (a board, a channel), with the change, the machine, the
+  suites that failed and the last lines of each. Nobody finds a finished run by looking: in a production harness a
+  release candidate's run went red at night and sat unnoticed for over four hours. A finished run's notice closes the
+  older ones for the same change, so only the newest stands. While a long run goes, the agent that started it checks
+  on it on a schedule, not by staying in a loop. *Holds it:* [doc].
 ## T. Checks that hold
 
 - **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking
@@ -260,6 +279,14 @@ rule, **should** is a strong default you may depart from with a written reason.
   free-space floor: below it the owner is alarmed and no new run starts. Anything old that is not plainly temporary
   is listed with its size for the owner, never deleted by a guess. *Holds it:* [check] `housekeep.mjs` and the
   precheck's floor refusal.
+- **R-4. A local model stays on the owner's network, and rules go first.** A small model on the owner's own machine
+  costs nothing a call, so routine advice can go to it, but only on these terms: its address is this machine or a
+  private one, written as a number, never a public host or a name that could be pointed elsewhere; its server asks
+  for a token, kept in an environment variable or a password manager, never in a chat, a file in the repository or a
+  log; the request carries no tools, so the model can call nothing; and the server's own remote, network and logging
+  of prompts stay off. A question with a right answer goes to a rule or a script first (rules before models); the
+  model only advises, as a note a person or a check acts on. *Holds it:* [doc]; [check] where the project's model adapter
+  refuses any other address.
 
 ---
 
