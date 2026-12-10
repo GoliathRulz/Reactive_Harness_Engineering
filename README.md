@@ -1,7 +1,19 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
-**Version 1.1.0** (2026-12-07). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+**Version 1.4.0** (2026-12-10). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+
+<!-- proving-ground -->
+## About: built and proven on Shadows of the Corn
+
+This package was built using **Shadows of the Corn**, a live browser game, as the foundation for validating the
+harness and the process. Every rule here was paid for there first, on its real gate, its real releases and its real
+players, before it was written down for anyone else. Go to the game to see the results and try it out for yourself:
+
+[![Play Shadows of the Corn](https://img.shields.io/badge/Play-Shadows%20of%20the%20Corn-2f6b3a?style=for-the-badge)](https://shadowsofthecorn.com/)
+
+**[Play Shadows of the Corn at shadowsofthecorn.com](https://shadowsofthecorn.com/)**
+<!-- /proving-ground -->
 
 ## AI agents: start here
 
