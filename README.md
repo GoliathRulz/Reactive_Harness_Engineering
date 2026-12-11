@@ -96,6 +96,7 @@ a rule or a review.
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). Node 18 or newer, no packages. |
 | [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each new version to you, records your answers and asks again next time (rule W-12). |
 | [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), [`VERSION`](./VERSION) | What changed in each version, improvement by improvement, for people and for agents. |
+| [`.github/workflows/release.yml`](./.github/workflows/release.yml) | Publishes each version as a release, tag `vX.Y.Z`, with `SHA256SUMS` (every file at that tag) and, once a signing key is set, `SHA256SUMS.sig`, so tools that install updates can check every file. |
 | [`rules-package/rules-check.mjs`](./rules-package/rules-check.mjs) | Checks every rule (unique id, holder tag, length cap) and builds the one-line [`INDEX.md`](./rules-package/INDEX.md). Node 18 or newer, no packages. |
 | [`docs/RULES-MANAGEMENT-OVERVIEW.pdf`](./docs/RULES-MANAGEMENT-OVERVIEW.pdf) | A 13-page overview: the process, how the rules work, what each file does, the RHE deep dive, the security baseline, the flow the rules leave in your harness, and how updates reach you. |
 
@@ -103,6 +104,9 @@ a rule or a review.
 
 Every release bumps `VERSION` (at the top and in `rules-package/`), adds its entry to `RELEASE-NOTES.md` with an id per
 improvement, and rebuilds the PDF, so adopters' agents can offer it improvement by improvement (`rules-package/UPDATES.md`).
+When the new `VERSION` reaches `main`, the release workflow tags it `vX.Y.Z` and publishes `SHA256SUMS` (and its
+signature, once the signing key is set) on the release. Tools that install updates take only those tags, check every
+file against `SHA256SUMS`, and never offer an older version.
 
 Keep the index current with `node rules/rules-check.mjs --write` (or `--check` in your precheck). To rebuild the PDF: `python3 -I docs/src/build.py`, then print `docs/src/overview.html` to PDF (Letter, backgrounds on)
 in a Chromium-based browser.
