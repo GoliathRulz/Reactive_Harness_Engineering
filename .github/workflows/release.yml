@@ -3,6 +3,9 @@
 # `tauri signer sign`). Tools that update from this repository (for example DreamSuite Harness Studio) take only
 # plain vX.Y.Z tags, check every file against SHA256SUMS, and refuse a SHA256SUMS whose signature does not match.
 # Does nothing when the version's tag already exists, so a push that changes no version publishes nothing.
+# Started by hand with `sign` set to a published tag (for example v1.5.0) whose SHA256SUMS went out before the key
+# was set: rebuilds the list from that tag, refuses unless it equals the published one byte for byte, then signs it
+# and adds SHA256SUMS.sig. A tag that already has a signature is left alone.
 name: release
 
 on:
@@ -10,6 +13,11 @@ on:
     branches: [main]
     paths: [VERSION]
   workflow_dispatch:
+    inputs:
+      sign:
+        description: Published tag (vX.Y.Z) whose SHA256SUMS should be signed now; leave empty for a normal run
+        required: false
+        default: ''
 
 permissions: {}
 
@@ -19,6 +27,7 @@ concurrency:
 
 jobs:
   release:
+    if: inputs.sign == '' || inputs.sign == null
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -67,3 +76,46 @@ jobs:
           awk -v v="$v" '$0 ~ "^## " { if (found) exit; if (index($0, v)) found=1 } found' RELEASE-NOTES.md > "$RUNNER_TEMP/notes.md"
           [ -s "$RUNNER_TEMP/notes.md" ] || echo "Rules package $v. See RELEASE-NOTES.md." > "$RUNNER_TEMP/notes.md"
           gh release create "v$v" "${assets[@]}" --target "$GITHUB_SHA" --title "Rules package $v" --notes-file "$RUNNER_TEMP/notes.md"
+
+  sign-published:
+    if: github.event_name == 'workflow_dispatch' && inputs.sign != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.sign }}
+    steps:
+      - name: Check the tag name
+        run: |
+          set -euo pipefail
+          echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "sign must be vX.Y.Z: $TAG"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
+        with:
+          ref: refs/tags/${{ inputs.sign }}
+          persist-credentials: false
+      - name: Rebuild the list and compare it with the published one
+        id: c
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx 'SHA256SUMS.sig'; then
+            echo "$TAG is already signed; nothing to do."; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/pub"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$RUNNER_TEMP/pub"
+          git ls-files -z | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/SHA256SUMS"
+          cmp "$RUNNER_TEMP/SHA256SUMS" "$RUNNER_TEMP/pub/SHA256SUMS" || { echo "The published SHA256SUMS does not match the tag; refusing to sign it."; exit 1; }
+          sha256sum "$RUNNER_TEMP/SHA256SUMS"
+      - name: Sign the list
+        if: steps.c.outputs.skip != 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ] || { echo "No signing key set as a secret."; exit 1; }
+          npx --yes @tauri-apps/cli@2.13.0 signer sign "$RUNNER_TEMP/SHA256SUMS"
+          test -s "$RUNNER_TEMP/SHA256SUMS.sig"
+      - name: Add the signature to the release
+        if: steps.c.outputs.skip != 'true'
+        run: gh release upload "$TAG" "$RUNNER_TEMP/SHA256SUMS.sig" --repo "$GITHUB_REPOSITORY"
