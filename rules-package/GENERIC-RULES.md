@@ -1,6 +1,6 @@
 # Generic Rules: the baseline for any project's harness
 
-Version 1.4.0, 2026-12-10. Project-agnostic: no product, host or vendor is assumed.
+Version 1.5.0, 2026-12-11. Project-agnostic: no product, host or vendor is assumed.
 
 A harness is everything around the AI agents that build your software: the rules they read first, the checks that
 stand between a change and your users, the record of every run, and the habit of turning each failure into a rule.
@@ -128,6 +128,15 @@ rule, **should** is a strong default you may depart from with a written reason.
   release candidate's run went red at night and sat unnoticed for over four hours. A finished run's notice closes the
   older ones for the same change, so only the newest stands. While a long run goes, the agent that started it checks
   on it on a schedule, not by staying in a loop. *Holds it:* [doc].
+- **P-15. Every run against its usual speed, every change double green, every red that got past us named.** Chart
+  each run of the last two weeks against what its suites usually take on that machine (each suite's median of the
+  last 30 days there, from three timed runs at least). A run over an allowance of that (a share plus a few minutes;
+  half again and 10 minutes is a fair start) is looked at the same day: name the suites that were slower and find the
+  root cause, as a flake is fixed. Double green is a change whose own precheck was green and whose first gate run was
+  green too; a red on the default branch, a flake, a green precheck then a red gate, a red precheck and no precheck
+  each count against it. Set a weekly target (a 100% goal with a 2% allowance is the proving ground's); under it, each
+  open miss is reviewed and the checks get a fix. List each suite that failed a gate after the precheck passed it or
+  never ran it. Neither number is ever met by cutting a check. *Holds it:* [doc].
 ## T. Checks that hold
 
 - **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking

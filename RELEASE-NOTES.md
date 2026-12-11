@@ -7,6 +7,27 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.5.0, 2026-12-11
+
+From the same production harness: its console's speed chart and double green count, made generic. Additive.
+
+### I-1.5.0-1. Every run against its usual speed, every change double green (rule P-15)
+
+- **What:** a new rule. Chart each run of the last two weeks against what its suites usually take on that machine
+  (each suite's median of the last 30 days there); a run over the allowance (a share plus a few minutes) is looked at
+  the same day, with the slower suites named. Count the week's changes that were green on their own precheck and on
+  their first gate run (double green) against a target, review each open miss under it, and list each suite that
+  failed a gate after the precheck passed it or never ran it.
+- **Why:** in a production harness a doubled suite or a gap between the precheck and the gate went unseen until the
+  owner asked for the chart; with it, a slow run and each miss come with their cause to look at.
+- **Apply:** add the rule to your rules; chart your runs from the records your precheck and gate already keep (the
+  harness kit's console does it from its own book). Pick an allowance (half again and 10 minutes is a fair start) and a
+  weekly target (the proving ground's is a 100% goal with a 2% allowance).
+- **Rollback:** remove the rule; nothing else changes.
+- **Owner decides:** the allowance and the target.
+
+- 80 rules (was 79), 51 held by checks.
+
 ## 1.4.0, 2026-12-10
 
 From an optimization review of a production harness (speed, accuracy, tokens). Every improvement is additive.
