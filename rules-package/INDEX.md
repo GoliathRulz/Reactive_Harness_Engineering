@@ -35,6 +35,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - P-12 [check] A feature's slow suites run only when the change touches what launches that feature
 - P-13 [doc] Suites that need an idle machine run together, once
 - P-14 [doc] A run that ends is said at once
+- P-15 [doc] Every run against its usual speed, every change double green, every red that got past us named
 
 ## T. Checks that hold
 
