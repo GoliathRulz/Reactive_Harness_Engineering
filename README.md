@@ -96,7 +96,7 @@ a rule or a review.
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). Node 18 or newer, no packages. |
 | [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each new version to you, records your answers and asks again next time (rule W-12). |
 | [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), [`VERSION`](./VERSION) | What changed in each version, improvement by improvement, for people and for agents. |
-| [`.github/workflows/release.yml`](./.github/workflows/release.yml) | Publishes each version as a release, tag `vX.Y.Z`, with `SHA256SUMS` (every file at that tag) and, once a signing key is set, `SHA256SUMS.sig`, so tools that install updates can check every file. |
+| [`.github/workflows/release.yml`](./.github/workflows/release.yml) | Publishes each version as a release, tag `vX.Y.Z`, with `SHA256SUMS` (every file at that tag) and, once a signing key is set, `SHA256SUMS.sig`, so tools that install updates can check every file. Run by hand with `sign` set to a tag, it signs a release that went out before the key was set, after checking its `SHA256SUMS` still matches the tag byte for byte. |
 | [`rules-package/rules-check.mjs`](./rules-package/rules-check.mjs) | Checks every rule (unique id, holder tag, length cap) and builds the one-line [`INDEX.md`](./rules-package/INDEX.md). Node 18 or newer, no packages. |
 | [`docs/RULES-MANAGEMENT-OVERVIEW.pdf`](./docs/RULES-MANAGEMENT-OVERVIEW.pdf) | A 13-page overview: the process, how the rules work, what each file does, the RHE deep dive, the security baseline, the flow the rules leave in your harness, and how updates reach you. |
 
