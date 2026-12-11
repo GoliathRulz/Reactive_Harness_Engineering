@@ -1,0 +1,69 @@
+# Publishes each version as a release once its VERSION lands on main: tag vX.Y.Z, plus SHA256SUMS (every file in
+# the repository at that tag) and, when the signing key is set as a secret, SHA256SUMS.sig (minisign, made with
+# `tauri signer sign`). Tools that update from this repository (for example DreamSuite Harness Studio) take only
+# plain vX.Y.Z tags, check every file against SHA256SUMS, and refuse a SHA256SUMS whose signature does not match.
+# Does nothing when the version's tag already exists, so a push that changes no version publishes nothing.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
+        with:
+          persist-credentials: false
+      - name: Read the version
+        id: v
+        run: |
+          set -euo pipefail
+          v="$(head -n1 VERSION | tr -d '[:space:]')"
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "VERSION is not X.Y.Z: $v"; exit 1; }
+          pkg="$(head -n1 rules-package/VERSION | tr -d '[:space:]')"
+          [ "$pkg" = "$v" ] || { echo "rules-package/VERSION ($pkg) does not match VERSION ($v)"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null 2>&1; then
+            echo "v$v is already published; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: List every file with its SHA-256
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          git ls-files -z | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/SHA256SUMS"
+          wc -l < "$RUNNER_TEMP/SHA256SUMS"
+      - name: Sign the list (only when the signing key is set)
+        if: steps.v.outputs.skip != 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then echo "No signing key set: SHA256SUMS goes out unsigned."; exit 0; fi
+          npx --yes @tauri-apps/cli@2.13.0 signer sign "$RUNNER_TEMP/SHA256SUMS"
+          test -s "$RUNNER_TEMP/SHA256SUMS.sig"
+      - name: Publish the release
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          v="${{ steps.v.outputs.version }}"
+          assets=("$RUNNER_TEMP/SHA256SUMS")
+          [ -s "$RUNNER_TEMP/SHA256SUMS.sig" ] && assets+=("$RUNNER_TEMP/SHA256SUMS.sig")
+          awk -v v="$v" '$0 ~ "^## " { if (found) exit; if (index($0, v)) found=1 } found' RELEASE-NOTES.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || echo "Rules package $v. See RELEASE-NOTES.md." > "$RUNNER_TEMP/notes.md"
+          gh release create "v$v" "${assets[@]}" --target "$GITHUB_SHA" --title "Rules package $v" --notes-file "$RUNNER_TEMP/notes.md"
