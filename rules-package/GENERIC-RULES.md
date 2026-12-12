@@ -121,7 +121,10 @@ rule, **should** is a strong default you may depart from with a written reason.
   needs the machine to itself, so the run drains every other suite before it starts. Spread through the order, each
   one drains the machine again; at the end, they wait for the slowest suite of the whole run. Put them in one block,
   right after the always-run suites, so the machine drains once and the rest of the run goes on in parallel after
-  them. The order of everything else is unchanged, and nothing is left out. *Holds it:* [doc].
+  them. The order of everything else is unchanged, and nothing is left out. A run under load (a stress pass that proves
+  a suite against races) gives such a suite only the load the gate allows beside it, never every core but one: a
+  frame budget measured on a saturated machine fails for a load no gate run gives it. Every check still must pass, and
+  the run records the load each suite got. *Holds it:* [doc]; [check] where the precheck has a stress mode.
 - **P-14. A run that ends is said at once.** When a precheck or a gate run finishes, green or red, the line's owner is
   told in the same minute where the owner and the agents work (a board, a channel), with the change, the machine, the
   suites that failed and the last lines of each. Nobody finds a finished run by looking: in a production harness a
