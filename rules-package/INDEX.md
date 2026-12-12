@@ -36,6 +36,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - P-13 [doc] Suites that need an idle machine run together, once
 - P-14 [doc] A run that ends is said at once
 - P-15 [doc] Every run against its usual speed, every change double green, every red that got past us named
+- P-16 [doc] The harness measures its own checks and corrects what it safely can, on a flow log
 
 ## T. Checks that hold
 

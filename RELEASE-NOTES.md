@@ -7,6 +7,26 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.9.0, 2026-12-12
+
+### I-1.9.0-1. The harness measures its own checks and corrects what it safely can (rule P-16)
+
+- **What:** new rule P-16. The run log becomes a flow log: each flaky suite, each suite the precheck let through, each
+  red on the default branch, each run that went quiet and each machine fault is a record with what the harness did,
+  when, and the suite's failure share before and after. On its own the harness only tightens: a suite the precheck let
+  through runs in every precheck for two weeks, and a flaky suite is cleared only after ten clean passes on three code
+  versions, reopened if it flips again.
+- **Why:** in a production harness the run log already named flaky suites and suites the precheck missed, but nothing
+  acted on them and nobody could see whether a fix held. The owner made self-measuring and self-correcting a
+  requirement, with loosening any check left to the owner.
+- **Apply:** compute the records from your run log (no new storage is needed); serve the list of suites to force to
+  the precheck with its runner key and have the precheck run them every time, never reusing an older pass for them;
+  show the records, their actions and the before and after shares on your dashboard; list each action your code can
+  take and test that none of them loosens a check.
+- **Rollback:** stop reading the force list; the run log is unchanged.
+- **Owner decides:** any loosening of a check (skip, switch off, quarantine, a longer time limit, a lower bar). The
+  harness never does it alone.
+
 ## 1.8.0, 2026-12-12
 
 ### I-1.8.0-1. The precheck runs suites side by side, as the gate does (rule P-13)

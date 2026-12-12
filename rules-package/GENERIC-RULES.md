@@ -145,6 +145,19 @@ rule, **should** is a strong default you may depart from with a written reason.
   each count against it. Set a weekly target (a 100% goal with a 2% allowance is the proving ground's); under it, each
   open miss is reviewed and the checks get a fix. List each suite that failed a gate after the precheck passed it or
   never ran it. Neither number is ever met by cutting a check. *Holds it:* [doc].
+- **P-16. The harness measures its own checks and corrects what it safely can, on a flow log.** From the run log
+  alone, record each fault in the flow: a flaky suite (it passed and failed on the same code with the same tools), a
+  suite the precheck let through (the precheck was green on a commit and the gate failed that suite on it), a red on
+  the default branch, a run that never said how it ended, and a red caused by a tool missing on one machine. Each
+  record keeps what the harness did, when and why, and the suite's failure share before and after, so it shows
+  whether the correction held. On its own the harness only makes checks stricter: a suite the precheck let through
+  runs in every precheck for a set time (two weeks is a fair start); a flaky suite keeps running and blocking and is
+  cleared only after a run of clean passes on several different code versions (ten on three is a fair start), and
+  reopened when it flips again; a red default branch holds deploys. It never skips, switches off, quarantines or
+  loosens a check (a longer time limit, a lower bar, a suite left out) by itself: that needs the owner's approval,
+  asked with what it costs, and security checks are never touched (P-7). Flake is still not a root cause: a record
+  open more than a day, or one that came back, goes to the owner. *Holds it:* [doc]; [check] where the harness keeps
+  a run log.
 ## T. Checks that hold
 
 - **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking
