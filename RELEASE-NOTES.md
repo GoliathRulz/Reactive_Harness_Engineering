@@ -7,6 +7,25 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.8.0, 2026-12-12
+
+### I-1.8.0-1. The precheck runs suites side by side, as the gate does (rule P-13)
+
+- **What:** rule P-13 now also says that the precheck runs its suites side by side on a big machine, as the gate's
+  lanes do: several at once, each in its own copy of the commit (a worktree beside the checkout, never inside it or in
+  the temp folder, with its own data folder), a heavy suite still by machine slot, a suite that needs an idle machine
+  alone, and the results in the chosen order. A checkout with uncommitted work runs one at a time.
+- **Why:** in a production harness a full precheck on a 28-thread machine ran 189 suites one after another for about
+  four hours at a load of 0.6 to 4, while the gate ran the same suites in four lanes. The machine sat mostly idle and
+  the release waited on it.
+- **Apply:** in your precheck, make lanes 1 to N as worktrees of HEAD beside the checkout (with its sparse patterns
+  and its dependencies linked), give each lane its own data folder and run root, keep each suite's output in its log,
+  run an idle-machine suite only once the other lanes have finished theirs, put the rows back in the chosen order,
+  and remove the worktrees when the run ends. Start with 4 lanes on 16 threads or more and 1 below that; suites must
+  already be safe side by side (no shared fixed port, no shared file outside the checkout).
+- **Rollback:** one lane (a setting), with nothing to restore.
+- **Owner decides:** nothing new: every check still runs and must pass; only when they run changes.
+
 ## 1.7.0, 2026-12-12
 
 ### I-1.7.0-1. A suite that needs an idle machine never runs on a busy one (rule P-13)

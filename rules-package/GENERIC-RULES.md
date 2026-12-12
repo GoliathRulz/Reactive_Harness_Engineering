@@ -126,8 +126,10 @@ rule, **should** is a strong default you may depart from with a written reason.
   frame budget measured on a saturated machine fails for a load no gate run gives it. Every check still must pass, and
   the run records the load each suite got. Such a suite never runs on a busy machine: it waits for idle cores counting
   the load its own run adds, past the wait it is not run (red, never a pass), and a fail while other work arrived
-  mid-run (a gate job that took the machine) is run once more on an idle machine. *Holds it:* [doc]; [check] where the
-  precheck has a stress mode.
+  mid-run (a gate job that took the machine) is run once more on an idle machine. The precheck runs the rest side by
+  side, as the gate does: on a big machine several suites at once, each in its own worktree of the commit beside the
+  checkout with its own data folder, a heavy suite by machine slot, results in the chosen order; uncommitted work runs
+  one at a time. *Holds it:* [doc]; [check] where the precheck has a stress mode or lanes.
 - **P-14. A run that ends is said at once.** When a precheck or a gate run finishes, green or red, the line's owner is
   told in the same minute where the owner and the agents work (a board, a channel), with the change, the machine, the
   suites that failed and the last lines of each. Nobody finds a finished run by looking: in a production harness a
