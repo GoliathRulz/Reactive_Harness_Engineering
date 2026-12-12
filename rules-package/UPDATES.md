@@ -1,6 +1,6 @@
 # UPDATES: offer each new version to the owner, record the answer, ask again next time
 
-Rules package 1.5.0. Project-agnostic. Rule W-12. For the AI agent working in a project that adopted this package.
+Rules package 1.6.0. Project-agnostic. Rule W-12. For the AI agent working in a project that adopted this package.
 
 **When:** at the start of a session, at most once a day, and whenever the owner asks "are there updates?".
 

@@ -7,6 +7,24 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.6.0, 2026-12-12
+
+### I-1.6.0-1. A run under load gives a suite that needs an idle machine only the load the gate allows (rule P-13)
+
+- **What:** rule P-13 now also says that a stress pass (a precheck run with busy processes beside each suite, to shake
+  out races) gives a suite that waits for idle cores at most the load the gate lets beside it: the machine's cores
+  less those it waits to find idle. Every other suite still gets the full load. Every check, a frame budget included,
+  still must pass, and the run records the load each suite got.
+- **Why:** in a production harness the receipt asked for a stress pass of every suite known to be flaky. Under every
+  core but one busy, a headset suite failed only its frame-time checks (40 ms a frame against 2.6 ms on a quiet
+  machine), a load the gate never gives it, since the gate starts it only once half the cores are idle. The red said
+  nothing about the headset and blocked a release. The owner chose to prove such suites at the gate's own load.
+- **Apply:** in your precheck's stress mode, give a suite on your idle-wait list min(N, cores less the cores it waits
+  for) busy processes and every other suite N, and write that number into the suite's row.
+- **Rollback:** give every suite the full count again.
+- **Owner decides:** whether a stress pass proves idle-wait suites at the gate's load or at full load (it changes what
+  a stress pass proves).
+
 ## 1.5.0, 2026-12-11
 
 From the same production harness: its console's speed chart and double green count, made generic. Additive.
