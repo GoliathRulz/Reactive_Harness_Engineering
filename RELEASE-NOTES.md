@@ -7,6 +7,24 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.7.0, 2026-12-12
+
+### I-1.7.0-1. A suite that needs an idle machine never runs on a busy one (rule P-13)
+
+- **What:** rule P-13 now also says that a suite that needs an idle machine waits for idle cores counting the load its
+  own run adds (a stress pass's busy processes), is not run (red, never a pass) when the machine stays busy past the
+  wait, and is watched while it runs: a fail while other work arrived mid-run is run once more on an idle machine, and
+  a second such fail is recorded as not proven. A pass under more load stands.
+- **Why:** in a production harness a scheduled gate job took the owner's machine five minutes after a precheck's start
+  check saw it free, and ran at about twice the machine's threads. The precheck's idle wait looked only before each
+  suite, counted none of its own stress, and past its limit ran anyway, so a headset suite went red at 3 frames in
+  9 seconds for load that was not its own.
+- **Apply:** in your precheck, wait for idle cores with no "run anyway" (the needed count is your idle share plus the
+  busy processes you will add), record a suite that could not start as not run, sample idle cores while it runs, and
+  run a fail once more when the samples saw other work.
+- **Rollback:** go back to the plain idle wait and drop the watch.
+- **Owner decides:** nothing new: it is stricter, and a not-run suite is red until the machine is free.
+
 ## 1.6.0, 2026-12-12
 
 ### I-1.6.0-1. A run under load gives a suite that needs an idle machine only the load the gate allows (rule P-13)
