@@ -212,6 +212,14 @@ rule, **should** is a strong default you may depart from with a written reason.
 - **T-4. A check run proves a commit only on a clean tree.** *Holds it:* [check] the precheck refuses a dirty tree.
 - **T-5. Every new suite is registered in the same change,** and a security suite joins the always-run list.
   *Holds it:* [check].
+- **T-6. Check the thing that ships, in every way it is seen, and say which checks ran.** A deliverable is checked as
+  the exported file the user gets (read back, counted, opened where it is used), never as a mockup, a concept picture
+  or the pre-export state. A structural pass (it loads, its counts and sizes are right) is not a quality pass: a
+  likeness or a look is checked from every side the user sees it, not from the one view that looks best (a face
+  painted from its front picture looks right head-on and wrong from the side). The report names every check that ran,
+  every one that did not, and its open faults; until every gate passes, the work is labelled a prototype, however
+  well it loads. A number never replaces a person's approval of a look or a likeness. *Holds it:* [check] per kind of
+  deliverable (for 3D models: a vertex-sharing check and a face check on every view); [doc] the report.
 
 ## A. Accounts and access
 

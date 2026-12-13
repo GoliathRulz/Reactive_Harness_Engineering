@@ -49,6 +49,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - T-3 [check] Each suite starts clean and cleans up
 - T-4 [check] A check run proves a commit only on a clean tree
 - T-5 [check] Every new suite is registered in the same change
+- T-6 [check] Check the thing that ships, in every way it is seen, and say which checks ran
 
 ## A. Accounts and access
 
