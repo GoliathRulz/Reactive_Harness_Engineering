@@ -7,6 +7,21 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.11.0, 2026-12-13
+
+### I-1.11.0-1. The run's own work is never other work (rule P-13)
+
+- **What:** rule P-13 now says that when a suite needing an idle machine fails and the harness asks whether other work
+  arrived mid-run, the suite itself and the load the run put beside it never count as other work. Only what is busy
+  outside the run's own process tree does.
+- **Why:** in a production harness a VR suite's own renderer, beside the load the stress pass gave it, read as other
+  work: a real frame-time fail was run a second time and written down as not proven instead of failed.
+- **Apply:** where your watch reads idle cores, also read your runner's process tree (every live member plus reaped
+  children) over the same window, and count as other work only the busy cores beyond it. Where the tree cannot be read,
+  keep reading idle cores alone.
+- **Rollback:** read idle cores alone again.
+- **Owner decides:** nothing new: a fail under the suite's own load is a fail, and every check still must pass.
+
 ## 1.10.0, 2026-12-13
 
 ### I-1.10.0-1. A pass under load is kept like any other pass (rule P-11)
