@@ -119,18 +119,17 @@ rule, **should** is a strong default you may depart from with a written reason.
   so it needs the owner's written go-ahead. *Holds it:* [check] `scope-skip.mjs`.
 - **P-13. Suites that need an idle machine run together, once.** A suite that times itself or holds a device alone
   needs the machine to itself, so the run drains every other suite before it starts. Spread through the order, each
-  one drains the machine again; at the end, they wait for the slowest suite of the whole run. Put them in one block,
-  right after the always-run suites, so the machine drains once and the rest of the run goes on in parallel after
-  them. The order of everything else is unchanged, and nothing is left out. A run under load (a stress pass that proves
-  a suite against races) gives such a suite only the load the gate allows beside it, never every core but one: a
-  frame budget measured on a saturated machine fails for a load no gate run gives it. Every check still must pass, and
-  the run records the load each suite got. Such a suite never runs on a busy machine: it waits for idle cores counting
-  the load its own run adds, past the wait it is not run (red, never a pass), and a fail while other work arrived
-  mid-run (a gate job that took the machine) is run once more on an idle machine; the run's own
-  suite and the load it added are never other work. The precheck runs the rest side by
-  side, as the gate does: on a big machine several suites at once, each in its own worktree of the commit beside the
-  checkout with its own data folder, a heavy suite by machine slot, results in the chosen order; uncommitted work runs
-  one at a time. *Holds it:* [doc]; [check] where the precheck has a stress mode or lanes.
+  one drains the machine again. Put them in one block, right after the always-run suites, so the machine drains once
+  and the rest goes on in parallel. Nothing else moves, and nothing is left out. A run under load (a stress pass that
+  proves a suite against races) gives such a suite only the load the gate allows beside it, never every core but one.
+  Every check still must pass, and the run records each suite's load; a frame time over budget under load is
+  measured, not judged, and must pass on the quiet run of the same commit. Such a suite never runs on a busy machine:
+  it waits for idle cores counting the load its own run adds, past the wait it is not run (red, never a pass), and a
+  fail while other work arrived mid-run (a gate job that took the machine) is run once more on an idle machine; the
+  run's own suite and the load it added are never other work. The precheck runs the rest side by side, as the gate
+  does: on a big machine several suites at once, each in its own worktree of the commit beside the checkout with its
+  own data folder, a heavy suite by machine slot, results in the chosen order; uncommitted work runs one at a time.
+  *Holds it:* [doc]; [check] where the precheck has a stress mode or lanes.
 - **P-14. A run that ends is said at once.** When a precheck or a gate run finishes, green or red, the line's owner is
   told in the same minute where the owner and the agents work (a board, a channel), with the change, the machine, the
   suites that failed and the last lines of each. Nobody finds a finished run by looking: in a production harness a

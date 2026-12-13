@@ -7,6 +7,23 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.12.0, 2026-12-13
+
+### I-1.12.0-1. Under load a frame time is measured, and the quiet run judges it (rule P-13)
+
+- **What:** rule P-13 now says that in a run under load, a frame time over its budget is recorded with the load it ran
+  beside, not judged; the quiet run of the same commit is where it must pass. Every other check still must pass under
+  load, and a frame count or draw budget that does not move with load is judged as always. The gate never takes a load
+  this way.
+- **Why:** in a production harness a VR page used about a third of its frame budget on a quiet machine, but under half
+  load swung from 70% to twice the budget on commits where the page had not changed: half the load runs went red for
+  the machine, not the page.
+- **Apply:** have your runner tell each suite the load it put beside it (an environment value set from that run alone,
+  never inherited), have your timing check record an over-budget frame time under load as a distinct status that is
+  not a fail, never take the value in a CI job, and keep the quiet pass of the same commit in your receipt.
+- **Rollback:** judge frame time under load again.
+- **Owner decides:** yes, this changes what a load run proves; the owner of the proving ground chose it.
+
 ## 1.11.0, 2026-12-13
 
 ### I-1.11.0-1. The run's own work is never other work (rule P-13)
