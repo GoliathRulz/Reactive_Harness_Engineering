@@ -104,7 +104,7 @@ rule, **should** is a strong default you may depart from with a written reason.
   finished run on this exact tree, from a clean tree, that ran every suite or the changed-files set against today's
   merge base, with nothing failed, skipped or stopped. An environment red counts only from a listed entry with the
   owner's go-ahead, proof that the gate passes it and an expiry; a suite known to be flaky on the gate needs a pass
-  under load. A new commit, fold or merge makes the receipt stale by itself. The verdict starts and ends with GREEN or
+  under load, kept like any pass when made under the same load with every file it read unchanged. A new commit, fold or merge makes the receipt stale by itself. The verdict starts and ends with GREEN or
   RED, and the step that applies the label refuses without GREEN. *Holds it:* [check] `green-receipt.mjs`.
 - **P-12. A feature's slow suites run only when the change touches what launches that feature.** Suites that test one
   feature through a heavy or fragile path (a headset in a browser, a device lab, a GPU) read a lot of shared code, so
