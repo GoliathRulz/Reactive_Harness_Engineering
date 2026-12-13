@@ -7,6 +7,22 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.10.0, 2026-12-13
+
+### I-1.10.0-1. A pass under load is kept like any other pass (rule P-11)
+
+- **What:** rule P-11 now says that a flaky suite's pass under load is kept the way a plain pass is kept: when it was
+  made under the same load, on the same machine, recently enough, and every file it read is unchanged. A pass under
+  load and a plain pass on the same commit are kept side by side, never one replacing the other. A red under any
+  load still drops every pass that read what it read.
+- **Why:** in a production harness a one-line fix to a release batch reran 13 of 14 load-tested suites for 72
+  minutes, though not one file they read had changed since they passed under the same load minutes before.
+- **Apply:** put the load in the identity your precheck keeps passes by, let a load run keep a pass made under the same
+  load, keep plain and load passes of one commit apart in your record, and count a load run's kept row as a pass under
+  load in your receipt.
+- **Rollback:** a load run keeps nothing again.
+- **Owner decides:** nothing new: a red is never kept, and every suite whose files changed runs again under load.
+
 ## 1.9.0, 2026-12-12
 
 ### I-1.9.0-1. The harness measures its own checks and corrects what it safely can (rule P-16)
