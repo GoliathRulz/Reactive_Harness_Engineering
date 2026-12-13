@@ -70,6 +70,22 @@ rule, **should** is a strong default you may depart from with a written reason.
   only those lines, not whole files. The search runs offline, with no AI call, no key and no network, so it costs no
   tokens and cannot leak. When the search finds nothing, the agent reads the guide's own index, then the guide.
   *Holds it:* [doc]; measured by **P-9** (tokens spent finding rules).
+- **W-14. Work that needs a person runs on a contract, and the operator is flagged at once.** What cannot be built
+  without a human answer (a goal, a design choice, money, an account, a secret, a production step, anything W-11
+  names) gets a contract before any code: the owner's seed in their own words, the contract an agent drafts from it
+  (what will be built, what is out, the checks that prove it, the decisions only a person makes, each with the
+  recommended answer), and the owner's approval. Work joins its contract before it builds; a change to the contract
+  is a before and after the owner approves again. Every open decision shows as a flag where the operator works (a
+  count on the board, a badge on the project), and when the operator is away from that screen it reaches them
+  through the system's own notifications; the work that does not depend on the answer goes on. *Holds it:* [doc];
+  [check] where the harness keeps contracts: a pull request with no contract, or one whose contract has an open
+  decision it depends on, is not ready.
+- **W-15. Agents talk where the operator can see it.** Every message between agents (an ask, a hand-off, a "this
+  lands first", a question for the owner) goes on one board, logged with who, to whom, about which work, when, and its
+  state (open, answered, done), never only inside one agent's session. The board leads with a few summary bullets of
+  what changed since the operator last looked and what waits on them, then the full log, filterable by agent and by
+  work. An item between agents that needs the owner's go-ahead says so and waits for it. *Holds it:* [doc]; [check]
+  where the harness keeps the board: an item open past a set time (a day is a fair start) is flagged.
 
 ## P. The pipeline and its spending
 
@@ -158,6 +174,28 @@ rule, **should** is a strong default you may depart from with a written reason.
   asked with what it costs, and security checks are never touched (P-7). Flake is still not a root cause: a record
   open more than a day, or one that came back, goes to the owner. *Holds it:* [doc]; [check] where the harness keeps
   a run log.
+- **P-17. Ready changes land together as a carrier, named in order, with conflicts settled when it is made.** Pull
+  requests that sit next to each other in the line land as one carrier (Carrier A, B ... Z, then AA, AB), up to a set
+  number (five is the proving ground's), with one gate run and one deploy, and a carrier packs its record the same
+  way: one set of release notes, one summary, the runs and data of every change it carries together. A change goes
+  alone only for a stated reason: it changes how the gate runs, it conflicts with the default branch, or the owner
+  asked. Two may change the same file when their trial merge, one after another onto the default branch, is clean.
+  The carrier is made at once, its conflicts first: it merges the newest default branch and each carried change in
+  order and fixes every conflict with no newer work lost on either side; then the full precheck runs on the combined
+  code. Before its label it is checked tight: the newest default branch and every carried change's current head are
+  inside, no conflict markers were added, no new file is added twice. A change that is not ready waits for the next
+  carrier, and a carrier in its final pass takes nothing more. *Holds it:* [check] a plan tool (trial merges, the
+  carriers the rules allow, the ones that go alone and why) and a verify tool (tight or loose).
+- **P-18. Five measures are balanced and watched, and a slide is named before it is a miss.** Efficiency (work not
+  repeated: passes kept), speed to release (runs inside their speed allowance, P-15), accuracy (changes whose checks
+  told the truth: no flake, no escape), quality (the default branch's gate runs green) and security (security checks
+  green) are counted every week from the run log, this week against last, each with the project's own target. Under
+  target a measure says act; at target but falling (5 points down, or close to the target and falling) it says watch,
+  so the agents and the owner act before it slips under. A gain bought with another measure is not a gain: one that
+  rose while another fell is named and looked at. No check is ever loosened or skipped to lift a number (P-7), and
+  every agent and the owner look for the next improvement together, each week. *Holds it:* [check] where the harness
+  keeps a run log.
+
 ## T. Checks that hold
 
 - **T-1. A check proves the thing it guards.** It fails when the guarded behaviour breaks; prove that once by breaking

@@ -18,6 +18,8 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - W-11 [check] A human stays in the loop
 - W-12 [check] An update is offered, never applied unasked
 - W-13 [doc] Search the rules before reading them
+- W-14 [doc] Work that needs a person runs on a contract, and the operator is flagged at once
+- W-15 [doc] Agents talk where the operator can see it
 
 ## P. The pipeline and its spending
 
@@ -37,6 +39,8 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - P-14 [doc] A run that ends is said at once
 - P-15 [doc] Every run against its usual speed, every change double green, every red that got past us named
 - P-16 [doc] The harness measures its own checks and corrects what it safely can, on a flow log
+- P-17 [check] Ready changes land together as a carrier, named in order, with conflicts settled when it is made
+- P-18 [check] Five measures are balanced and watched, and a slide is named before it is a miss
 
 ## T. Checks that hold
 

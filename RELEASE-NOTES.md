@@ -7,6 +7,50 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.13.0, 2026-12-13
+
+### I-1.13.0-1. Ready changes land together as carriers (new rule P-17)
+
+- **What:** changes that are ready land together as a carrier, named in order (Carrier A, B ... Z, AA), up to a set
+  number, with one gate run, one deploy and one packed record; conflicts are settled when the carrier is made; a
+  change goes alone only for a stated reason; the carrier is checked tight before its label.
+- **Why:** in the proving ground, carriers took a day's line from 61 merges to 51 and became the owner's standard for
+  every project and for this package (2026-12-13).
+- **Apply:** plan carriers with a trial-merge tool and check each one tight before its label (the Harness Kit's
+  `bin/carrier.mjs` does both); keep one summary and one set of release notes per carrier.
+- **Rollback:** land changes one at a time again.
+- **Owner decides:** the batch size, and which changes must go alone.
+
+### I-1.13.0-2. Five measures, watched weekly, a slide named before it is a miss (new rule P-18)
+
+- **What:** efficiency, speed to release, accuracy, quality and security are counted weekly from the run log, each
+  against its target and last week; watch fires while a measure is still at target but falling.
+- **Why:** the owner's standard (2026-12-13): balance all five, and stop poor performance before it happens.
+- **Apply:** count the five from your run log (the Harness Kit's `console/value.mjs`), show them where the owner
+  looks, and review every watch and act each week.
+- **Rollback:** stop counting; nothing else depends on it.
+- **Owner decides:** each measure's target.
+
+### I-1.13.0-3. Contracts for work that needs a person, and operator flags (new rule W-14)
+
+- **What:** work that cannot be built without a human answer gets a contract (seed, drafted contract, approval) before
+  code; every open decision is a flag where the operator works, and a system notification when they are away.
+- **Why:** the proving ground's requirements channels kept work waiting on the owner visible and stopped agents
+  answering questions only a person may answer (W-11).
+- **Apply:** keep a contract per piece of such work, show open decisions as a count and a badge, and notify through
+  the operating system when the operator's screen is hidden.
+- **Rollback:** remove the contract step; W-11 still holds.
+- **Owner decides:** what counts as needing a person beyond W-11's list.
+
+### I-1.13.0-4. Agents talk on a board the operator can see (new rule W-15)
+
+- **What:** every message between agents is logged on one board with who, to whom, about what, when and its state,
+  led by summary bullets of what changed and what waits on the operator.
+- **Why:** the owner must know how the agents work together and communicate (2026-12-13).
+- **Apply:** route agent hand-offs and asks through the board; flag an item open past a day.
+- **Rollback:** none needed; it only records.
+- **Owner decides:** how long an item may stay open.
+
 ## 1.12.0, 2026-12-13
 
 ### I-1.12.0-1. Under load a frame time is measured, and the quiet run judges it (rule P-13)
