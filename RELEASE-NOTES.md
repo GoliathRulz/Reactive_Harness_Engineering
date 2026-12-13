@@ -7,6 +7,22 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.14.0, 2026-12-13
+
+### I-1.14.0-1. Check the thing that ships, in every way it is seen, and say which checks ran (new rule T-6)
+
+- **What:** a deliverable is checked as the exported file the user gets, from every side the user sees it; a
+  structural pass is not a quality pass; the report names the checks that ran and did not; until every gate passes
+  the work is a prototype; a number never replaces a person's approval of a look.
+- **Why:** in the proving ground (2026-12-13) a character model loaded with the right counts and height and looked
+  right from the front, because the art's front was painted onto it, and was wrong from three-quarter and side; an
+  outline score of 0.96 had already passed another face the owner refused.
+- **Apply:** for each kind of deliverable, add the check that reads the shipped file and the check from every view
+  (the Harness Kit's Amazing3D rules carry both for 3D models), and add "checks run / not run / open faults" to the
+  report template.
+- **Rollback:** remove the added checks and the report line.
+- **Owner decides:** which views count for each kind of deliverable, and who approves a look.
+
 ## 1.13.0, 2026-12-13
 
 ### I-1.13.0-1. Ready changes land together as carriers (new rule P-17)
