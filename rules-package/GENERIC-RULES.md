@@ -145,7 +145,8 @@ rule, **should** is a strong default you may depart from with a written reason.
   run's own suite and the load it added are never other work. The precheck runs the rest side by side, as the gate
   does: on a big machine several suites at once, each in its own worktree of the commit beside the checkout with its
   own data folder, a heavy suite by machine slot, results in the chosen order; uncommitted work runs one at a time.
-  *Holds it:* [doc]; [check] where the precheck has a stress mode or lanes.
+  A check that needs a page's drawn frames to move on (a 3D or animated page) is such a suite too, though it times
+  nothing. *Holds it:* [doc]; [check] where the precheck has a stress mode or lanes.
 - **P-14. A run that ends is said at once.** When a precheck or a gate run finishes, green or red, the line's owner is
   told in the same minute where the owner and the agents work (a board, a channel), with the change, the machine, the
   suites that failed and the last lines of each. Nobody finds a finished run by looking: in a production harness a
@@ -187,7 +188,9 @@ rule, **should** is a strong default you may depart from with a written reason.
   order and fixes every conflict with no newer work lost on either side; then the full precheck runs on the combined
   code. Before its label it is checked tight: the newest default branch and every carried change's current head are
   inside, no conflict markers were added, no new file is added twice. A change that is not ready waits for the next
-  carrier, and a carrier in its final pass takes nothing more. *Holds it:* [check] a plan tool (trial merges, the
+  carrier, and a carrier in its final pass takes nothing more. A carrier built on another that has not landed merges
+  its base each time the base adds or renumbers a lesson or a rule, and takes new ids from the base's newest head, so
+  two lessons never share an id. *Holds it:* [check] a plan tool (trial merges, the
   carriers the rules allow, the ones that go alone and why) and a verify tool (tight or loose).
 - **P-18. Five measures are balanced and watched, and a slide is named before it is a miss.** Efficiency (work not
   repeated: passes kept), speed to release (runs inside their speed allowance, P-15), accuracy (changes whose checks
@@ -203,9 +206,19 @@ rule, **should** is a strong default you may depart from with a written reason.
   scheduled job can start hours late (the proving ground's 04:17 security run started at 06:26, beside a stress pass,
   and both went red on the overloaded machine). When a gate job starts, the local run stops its own processes only and
   waits it out; a red in either run while they overlapped is named as load and run once more on an idle machine
-  (P-13), never read as a fault in the code. A stopped run keeps no pass it had not yet recorded, so stop one only
-  when the machine is needed, and say what must run again. *Holds it:* [doc]; [check] where the run's script polls
-  for the gate's job.
+  (P-13), never read as a fault in the code. A stop halts the run's own running suites at once (each neither a pass
+  nor a fail) and every suite that finished keeps its pass, exactly as a finished run would: the run records each one
+  as it ends, so a run killed before its end still keeps them (in the proving ground a stopped stress pass recorded
+  none of the suites it had passed). *Holds it:* [doc]; [check] where the run's script polls for
+  the gate's job and records each suite as it ends.
+- **P-20. A load run never starts beside heavy jobs or on low memory.** A stress pass loads every core it can, so on
+  a machine shared with other heavy work (a 3D render, a model build, a training or rig run) each takes what the
+  other needs and both go red or slow. Before it starts, a stress pass checks for a gate job, for heavy jobs from the
+  project's own list of their names, and for free memory under a floor (4 GB is the proving ground's, on a 16 GB
+  shared virtual machine); if any holds it runs nothing and says each reason. On a shared virtual machine another
+  guest's processes are out of sight, so the memory floor is the guard that always holds. Heavy jobs started by
+  agents check the same way before they start beside a stress pass or a gate run. *Holds it:* [doc]; [check] where
+  the stress mode reads the list and the memory floor.
 
 ## T. Checks that hold
 
