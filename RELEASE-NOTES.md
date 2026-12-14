@@ -7,6 +7,40 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.15.0, 2026-12-14
+
+### I-1.15.0-1. A wait's result is checked (T-2 grows)
+
+- **What:** a wait that runs out fails, naming what never became true; it waits for the very thing the check then
+  reads (the layout as drawn, not a flag set before it is drawn), and never carries on to read stale state.
+- **Why:** in the proving ground (2026-12-14) a layout helper waited up to 5 s and returned a result no caller
+  checked, and another wait's result was ignored the same way; three checks read the screen before it had changed,
+  failed only under load, and cost one release three fixes and four reruns in a night.
+- **Apply:** find each wait in your checks whose result is unused, assert it with a message naming what it waited
+  on, and point it at the value the check reads.
+- **Rollback:** remove the added asserts (the waits stay).
+- **Owner decides:** nothing; no check is loosened.
+
+### I-1.15.0-2. A local run gives way to the gate on a shared machine (new rule P-19)
+
+- **What:** a precheck or stress pass on the gate's own machine watches for a gate job the whole time, not only
+  around scheduled times; when one starts it stops its own processes only and waits; a red in either run while they
+  overlapped is named as load and run once more on an idle machine; a stopped run is said to keep no unrecorded pass.
+- **Why:** a scheduled security run set for 04:17 started at 06:26 beside a stress pass that only watched the
+  scheduled times; both went red on the overloaded machine, and the stopped pass's work had to run again.
+- **Apply:** in the script that starts a local run, poll for the gate's job (for a GitHub runner, its worker
+  process) every few seconds for the whole run, and stop the run's own process group when one appears.
+- **Rollback:** remove the poll.
+- **Owner decides:** nothing.
+
+### I-1.15.0-3. A run's end never depends on the watching session (P-14 grows)
+
+- **What:** the run says its own end where the owner sees it, or an agent's first step after its session restarts
+  is to read every run it had started.
+- **Why:** a run ended at 08:51 and was reported at 09:30, because its watcher ended with the agent's session.
+- **Apply:** add the step to the agent's start-of-session routine, or have the run post its own result.
+- **Rollback:** remove the step.
+- **Owner decides:** where a run's own notice is posted.
 ## 1.14.0, 2026-12-13
 
 ### I-1.14.0-1. Check the thing that ships, in every way it is seen, and say which checks ran (new rule T-6)

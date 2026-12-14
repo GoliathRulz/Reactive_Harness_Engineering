@@ -151,7 +151,10 @@ rule, **should** is a strong default you may depart from with a written reason.
   suites that failed and the last lines of each. Nobody finds a finished run by looking: in a production harness a
   release candidate's run went red at night and sat unnoticed for over four hours. A finished run's notice closes the
   older ones for the same change, so only the newest stands. While a long run goes, the agent that started it checks
-  on it on a schedule, not by staying in a loop. *Holds it:* [doc].
+  on it on a schedule, not by staying in a loop. The notice never depends on the session that watches: a session that
+  restarts loses its watchers, so the run says its own end where the owner sees it, or the agent's first step after a
+  restart is to read every run it had started (in the proving ground a run ended at 08:51 and was reported at 09:30,
+  because its watcher ended with the session). *Holds it:* [doc].
 - **P-15. Every run against its usual speed, every change double green, every red that got past us named.** Chart
   each run of the last two weeks against what its suites usually take on that machine (each suite's median of the
   last 30 days there, from three timed runs at least). A run over an allowance of that (a share plus a few minutes;
@@ -195,6 +198,14 @@ rule, **should** is a strong default you may depart from with a written reason.
   rose while another fell is named and looked at. No check is ever loosened or skipped to lift a number (P-7), and
   every agent and the owner look for the next improvement together, each week. *Holds it:* [check] where the harness
   keeps a run log.
+- **P-19. A local run on the gate's own machine gives way to the gate.** A precheck or a stress pass that shares the
+  gate's machine watches for a gate job the whole time it runs, never only around the scheduled times, because a
+  scheduled job can start hours late (the proving ground's 04:17 security run started at 06:26, beside a stress pass,
+  and both went red on the overloaded machine). When a gate job starts, the local run stops its own processes only and
+  waits it out; a red in either run while they overlapped is named as load and run once more on an idle machine
+  (P-13), never read as a fault in the code. A stopped run keeps no pass it had not yet recorded, so stop one only
+  when the machine is needed, and say what must run again. *Holds it:* [doc]; [check] where the run's script polls
+  for the gate's job.
 
 ## T. Checks that hold
 
@@ -205,8 +216,13 @@ rule, **should** is a strong default you may depart from with a written reason.
   fails by its deadline, naming what it waited on, instead of hanging the run with no CPU used, and fails only its own
   page or case while the run goes on. A stand-in for a device (a headset, a GPU, a phone) paces like the real one: it
   waits for each frame to be drawn before it starts the next, so no queue builds up that a later read-back must wait
-  out. *Holds it:* [check] a scan for sleep calls in tests; [check] a selftest that fails with the frame wait removed;
-  [doc] reviewer for call deadlines.
+  out. A wait's result is checked: a wait that runs out and then carries on as if it had not is a fixed sleep with
+  extra steps. Wait for the very thing the check then reads (the layout as drawn, not a flag set before it is drawn),
+  and when the deadline passes, fail naming what never became true, never with the stale state read after it. In the
+  proving ground (2026-12-14) a helper waited up to 5 s for a layout and returned a result no caller checked; three
+  checks read the screen before it had changed, failed only under load, and cost one release three fixes and four
+  reruns in a night. *Holds it:* [check] a scan for sleep calls in tests; [check] a selftest that fails with the frame wait removed;
+  [doc] reviewer for call deadlines and for every wait's result being asserted.
 - **T-3. Each suite starts clean and cleans up.** No suite reads what another left; each removes its temp folders,
   browser profiles and processes, and a suite that leaves anything fails. *Holds it:* [check] the runner.
 - **T-4. A check run proves a commit only on a clean tree.** *Holds it:* [check] the precheck refuses a dirty tree.
