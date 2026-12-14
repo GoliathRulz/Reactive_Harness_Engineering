@@ -221,7 +221,8 @@ rule, **should** is a strong default you may depart from with a written reason.
   and when the deadline passes, fail naming what never became true, never with the stale state read after it. In the
   proving ground (2026-12-14) a helper waited up to 5 s for a layout and returned a result no caller checked; three
   checks read the screen before it had changed, failed only under load, and cost one release three fixes and four
-  reruns in a night. *Holds it:* [check] a scan for sleep calls in tests; [check] a selftest that fails with the frame wait removed;
+  reruns in a night. *Holds it:* [check] a scan for sleep calls in tests; [check] a selftest that fails with the
+  frame wait removed;
   [doc] reviewer for call deadlines and for every wait's result being asserted.
 - **T-3. Each suite starts clean and cleans up.** No suite reads what another left; each removes its temp folders,
   browser profiles and processes, and a suite that leaves anything fails. *Holds it:* [check] the runner.
