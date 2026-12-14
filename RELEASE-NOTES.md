@@ -7,6 +7,53 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.16.0, 2026-12-14
+
+### I-1.16.0-1. A stopped run keeps every suite it finished (P-19 grows)
+
+- **What:** a stop halts the run's own running suites at once, each neither a pass nor a fail, and every suite that
+  finished keeps its pass exactly as a finished run would; the run records each suite as it ends, so a run killed
+  before its end still keeps them. This replaces 1.15.0's "a stopped run keeps no pass it had not yet recorded".
+- **Why:** in the proving ground (2026-12-14) a stress pass stopped from outside recorded none of the suites it had
+  already passed: it wrote its log only at its end, and it waited for a running suite while the stop's grace ran out.
+- **Apply:** in the run's stop handler, end the running suites' process groups instead of waiting for them; after
+  each suite ends, write the run so far to a file beside the run log, and at the next start add any such file to the
+  log once (never a run already in it) and remove it.
+- **Rollback:** remove the per-suite file and the halt; the run waits for its running suite again.
+- **Owner decides:** nothing; no check is loosened (a halted suite is never a pass).
+
+### I-1.16.0-2. A load run never starts beside heavy jobs or on low memory (new rule P-20)
+
+- **What:** before a stress pass starts it checks for a gate job, for heavy jobs named in the project's own list and
+  for free memory under a floor; if any holds it runs nothing and says each reason.
+- **Why:** the proving ground's runner machine is a 16 GB shared virtual machine that also runs 3D renders and model
+  builds; a stress pass beside them takes the memory and cores both need. Another guest's processes are not visible
+  from inside one guest, so the memory floor is the guard that always holds.
+- **Apply:** keep a list of your heavy jobs' process names; in the stress mode's start, read the process table and
+  the free memory (on Linux, MemAvailable in /proc/meminfo) and refuse with the reasons.
+- **Rollback:** remove the start check.
+- **Owner decides:** the memory floor and which jobs count as heavy.
+
+### I-1.16.0-3. A check that needs drawn frames waits for an idle machine (P-13 grows)
+
+- **What:** a check that drives a 3D or animated page and needs its frames to move on goes on the needs-idle list,
+  though it times nothing.
+- **Why:** in the proving ground (2026-12-13) a 3D studio's check went red only on a busy lane; under a stress pass
+  its frames came more than 10 s apart.
+- **Apply:** add such suites to the list of suites that need an idle machine.
+- **Rollback:** take them off the list.
+- **Owner decides:** nothing.
+
+### I-1.16.0-4. A carrier stacked on another merges its base when the base's lessons change (P-17 grows)
+
+- **What:** a carrier built on a carrier that has not landed merges the base's newest head each time the base adds or
+  renumbers a lesson or a rule, and takes new ids from that head.
+- **Why:** two branches that each took the next free lesson id gave one id to two lessons; the clash showed only when
+  the second landed, as a red lessons check and a rebuild.
+- **Apply:** add the step to your carrier routine; a lessons check that refuses duplicate ids still catches a miss.
+- **Rollback:** remove the step.
+- **Owner decides:** nothing.
+
 ## 1.15.0, 2026-12-14
 
 ### I-1.15.0-1. A wait's result is checked (T-2 grows)
@@ -41,6 +88,7 @@ undo it), and **Owner decides** (what needs a person). An improvement never remo
 - **Apply:** add the step to the agent's start-of-session routine, or have the run post its own result.
 - **Rollback:** remove the step.
 - **Owner decides:** where a run's own notice is posted.
+
 ## 1.14.0, 2026-12-13
 
 ### I-1.14.0-1. Check the thing that ships, in every way it is seen, and say which checks ran (new rule T-6)
@@ -52,7 +100,7 @@ undo it), and **Owner decides** (what needs a person). An improvement never remo
   right from the front, because the art's front was painted onto it, and was wrong from three-quarter and side; an
   outline score of 0.96 had already passed another face the owner refused.
 - **Apply:** for each kind of deliverable, add the check that reads the shipped file and the check from every view
-  (the Harness Kit's Amazing3D rules carry both for 3D models), and add "checks run / not run / open faults" to the
+  (a project's 3D model rules can carry both), and add "checks run / not run / open faults" to the
   report template.
 - **Rollback:** remove the added checks and the report line.
 - **Owner decides:** which views count for each kind of deliverable, and who approves a look.

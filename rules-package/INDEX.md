@@ -42,6 +42,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - P-17 [check] Ready changes land together as a carrier, named in order, with conflicts settled when it is made
 - P-18 [check] Five measures are balanced and watched, and a slide is named before it is a miss
 - P-19 [doc] A local run on the gate's own machine gives way to the gate
+- P-20 [doc] A load run never starts beside heavy jobs or on low memory
 
 ## T. Checks that hold
 
