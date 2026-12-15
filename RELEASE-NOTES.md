@@ -7,6 +7,26 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.18.0, 2026-12-15
+
+### I-1.18.0-1. A run reads the host before it starts (R-3 grows)
+
+- **What:** where checks run in a guest of a virtual machine, a small task on the host writes the host's commit
+  charge, its limit and its biggest committers to a file every 30 seconds. Every run reads it before its first suite
+  and refuses at or above a ceiling of the commit limit (the proving ground's default is 85%), naming the biggest
+  committers; with no recent reading it says so and runs. It also checks the floors of the host drives that hold the
+  guests' disk files, seen from inside the guest. Work that is not a check runs in the shared VM under a memory cap.
+  A compaction that stops the guest waits while any run is going, not only a gate job.
+- **Why:** in the proving ground (2026-12-15) a job in a neighbour guest asked for about 18 GB at once. The host's
+  commit charge rose from about 40 to 52 of 56 GB, and every guest of the VM failed together, killing a stress run in
+  the check guest. Nothing inside the check guest could see it coming: its own memory and disk are the VM's.
+- **Apply:** a host-side task writes the reading; the precheck reads it and the host drive floors before any suite;
+  start other work in the VM under a cap (a systemd scope with MemoryMax and no swap, else an address-space limit);
+  make the compaction's busy check match every run's process name.
+- **Rollback:** a switch in the run's environment skips the host reading; runs start as before.
+- **Owner decides:** the ceiling, the floors, and whether to cap the whole VM's memory on the host (it changes the
+  machine); nothing is loosened.
+
 ## 1.17.0, 2026-12-15
 
 ### I-1.17.0-1. Nothing a suite starts outlives its launcher (T-3 grows)
