@@ -163,8 +163,9 @@ A driving statement never loosens a row and never answers an ASK, and only a per
    every disagreement was looked at.
 
 **Phases.** 0 Catalog (sort the rules, section 5; the owner approves). 1 Advisory (it prints; nothing depends on it).
-2 Shadow (it runs beside the real process and logs disagreements; a person reads each one). 3 In the precheck (it
-prints its steps; only a REFUSE that is already enforced elsewhere fails). 4 Promotion (approved rows become the
+2 Shadow (it runs beside the real process and logs disagreements; a person reads each one). 3 Hard stops (the owner
+names REFUSE rows the shadow showed never fired wrongly; a named row that fires fails the precheck; the engine's own
+faults stop nothing). 4 Promotion (approved rows become the
 holders of their rules, one at a time, each approved by the owner).
 
 ## 8. What the script checks

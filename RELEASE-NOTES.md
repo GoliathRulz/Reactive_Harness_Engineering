@@ -7,6 +7,34 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.19.0, 2026-12-15
+
+### I-1.19.0-1. Hard stops: phase 3 of the rules engine
+
+- **What:** after the shadow (phase 2), the owner names REFUSE rows one by one. When a named row fires, the precheck's
+  last step fails and prints the row's words. Every other output (ASK, STEP, READ) stays advice, every run is still
+  recorded, and a run the engine itself skipped (past its time cap, a git fault) stops nothing: the engine fails open
+  on its own faults, never on the rule.
+- **Why:** in the proving ground the shadow ran two windows (87 runs, then 11 surviving runs). The first window showed
+  the refusing rows firing only wrongly; after the rows were fixed the second window showed no wrong firing. The rows
+  guard rules with no exception (no conflict marker, no em or en dash, no interpreter cache, no shared index in a
+  change, no unknown script name) that no other precheck step held over every added line.
+- **Apply:** pass the named rows to the shadow step (`--enforce <row id>,<row id>`, or `enforce` from your wrapper);
+  record the rollback (remove the name) in the change.
+- **Rollback:** remove a row's name; the shadow keeps recording it.
+- **Owner decides:** which rows, one at a time; a row with any wrong firing in its shadow is not named.
+
+### I-1.19.0-2. A shadow row that fires only on the wrong files is noise
+
+- **What:** before a row can be named a hard stop, read each of its shadow firings against what really happened. A row
+  that fired only wrongly is fixed (narrow its files or add the fact that tells the real case apart) and shadowed again.
+- **Why:** in the proving ground both refusing rows that fired in the first window were wrong every time: one read the
+  kit's own files and history logs, which name other projects' commands or past ones; the other refused the weekly
+  fold, the one change meant to commit the shared index.
+- **Apply:** a shadow report per row: proved (caught a real fault), noisy (fired wrongly), silent (never fired).
+- **Rollback:** none needed; it adds a reading step.
+- **Owner decides:** nothing; a noisy row is never proposed.
+
 ## 1.18.0, 2026-12-15
 
 ### I-1.18.0-1. A run reads the host before it starts (R-3 grows)

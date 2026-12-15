@@ -177,7 +177,7 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
       <li>Learning proposes; a person approves every new row.</li>
       <li>Moving a step from advisory to acting is the owner's call, one step at a time, after a shadow period.</li></ul></div>
   </div>
-  <p class="src">Phases: 0 catalog, 1 advisory, 2 shadow, 3 in the precheck, 4 promotion. Hit policies (collect,
+  <p class="src">Phases: 0 catalog, 1 advisory, 2 shadow, 3 hard stops, 4 promotion. Hit policies (collect,
     first, unique) follow the DMN 1.5 decision-table standard.</p>
 </section>
 
@@ -227,7 +227,7 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
       <tr><td class="k">0 Catalog</td><td>Sort document-only rules: mechanical, trigger, judgement, not the engine's</td><td>The owner approves the first rows</td><td>Owner approves the catalog</td></tr>
       <tr><td class="k">1 Advisory</td><td>Seed plus first rows; it prints; nothing depends on it</td><td>Its tests are green; no gate minutes added</td><td>Owner approves the build</td></tr>
       <tr><td class="k">2 Shadow</td><td>Runs beside the precheck, logs what it would have held, never fails a run</td><td>7 days or 20 changes</td><td>A person reads every disagreement</td></tr>
-      <tr><td class="k">3 In the precheck</td><td>Prints its steps; only a REFUSE already enforced elsewhere may fail</td><td>Precheck stays fast; rollback recorded</td><td>Owner approves; harness owner reviews</td></tr>
+      <tr><td class="k">3 Hard stops</td><td>A REFUSE row the owner named after a clean shadow fails the precheck; the engine's own faults stop nothing</td><td>Precheck stays fast; rollback recorded</td><td>Owner approves; harness owner reviews</td></tr>
       <tr><td class="k">3b, 3c</td><td>Listens for events and scores rows; drafts rows from misses</td><td>A week of scores; a first batch judged</td><td>A person reads the score and each draft</td></tr>
       <tr><td class="k">4 Promotion</td><td>Approved rows become the holders of their rules, one at a time</td><td>Document-only rules fall</td><td>Owner approves each promotion</td></tr>
     </tbody>
