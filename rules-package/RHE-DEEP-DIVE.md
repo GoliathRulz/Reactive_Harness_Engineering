@@ -173,7 +173,7 @@ Only the first two become rows. In this package, `START-HERE.md` asks the owner 
 | **0 Catalog** | Sort the rules (section 5). | The owner approves the first rows. | The owner approves the catalog. |
 | **1 Advisory** | The seed plus the first rows; the engine prints; nothing depends on it. | Its own tests are green and it adds no gate minutes. | The owner approves the build. |
 | **2 Shadow** | It runs as the precheck's last step and appends what it would have held, one line per run, to a local log kept 30 days; it never fails a run. A report tallies each row. | 7 days or 20 changes, every disagreement looked at. | A person reads every disagreement. |
-| **3 In the precheck** | The precheck prints its steps; only a REFUSE that is already enforced elsewhere may fail it. | The precheck stays fast; a rollback checkpoint is recorded. | The owner approves; the harness owner reviews. |
+| **3 Hard stops** | The owner names REFUSE rows, one by one, that the shadow showed never fired wrongly; when a named row fires it fails the precheck with its words. Every other output stays advice, and a run the engine itself skipped (past its time cap, a fault) stops nothing. | The precheck stays fast; a rollback checkpoint is recorded; removing a row's name takes it back. | The owner names each row; the harness owner reviews. |
 | **3b Reactive** | It listens for events and keeps a score per row. | A week of scores. | A person reads the score weekly. |
 | **3c Proposals** | It drafts rows from misses and new rules, ranked by the driving statements. | A first batch is judged. | A person approves or drops each draft. |
 | **4 Promotion** | Approved rows become the holders of their rules, one at a time. | The count of rules held only by documents falls. | The owner approves each promotion. |
@@ -296,7 +296,8 @@ Write the numbers down every week, and measure before and after any change to th
 2. Sort your document-only rules (section 5). The owner approves the catalog.
 3. Copy the seed, rewrite its driving statement in the owner's words, and run it advisory (phase 1).
 4. Add one row per rule you pay for, each naming its rule id.
-5. Run the shadow for 7 days or 20 changes; read every disagreement (phase 2).
+5. Run the shadow for 7 days or 20 changes; read every disagreement (phase 2). A row that fires only on the wrong
+   files is noise: fix the row and run the shadow again before it can become a hard stop (phase 3).
 6. Ask the owner before each later phase.
 
 ---
