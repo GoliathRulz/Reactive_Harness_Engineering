@@ -30,7 +30,7 @@ order. Their own project is the repository you are working in, not this one.
    `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/rules-package/<file>`). If no, read
    the files from here and write only the three reports that `START-HERE.md` names, in a folder the person chooses.
    The files are `START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs`,
-   `INDEX.md`, `green-receipt.mjs`, `scope-skip.mjs`, `housekeep.mjs`, `UPDATES.md` and `VERSION`.
+   `INDEX.md`, `green-receipt.mjs`, `scope-skip.mjs`, `housekeep.mjs`, `mem-cap.mjs`, `UPDATES.md` and `VERSION`.
 3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
    only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
    three, record their answers in `DECISIONS.md`, write `RULES-PLAN.md`, and build nothing until they approve it.
@@ -93,6 +93,7 @@ a rule or a review.
 | [`rules-package/RHE-DEEP-DIVE.md`](./rules-package/RHE-DEEP-DIVE.md) | The RHE enhancement process in depth: the change loop, the learning loop, the phases, requirements channels and the human in the loop. |
 | [`rules-package/scope-skip.mjs`](./rules-package/scope-skip.mjs) | Leaves a feature's slow suites out of a run when the change touches nothing that launches that feature, never a suite whose last result is a fail (rule P-12). Node 18 or newer, no packages. |
 | [`rules-package/housekeep.mjs`](./rules-package/housekeep.mjs) | Plans and runs the cleanup of a machine that runs checks: plainly temporary leftovers past their age, never a protected path or a folder a run still holds, and a free-space floor that stops new runs (rule R-3). Node 18 or newer, no packages. |
+| [`rules-package/mem-cap.mjs`](./rules-package/mem-cap.mjs) | Runs a job that is not a check under a memory cap, so a runaway ask in a shared virtual machine fails alone instead of taking the checks down with it (rule R-3). Node 18 or newer, no packages; Linux with a user systemd or prlimit. |
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). Node 18 or newer, no packages. |
 | [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each new version to you, records your answers and asks again next time (rule W-12). |
 | [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), [`VERSION`](./VERSION) | What changed in each version, improvement by improvement, for people and for agents. |

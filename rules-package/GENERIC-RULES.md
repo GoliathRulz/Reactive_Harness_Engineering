@@ -385,8 +385,13 @@ rule, **should** is a strong default you may depart from with a written reason.
   and older than its age, never a protected path (backups, another agent's checkout) and never a folder a run still
   holds. Logs keep the owner's number of days; a virtual disk is compacted while its runner is idle. Each drive has a
   free-space floor: below it the owner is alarmed and no new run starts. Anything old that is not plainly temporary
-  is listed with its size for the owner, never deleted by a guess. *Holds it:* [check] `housekeep.mjs` and the
-  precheck's floor refusal.
+  is listed with its size for the owner, never deleted by a guess. Where checks run in a guest of a virtual machine,
+  the host is part of the machine: guests of one VM share its memory and the VM shares the host's commit limit, so a
+  job in any guest can take every guest down at once, and a guest's own free memory and disk say nothing about the
+  host. A run reads the host before it starts (commit charge under a ceiling, naming the biggest committers when it
+  refuses; the host drives that hold the guests' disk files over their floors), work that is not a check runs in the
+  shared VM under a memory cap, and a compaction that stops the guest waits while any run, not only a gate job, is
+  going. *Holds it:* [check] `housekeep.mjs` and the precheck's floor and host refusals.
 - **R-4. A local model stays on the owner's network, and rules go first.** A small model on the owner's own machine
   costs nothing a call, so routine advice can go to it, but only on these terms: its address is this machine or a
   private one, written as a number, never a public host or a name that could be pointed elsewhere; its server asks
