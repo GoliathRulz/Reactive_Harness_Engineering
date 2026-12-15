@@ -7,6 +7,23 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.17.0, 2026-12-15
+
+### I-1.17.0-1. Nothing a suite starts outlives its launcher (T-3 grows)
+
+- **What:** when a test run starts, a small watchdog starts beside it, through a step that exits at once so it is never
+  the run's child and sits outside its process group and pipes. Once a second it notes the run's descendants (process
+  id and start time). When the run is gone it stops the ones it noted that still live (a polite stop, then a forced
+  one after a few seconds), writes them to a log, and exits. It never stops a process the run did not start.
+- **Why:** in the proving ground (2026-12-14) a test run started outside the runner was killed hard, never reached its
+  own clean-up, and left a headless browser drawing in software under the system's init process. It held 11 of the
+  machine's 28 threads for hours, so every check that waits for an idle machine waited out its limit and was not run.
+  A clean-up in the run's own code cannot run when the run is killed; only something beside it can.
+- **Apply:** in the module every suite imports for its clean-up, on its first import start the watchdog (on Linux,
+  read /proc for each process's parent and start time), with a switch that turns it off.
+- **Rollback:** set the switch off; runs behave as before.
+- **Owner decides:** nothing; no check is loosened, and only the run's own processes are ever stopped.
+
 ## 1.16.0, 2026-12-14
 
 ### I-1.16.0-1. A stopped run keeps every suite it finished (P-19 grows)

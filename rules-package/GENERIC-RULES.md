@@ -238,7 +238,9 @@ rule, **should** is a strong default you may depart from with a written reason.
   frame wait removed;
   [doc] reviewer for call deadlines and for every wait's result being asserted.
 - **T-3. Each suite starts clean and cleans up.** No suite reads what another left; each removes its temp folders,
-  browser profiles and processes, and a suite that leaves anything fails. *Holds it:* [check] the runner.
+  browser profiles and processes, and a suite that leaves anything fails. Nothing a suite starts outlives the process
+  that started it: a launcher killed hard never reaches its own clean-up, so a small watchdog beside it (never its
+  child) stops what it had started once it is gone, and writes down what it stopped. *Holds it:* [check] the runner.
 - **T-4. A check run proves a commit only on a clean tree.** *Holds it:* [check] the precheck refuses a dirty tree.
 - **T-5. Every new suite is registered in the same change,** and a security suite joins the always-run list.
   *Holds it:* [check].
