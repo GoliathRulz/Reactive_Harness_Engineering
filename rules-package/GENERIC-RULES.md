@@ -264,6 +264,14 @@ rule, **should** is a strong default you may depart from with a written reason.
   capped like the engine's; the wall clock only caps it, so a run that cannot finish still ends; and a game clock that
   stands still is a failure that says so. A fixed sleep added next to an animation is named like one after a
   navigation (T-2). *Holds it:* [check] `game-time-wait.mjs` and its tests; [check] the sleep scan.
+- **T-8. A game's rules replay from a seed and a tape, and a change meant to keep play keeps its fingerprint.** Rules
+  that read the wall clock or an unseeded random play another game each run, so a bug seen once cannot be seen again
+  and a refactor meant to change nothing cannot be proven to. The rules live in a module with no page, clock or random
+  of their own; every player move goes on a tape with its step, and an error report carries the seed and the tape, so
+  the rules alone replay it. A game still welded to its engine gets a fingerprint first: a seeded random, a clock that
+  moves only by a fixed step (every clock the engine reads), and a digest of the deciding state each second of play.
+  Each seed runs twice to the saved digest; a new one is saved only for a change meant to change play, with its reason.
+  *Holds it:* [check] `sim-fingerprint.mjs` and its tests.
 
 ## A. Accounts and access
 

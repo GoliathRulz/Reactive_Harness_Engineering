@@ -30,7 +30,7 @@ order. Their own project is the repository you are working in, not this one.
    `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/rules-package/<file>`). If no, read
    the files from here and write only the three reports that `START-HERE.md` names, in a folder the person chooses.
    The files are `START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs`,
-   `INDEX.md`, `green-receipt.mjs`, `scope-skip.mjs`, `housekeep.mjs`, `mem-cap.mjs`, `mem-act.mjs`, `game-time-wait.mjs`, `UPDATES.md` and `VERSION`.
+   `INDEX.md`, `green-receipt.mjs`, `scope-skip.mjs`, `housekeep.mjs`, `mem-cap.mjs`, `mem-act.mjs`, `game-time-wait.mjs`, `sim-fingerprint.mjs`, `UPDATES.md` and `VERSION`.
 3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
    only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
    three, record their answers in `DECISIONS.md`, write `RULES-PLAN.md`, and build nothing until they approve it.
@@ -96,6 +96,7 @@ a rule or a review.
 | [`rules-package/mem-cap.mjs`](./rules-package/mem-cap.mjs) | Runs a job that is not a check under a memory cap, so a runaway ask in a shared virtual machine fails alone instead of taking the checks down with it (rule R-5). Node 18 or newer, no packages; Linux with a user systemd or prlimit. |
 | [`rules-package/mem-act.mjs`](./rules-package/mem-act.mjs) | Acts on the host's memory while jobs run: drops the guests' cache, pauses then ends a registered job (a stress run last), and resumes it under the line (R-5) |
 | [`rules-package/game-time-wait.mjs`](./rules-package/game-time-wait.mjs) | Waits in a live game's own time: a game-time budget, a wall cap, a still game clock is a failure; a page clock capped like an engine's for a game with no clock to read (rule T-7). Node 18 or newer, no packages. |
+| [`rules-package/sim-fingerprint.mjs`](./rules-package/sim-fingerprint.mjs) | Replays a game's rules from a seed and a tape, and fingerprints play: a seeded random and a step clock for the page, a digest each seed must keep, twice (rule T-8). Node 18 or newer, no packages. |
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). Node 18 or newer, no packages. |
 | [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each new version to you, records your answers and asks again next time (rule W-12). |
 | [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), [`VERSION`](./VERSION) | What changed in each version, improvement by improvement, for people and for agents. |
