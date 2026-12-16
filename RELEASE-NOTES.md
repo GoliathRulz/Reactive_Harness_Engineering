@@ -7,9 +7,9 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
-## 1.24.0, 2026-12-16
+## 1.25.0, 2026-12-16
 
-### I-1.24.0-1. The evidence of a pass is signed with a post-quantum hybrid, and long-kept secrets are sealed the same way (new S-11)
+### I-1.25.0-1. The evidence of a pass is signed with a post-quantum hybrid, and long-kept secrets are sealed the same way (new S-11)
 
 - **What:** `hybrid-sig.mjs` is new: keys, sign and verify with Ed25519 and ML-DSA-65 (FIPS 204) together, both
   required; signed JSON records; a trusted keys file; `sign-manifest` and `verify-manifest` for a release folder. The
@@ -30,6 +30,34 @@ undo it), and **Owner decides** (what needs a person). An improvement never remo
   file; nothing else reads either.
 - **Owner decides:** where the runner's private key lives, whether to turn signing on, and when to move a backup key
   to the hybrid.
+
+## 1.24.1, 2026-12-16
+
+### I-1.24.1-1. The project's own license file, NOTICE and credits match what the build keeps (W-17 grows)
+
+- **What:** the owner may keep or drop any outside work. For what the build actually keeps, the agent explains and
+  offers to update the project's own license file, NOTICE and credits to match, and the owner confirms. Done-list
+  line 9 now asks for it too.
+- **Why:** the owner may decide to encourage some technology in the build and not other technology, so the
+  project's own licensing has to follow what it really uses, not what was once tried.
+- **Apply:** replace W-17 and done-list line 9 with the new text.
+- **Rollback:** put back the 1.24.0 text of W-17 and line 9.
+- **Owner decides:** every license choice and every change to the project's license file, NOTICE and credits.
+
+## 1.24.0, 2026-12-16
+
+### I-1.24.0-1. Outside work goes into a build only after the owner has seen its license (new W-17)
+
+- **What:** before an agent puts anything it did not write into a build (a web service, a package, a font, a picture,
+  a sound, a model), it tells the owner in plain words what the license allows and what it does not, and links the
+  provider's own terms and pricing pages. The owner chooses. The agent never reuses another product's key, account or
+  setup, and records the choice, the terms and the credit. A new line 9 in "Before you call it done" holds it.
+- **Why:** a service free to try may not be free to ship. In the proving ground a weather service's free tier was for
+  non-commercial use only, and the owner asked that the agent say so and point to the right license pages.
+- **Apply:** add the rule and the done-list line to your rules; add the line to your pull request template if it
+  copies the done list.
+- **Rollback:** remove the rule and the line.
+- **Owner decides:** every license choice.
 
 ## 1.23.0, 2026-12-16
 
