@@ -7,6 +7,28 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.24.0, 2026-12-16
+
+### I-1.24.0-1. The evidence of a pass is signed with a post-quantum hybrid, and long-kept secrets are sealed the same way (new S-11)
+
+- **What:** `hybrid-sig.mjs` is new: keys, sign and verify with Ed25519 and ML-DSA-65 (FIPS 204) together, both
+  required; signed JSON records; a trusted keys file; `sign-manifest` and `verify-manifest` for a release folder. The
+  envelope is `{ v, alg: "ed25519+ml-dsa-65", kid, ctx, ed25519, mldsa65 }`, with an empty ML-DSA context and the
+  purpose inside the signed bytes, so a Rust verifier (aws-lc-rs) reads the same signatures.
+  `green-receipt.mjs --trusted <file>` counts only runs signed by a listed runner key. Rule S-11 also asks that a
+  backup or other secret kept for years be sealed with a classical and a post-quantum key exchange together (for
+  example X25519 and ML-KEM-768, FIPS 203), and that the project keep an inventory of its public-key algorithms.
+- **Why:** in the proving ground the harness's keys were sound (random bytes kept as hashes), but its evidence was
+  not: any hand that could write the run log could write a green line, and the receipt would believe it. Its backups,
+  kept off the host for days, were sealed with X25519 alone, which a recording made today could lose to a future
+  quantum computer.
+- **Apply:** use Node 24.8 or later. On the runner only, `node rules/hybrid-sig.mjs keygen --out <file outside the
+  repository>`; set `HARNESS_SIGNING_KEY` to it and have your precheck write each run with `signedRun(run)`; list the
+  printed kid and public key in a trusted keys file with `"use": ["runner"]`, and pass `--trusted` to the receipt.
+- **Rollback:** remove the key from the trusted keys file (the receipt counts runs as before); nothing else reads it.
+- **Owner decides:** where the runner's private key lives, whether to turn signing on, and when to move a backup key
+  to the hybrid.
+
 ## 1.23.0, 2026-12-16
 
 ### I-1.23.0-1. A game's rules replay from a seed and a tape, and a change meant to keep play keeps its fingerprint (new T-8)

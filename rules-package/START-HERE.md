@@ -3,7 +3,7 @@
 Version 1.5.0, 2026-12-11. Project-agnostic.
 
 **For the person:** put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `rules-check.mjs`,
-`green-receipt.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your repository, for example under `rules/`, open your AI coding agent at the top of the repository and paste:
+`green-receipt.mjs`, `hybrid-sig.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your repository, for example under `rules/`, open your AI coding agent at the top of the repository and paste:
 
 ```
 Read rules/START-HERE.md and follow it exactly. Start with Step 1.
