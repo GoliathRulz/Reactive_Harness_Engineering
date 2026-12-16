@@ -22,10 +22,12 @@ undo it), and **Owner decides** (what needs a person). An improvement never remo
   not: any hand that could write the run log could write a green line, and the receipt would believe it. Its backups,
   kept off the host for days, were sealed with X25519 alone, which a recording made today could lose to a future
   quantum computer.
-- **Apply:** use Node 24.8 or later. On the runner only, `node rules/hybrid-sig.mjs keygen --out <file outside the
-  repository>`; set `HARNESS_SIGNING_KEY` to it and have your precheck write each run with `signedRun(run)`; list the
-  printed kid and public key in a trusted keys file with `"use": ["runner"]`, and pass `--trusted` to the receipt.
-- **Rollback:** remove the key from the trusted keys file (the receipt counts runs as before); nothing else reads it.
+- **Apply:** use Node 24.8 or later. Have your precheck write each run with `signedRun(run)`. On the runner only, as
+  its own account, run `node rules/hybrid-sig.mjs setup-runner --trusted <your trusted keys file>`: one step that makes
+  the key once in that account's home (`~/.harness/runner-signing.key`, 0600, read with no setting) and lists its
+  public half. Commit the trusted file and pass `--trusted` to the receipt.
+- **Rollback:** remove the key from the trusted keys file (the receipt counts runs as before), then delete the key
+  file; nothing else reads either.
 - **Owner decides:** where the runner's private key lives, whether to turn signing on, and when to move a backup key
   to the hybrid.
 

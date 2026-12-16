@@ -22,6 +22,8 @@
 //   private  "hss1_" + base64url(2-byte length, Ed25519 PKCS#8 DER, ML-DSA-65 PKCS#8 DER (seed form))
 // The private key file is written 0600 and never leaves the machine that signs (the runner).
 //
+//   node rules/hybrid-sig.mjs setup-runner --trusted <file> the one step on the runner: makes its key at the
+//                                                                 default path (once) and lists it in the trusted file
 //   node rules/hybrid-sig.mjs keygen --out <file>          make a key pair; prints the public key and its kid
 //   node rules/hybrid-sig.mjs public --key <file>          the public key of a private key file
 //   node rules/hybrid-sig.mjs sign-manifest <dir> --key <file> [--ctx kit-manifest/1] [--out <file>]
@@ -29,6 +31,7 @@
 //   node rules/hybrid-sig.mjs selftest
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -172,6 +175,11 @@ export const RUN_CTX = 'harness-run/1';
 
 let runKey;   // undefined: not read yet; null: no key here; else the parsed key
 
+/** Where the runner's key lives when HARNESS_SIGNING_KEY names none: the runner account's own home, outside any repo. */
+export function defaultKeyFile(env = process.env) {
+  return path.join(String(env.HARNESS_KEY_HOME || '').trim() || path.join(os.homedir(), '.harness'), 'runner-signing.key');
+}
+
 /**
  * The record to write to runs.jsonl: a copy of `run` signed with the runner's key when HARNESS_SIGNING_KEY names its
  * private key file, else the run as it is. A key that is named but does not read is said once and the run is written
@@ -179,7 +187,8 @@ let runKey;   // undefined: not read yet; null: no key here; else the parsed key
  */
 export function signedRun(run, env = process.env, say = (l) => console.log(l)) {
   if (runKey === undefined) {
-    const file = String(env.HARNESS_SIGNING_KEY || '').trim();
+    let file = String(env.HARNESS_SIGNING_KEY || '').trim();
+    if (!file && fs.existsSync(defaultKeyFile(env))) file = defaultKeyFile(env);
     runKey = null;
     if (file) {
       try { runKey = parsePrivate(fs.readFileSync(file, 'utf8')); } catch (err) { say('[harness] HARNESS_SIGNING_KEY is set but its key does not read (' + String(err && err.message).split('\n')[0] + '): this run is written UNSIGNED, and a receipt that trusts runner keys will refuse it'); }
@@ -253,6 +262,31 @@ export function main(argv) {
   const [cmd, arg] = argv;
   try {
     if (cmd === 'selftest') return selftest();
+    if (cmd === 'setup-runner') {
+      // One step, no settings to change: the key goes to the default path the runner already reads (made once, never
+      // overwritten, 0600), and its public half is added to the trusted file, ready to commit.
+      const trustedFile = opt(argv, 'trusted');
+      if (!trustedFile) { console.error('hybrid-sig setup-runner: --trusted <file> names the trusted keys file to add the key to'); return 2; }
+      const file = opt(argv, 'out') || String(process.env.HARNESS_SIGNING_KEY || '').trim() || defaultKeyFile();
+      let k, made = false;
+      if (fs.existsSync(file)) k = parsePrivate(fs.readFileSync(file, 'utf8'));
+      else {
+        const g = generateKeys();
+        fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true, mode: 0o700 });
+        fs.writeFileSync(file, g.privateText + '\n', { mode: 0o600, flag: 'wx' });
+        k = parsePrivate(g.privateText); made = true;
+      }
+      let doc = { keys: [] };
+      if (fs.existsSync(trustedFile)) doc = JSON.parse(fs.readFileSync(trustedFile, 'utf8'));
+      doc.keys = Array.isArray(doc.keys) ? doc.keys : [];
+      const listed = doc.keys.some((e) => e.kid === k.kid);
+      if (!listed) doc.keys.push({ kid: k.kid, public: k.publicText, owner: 'runner on ' + os.hostname(), added: new Date().toISOString().slice(0, 10), use: ['runner'] });
+      fs.mkdirSync(path.dirname(path.resolve(trustedFile)), { recursive: true });
+      fs.writeFileSync(trustedFile, JSON.stringify(doc, null, 2) + '\n');
+      console.log((made ? 'Made the runner key ' : 'The runner key is already here: ') + k.kid + ' at ' + file + (made ? ' (0600; it never leaves this machine)' : ''));
+      console.log((listed ? 'Already listed in ' : 'Listed in ') + trustedFile + '. Commit that file: from then on the receipt counts only runs this runner signed.');
+      return 0;
+    }
     if (cmd === 'keygen') {
       const out = opt(argv, 'out');
       if (!out) { console.error('hybrid-sig keygen: --out <file> names where the private key goes (0600, never in git)'); return 2; }
@@ -288,7 +322,7 @@ export function main(argv) {
       return v.ok ? 0 : 1;
     }
   } catch (err) { console.error('hybrid-sig: ' + String(err && err.message)); return 2; }
-  console.error('Usage: hybrid-sig.mjs keygen --out <file> | public --key <file> | sign-manifest <dir> --key <file> | verify-manifest <dir> --trusted <file> | selftest');
+  console.error('Usage: hybrid-sig.mjs setup-runner --trusted <file> | keygen --out <file> | public --key <file> | sign-manifest <dir> --key <file> | verify-manifest <dir> --trusted <file> | selftest');
   return 2;
 }
 
