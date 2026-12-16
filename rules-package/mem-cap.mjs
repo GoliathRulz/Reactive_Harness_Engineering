@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// mem-cap.mjs - A JOB THAT SHARES A MACHINE WITH THE CHECKS RUNS UNDER A MEMORY CAP (rule R-3). Several Linux
+// mem-cap.mjs - A JOB THAT SHARES A MACHINE WITH THE CHECKS RUNS UNDER A MEMORY CAP (rule R-5). Several Linux
 // guests of one virtual machine share its memory, and that machine shares its host's: one job that asks for far more
 // than it needs can starve every guest at once and take the runner down mid-run. Under a cap the job alone fails, at
 // once, with its own out-of-memory error.

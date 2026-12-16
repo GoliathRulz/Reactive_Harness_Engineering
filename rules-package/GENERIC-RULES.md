@@ -18,7 +18,7 @@ with a tag: **[check]** a script or test enforces it, **[doc]** only this docume
 nothing named yet (an open gap). In this baseline the tag names the holder each rule *should* have; your
 project's assessment (`START-HERE.md`, Step 2) records whether it has it yet. A rule with a source names it in brackets; the full references are at the end.
 
-**The areas:** **W** working with AI agents and the owner; **P** the pipeline and its spending; **T** checks that
+**The areas:** **W** working with AI agents and the owner (and the art requests they write); **P** the pipeline and its spending; **T** checks that
 hold; **A** accounts and access; **M** two-factor (multi-factor) sign-in; **C** passwords and passcodes; **S**
 secrets, sessions and supply chain; **D** documents and handoff; **R** where work runs.
 
@@ -86,6 +86,11 @@ rule, **should** is a strong default you may depart from with a written reason.
   what changed since the operator last looked and what waits on them, then the full log, filterable by agent and by
   work. An item between agents that needs the owner's go-ahead says so and waits for it. *Holds it:* [doc]; [check]
   where the harness keeps the board: an item open past a set time (a day is a fair start) is flagged.
+- **W-16. A request for a character's base body asks for swimwear.** When an agent asks an image or model tool for
+  a character's base body (the body that clothing and gear are later built over), the request asks for a bikini for
+  a female character and swim trunks for a male one, never a nude or underwear body. The owner set it as a core rule
+  for every art request. *Holds it:* [doc]; [check] where the harness writes art requests: a test that every
+  base-body request names the swimwear.
 
 ## P. The pipeline and its spending
 
@@ -385,18 +390,9 @@ rule, **should** is a strong default you may depart from with a written reason.
   and older than its age, never a protected path (backups, another agent's checkout) and never a folder a run still
   holds. Logs keep the owner's number of days; a virtual disk is compacted while its runner is idle. Each drive has a
   free-space floor: below it the owner is alarmed and no new run starts. Anything old that is not plainly temporary
-  is listed with its size for the owner, never deleted by a guess. Where checks run in a guest of a virtual machine,
-  the host is part of the machine: guests of one VM share its memory and the VM shares the host's commit limit, so a
-  job in any guest can take every guest down at once, and a guest's own free memory and disk say nothing about the
-  host. A run reads the host before it starts (commit charge under a ceiling, naming the biggest committers when it
-  refuses; the host drives that hold the guests' disk files over their floors), work that is not a check runs in the
-  shared VM under a memory cap, and a compaction that stops the guest waits while any run, not only a gate job, is
-  going. A refusal at the start is not enough: the host's watcher also acts while jobs run, in steps, each written
-  down. At an alert line it drops the guests' clean page cache. At a pause line it pauses the lowest-priority job that
-  registered itself as pausable. At a stop line it ends one, a stress run last and gracefully. Under a resume line a
-  paused job goes on. A run starts no new suite at or over the pause line. Only a registered job is ever touched,
-  never a gate job and never a program the owner runs on the host. *Holds it:* [check] `housekeep.mjs`, `mem-act.mjs`
-  and the precheck's floor and host refusals.
+  is listed with its size for the owner, never deleted by a guess. Where checks run in a virtual machine, the host's
+  drives that hold the guests' disk files have floors too, and a compaction that stops a guest waits while any run
+  is going. *Holds it:* [check] `housekeep.mjs` and the precheck's floor refusal.
 - **R-4. A local model stays on the owner's network, and rules go first.** A small model on the owner's own machine
   costs nothing a call, so routine advice can go to it, but only on these terms: its address is this machine or a
   private one, written as a number, never a public host or a name that could be pointed elsewhere; its server asks
@@ -406,6 +402,16 @@ rule, **should** is a strong default you may depart from with a written reason.
   model only advises, as a note a person or a check acts on. *Holds it:* [doc]; [check] where the project's model adapter
   refuses any other address.
 
+- **R-5. Where checks run in a virtual machine, the host's memory is read before a run and acted on while jobs run.**
+  Guests of one VM share its memory and the VM shares the host's commit limit, so a job in any guest can take every
+  guest down at once, and a guest's own free memory says nothing about the host. A run reads the host before it
+  starts and refuses over a ceiling, naming the biggest committers. Work that is not a check runs in the shared VM
+  under a memory cap. A refusal at the start is not enough: the host's watcher also acts while jobs run, in steps,
+  each written down. At an alert line it drops the guests' clean page cache. At a pause line it pauses the
+  lowest-priority job that registered itself as pausable. At a stop line it ends one, a stress run last and
+  gracefully. Under a resume line a paused job goes on. A run starts no new suite at or over the pause line. Only a
+  registered job is ever touched, never a gate job and never a program the owner runs on the host. *Holds it:*
+  [check] `mem-cap.mjs`, `mem-act.mjs` and the precheck's host refusal.
 ---
 
 ## Before you call it done

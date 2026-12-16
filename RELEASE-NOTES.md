@@ -7,6 +7,32 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.21.0, 2026-12-16
+
+### I-1.21.0-1. A request for a character's base body asks for swimwear (new W-16)
+
+- **What:** when an agent asks an image or model tool for a character's base body (the body that clothing and gear
+  are later built over), the request asks for a bikini for a female character and swim trunks for a male one, never
+  a nude or underwear body.
+- **Why:** the owner made it a core rule for every art request (2026-12-16). In the proving ground it holds in the
+  art studio's base-body prompts and in the rig kit's view requests.
+- **Apply:** wherever your harness writes art requests, have a base-body request name the swimwear, and add a test
+  that every base-body request does.
+- **Rollback:** remove the swimwear words from the request builder and its test; nothing else depends on them.
+- **Owner decides:** whether the project writes art requests at all; if it does not, mark W-16 Not applicable.
+
+### I-1.21.0-2. R-3 splits in two: disks (R-3) and the host's memory (new R-5)
+
+- **What:** R-3 had grown past the 1,600 character cap (1.20.0), and `rules-check.mjs` failed on it. Its memory part
+  is now R-5, word for word in substance; R-3 keeps disks and cleanup, plus the host drive floors and the compaction
+  wait. `mem-cap.mjs` and `mem-act.mjs` now name R-5.
+- **Why:** a rule over the cap fails the rules check (RULE-ORGANIZER section 6); the fix is two rules, never a
+  higher cap.
+- **Apply:** where your records cite R-3 for the host's memory, the read before a run, the memory cap or the acting
+  watcher, cite R-5. Nothing in the scripts changes but their header comment.
+- **Rollback:** none needed; no check or behaviour changes.
+- **Owner decides:** nothing.
+
 ## 1.20.0, 2026-12-16
 
 ### I-1.20.0-1. The host's memory is acted on before anything crashes (R-3 grows)
