@@ -7,6 +7,28 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.22.0, 2026-12-16
+
+### I-1.22.0-1. A check of a live game waits in the game's own time (new T-7)
+
+- **What:** `game-time-wait.mjs` is new. `waitGameTime(read, { budgetMs, wallCapMs, stallMs, until })` waits in the
+  game's own time and ends `done` (the state came), `budget` (the game's time ran out), `wall` (the wall cap ran out,
+  4 times the budget unless set) or `stall` (the game's clock stood still, 30 s unless set), with words that name the
+  clock: game seconds, wall seconds, frames and frames a second. A reading that throws counts as no progress and is
+  named; a clock that steps back (a scene restart) carries on. `PAGE_CLOCK` is a page script that keeps a frame clock
+  capped like an engine's, for a game with no clock of its own to read. The sleep scan (T-2) also names a fixed sleep
+  a change adds next to an animation.
+- **Why:** in the proving ground three checks failed only under load, and took four fixes one at a time, for this one
+  cause: a wave budget in wall seconds saw 1 of 4 waves, a battle report was read before the battle ended, and a fixed
+  900 ms wait missed a 0.7 s animation. A game runs slower than the wall on a loaded machine, because its engine caps
+  each step.
+- **Apply:** copy `game-time-wait.mjs`. When a check that waits for a game is next fixed, give `waitGameTime` the
+  engine's own scene time (or install `PAGE_CLOCK`) and fail unless it ends `done`. Add the animation words to your
+  sleep scan, against the change's diff only.
+- **Rollback:** a check goes back to its own wait; the scan's animation pattern is one loop to remove.
+- **Owner decides:** the budgets and the stall line per check. Nothing is loosened: a check moves onto it when it is
+  fixed, never to look green.
+
 ## 1.21.0, 2026-12-16
 
 ### I-1.21.0-1. A request for a character's base body asks for swimwear (new W-16)
