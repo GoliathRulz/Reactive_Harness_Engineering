@@ -7,6 +7,37 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.20.0, 2026-12-16
+
+### I-1.20.0-1. The host's memory is acted on before anything crashes (R-3 grows)
+
+- **What:** the host's watcher, which already writes a memory reading every 30 seconds (I-1.18.0-1), now acts on each
+  reading, in steps:
+  - At an alert line (85% of the commit limit in the proving ground) it drops the guests' clean page cache, at most
+    once every 5 minutes. Nothing is lost, and the virtual machine gives that memory back to the host.
+  - At a pause line (90%) it pauses the lowest-priority job that registered itself as pausable, with its whole
+    process group, one a reading.
+  - At a stop line (95%) it ends one: a paused job first, then the lowest running one, and a stress run last,
+    stopped gracefully so it keeps the suites it finished.
+  - Under a resume line (80%) one paused job goes on a reading.
+  - A run starts no new suite at or over the pause line. It waits for the alert line and stops (neither a pass nor
+    a fail) after a set time.
+
+  Every step is written down, and the owner is told once an episode. Only a job whose registration still holds is
+  touched: the same start time, a file owned by the process's own user, never root. A gate job, a plain check run and
+  every program on the host are never paused or ended.
+- **Why:** in the proving ground (2026-12-16) the host reached 94.6% of its commit limit with 0.6 GB of memory free
+  in the middle of a run. The VM held about 16 GB, 13 GB of it file cache, and the owner had to restart the machine
+  by hand. The refusal at a run's start (I-1.18.0-1) could not help with a run already going.
+- **Apply:** copy `mem-act.mjs` beside `mem-cap.mjs`, which now imports it. Have your watcher call `planActions` on
+  each reading and run the verbs it returns in each running guest, as root, with `GUEST_JOBS` on standard input.
+  Start long jobs that are not checks with `node mem-cap.mjs --gb <GB> --pause-ok [--prio 0-8] -- <command>`, and
+  have a stress run register itself with `registerJob({ kind: 'stress' })`. Check before each suite starts.
+- **Rollback:** a switch in the watcher's and the run's environment turns acting off; readings and the refusal at the
+  start go on as before.
+- **Owner decides:** the four lines, which guests may be acted in, and which jobs register as pausable. Nothing is
+  loosened.
+
 ## 1.19.0, 2026-12-15
 
 ### I-1.19.0-1. Hard stops: phase 3 of the rules engine
