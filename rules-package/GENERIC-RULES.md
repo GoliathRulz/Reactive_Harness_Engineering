@@ -96,8 +96,9 @@ rule, **should** is a strong default you may depart from with a written reason.
   Before an agent puts anything it did not write into a build (a web service, a package, a font, a picture, a sound, a
   model), it tells the owner in plain words what the license allows and what it does not, and links the provider's own
   terms and pricing pages. The owner chooses. The agent never reuses another product's key, account or setup for it,
-  and records what was chosen, where the terms are and the credit the license asks for. *Holds it:* [doc] the done
-  list and the reviewer.
+  and records what was chosen, where the terms are and the credit the license asks for. The owner may keep or drop
+  any of it; for what the build actually keeps, the agent explains and offers to update the project's own license
+  file, NOTICE and credits to match, and the owner confirms. *Holds it:* [doc] the done list and the reviewer.
 
 ## P. The pipeline and its spending
 
@@ -449,7 +450,8 @@ rule, **should** is a strong default you may depart from with a written reason.
 7. Documents are current (D-1), and every fail and fix met on the way is a rule file in this change (W-7).
 8. After deploy, all four lights are green (P-1).
 9. Anything it did not write that went into the build had its license told to the owner, with links to the terms
-   and pricing pages; the owner chose, and the credit is recorded (W-17).
+   and pricing pages; the owner chose, and the credit is recorded; the project's license file, NOTICE and credits
+   match what the build keeps, confirmed by the owner (W-17).
 
 ## References
 

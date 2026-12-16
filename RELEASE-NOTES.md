@@ -7,6 +7,19 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.24.1, 2026-12-16
+
+### I-1.24.1-1. The project's own license file, NOTICE and credits match what the build keeps (W-17 grows)
+
+- **What:** the owner may keep or drop any outside work. For what the build actually keeps, the agent explains and
+  offers to update the project's own license file, NOTICE and credits to match, and the owner confirms. Done-list
+  line 9 now asks for it too.
+- **Why:** the owner may decide to encourage some technology in the build and not other technology, so the
+  project's own licensing has to follow what it really uses, not what was once tried.
+- **Apply:** replace W-17 and done-list line 9 with the new text.
+- **Rollback:** put back the 1.24.0 text of W-17 and line 9.
+- **Owner decides:** every license choice and every change to the project's license file, NOTICE and credits.
+
 ## 1.24.0, 2026-12-16
 
 ### I-1.24.0-1. Outside work goes into a build only after the owner has seen its license (new W-17)
