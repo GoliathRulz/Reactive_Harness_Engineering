@@ -54,6 +54,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - T-5 [check] Every new suite is registered in the same change
 - T-6 [check] Check the thing that ships, in every way it is seen, and say which checks ran
 - T-7 [check] A check of a live game waits in the game's own time
+- T-8 [check] A game's rules replay from a seed and a tape, and a change meant to keep play keeps its fingerprint
 
 ## A. Accounts and access
 

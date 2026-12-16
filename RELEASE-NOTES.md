@@ -7,6 +7,29 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.23.0, 2026-12-16
+
+### I-1.23.0-1. A game's rules replay from a seed and a tape, and a change meant to keep play keeps its fingerprint (new T-8)
+
+- **What:** `sim-fingerprint.mjs` is new.
+  - `PAGE_DETERMINISM` is a page script to load before any game file. It seeds Math.random from `?seed=N` and makes
+    Date.now and performance.now a clock that moves only by `window.__harnessSim.advance(ms)`.
+  - `tape(seed)` records moves with their step.
+  - `replay(tape, rules)` plays a tape on the rules alone. It names the step and the stack where the rules broke, or
+    says they ran clean, so the fault is in the drawing.
+  - `fingerprint()` folds the deciding state into a digest.
+  - `judgeGoldens(runs, goldens)` passes only when each seed ran twice to its saved digest.
+- **Why:** in the proving ground a page error threw away the moves that caused it. The first game's rules were also
+  welded to its engine, so no change to them could be proven to play the same game. Its fingerprint needed every clock
+  on the step: the engine timed its tweens by Date.now, so on the wall clock no wave ever came. A half-pixel change to
+  a hit test moved all three saved runs, and one win became a loss.
+- **Apply:** move a game's rules into a module with no page, clock or random of its own, and put the seed and tape in
+  its error reports. For a game still welded to its engine, write a headless page with `PAGE_DETERMINISM`, step the
+  engine on a fixed delta, fold the state each second of play, and judge two runs per seed against saved goldens.
+- **Rollback:** remove the file; nothing else reads it.
+- **Owner decides:** which games tape, the seeds kept as goldens, and every new golden (only for a change meant to
+  change play, with its reason).
+
 ## 1.22.1, 2026-12-16
 
 ### I-1.22.1-1. The receipt names the stress pass that keeps (P-11)
