@@ -11,6 +11,7 @@
 //   ... --base origin/main          the base a changed-files run must have been measured against
 //   ... --accepted <file.json>      owner-accepted environment reds (shape below)
 //   ... --flaky <file.json>         suites flaky on the gate, as ["suite", ...] or { "suites": [...] }
+//   ... --stress-how "<command>"    the command a red line names for the flaky suites' stress pass
 //   ... --json                      the verdict as JSON (exit code unchanged)
 //
 // THE RUN LOG your precheck writes, one JSON object a line (add the fields your precheck lacks):
@@ -24,7 +25,7 @@
 // GREEN only when the newest finished preflight on this exact tree, from a clean tree, ran every suite or the
 // changed-files set against the current merge base; no suite failed, skipped or stopped; no sparse fault; any red is
 // listed in the accepted file for this place with the owner's go-ahead, gate proof and an unexpired date; and every
-// picked flaky suite passed under load (a run with "stress" above 0) on this tree. Anything else is RED, in one block
+// picked flaky suite passed under load (a run with "stress" above 0, or kept by one) on this tree. Anything else is RED, in one block
 // that starts and ends with the verdict, and the exit code is 1. A new commit, fold or merge changes the tree, so the
 // receipt is stale by construction.
 //
@@ -72,7 +73,7 @@ export function acceptedFor(doc, place, today) {
 }
 
 /**
- * The verdict for one tree. opts: { runs, tree, mergeBase, place, accepted (doc), flaky ([suite]), today, clean }.
+ * The verdict for one tree. opts: { runs, tree, mergeBase, place, accepted (doc), flaky ([suite]), stressHow, today, clean }.
  * Returns { green, run, reds: [line], notes: [line] }.
  */
 export function judgeReceipt(opts) {
@@ -118,8 +119,9 @@ export function judgeReceipt(opts) {
   if (flaky.size) {
     const picked = (run.suites || []).map((x) => x.s).filter((s) => flaky.has(s));
     for (const s of picked) {
-      const underLoad = onTree.some((r) => r.stress && (r.suites || []).some((x) => x.s === s && x.r === 'pass'));
-      if (!underLoad) reds.push(s + ' is flaky on the gate and has no pass under load on this tree: run the preflight for it with --stress');
+      // a load run's kept row is a pass under the same load whose every read file is unchanged (P-11)
+      const underLoad = onTree.some((r) => r.stress && (r.suites || []).some((x) => x.s === s && (x.r === 'pass' || x.r === 'kept')));
+      if (!underLoad) reds.push(s + ' is flaky on the gate and has no pass under load on this tree: run ' + (o.stressHow || 'the precheck\'s stress pass of the flaky suites') + ' (it keeps a pass under the same load when nothing the suite read changed; a run of named suites keeps nothing)');
     }
   }
   if (run.result === 'fail' && !reds.length && !notes.some((n) => / red here, accepted/.test(n))) reds.push('the run ended red (' + (run.why || 'no reason recorded') + ')');
@@ -140,7 +142,7 @@ export function sayReceipt(v, tree) {
 }
 
 function args(argv) {
-  const o = { commit: null, runs: null, base: null, accepted: null, flaky: null, json: false, root: process.cwd() };
+  const o = { commit: null, runs: null, base: null, accepted: null, flaky: null, stressHow: null, json: false, root: process.cwd() };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--commit') o.commit = argv[++i];
@@ -148,6 +150,7 @@ function args(argv) {
     else if (a === '--base') o.base = argv[++i];
     else if (a === '--accepted') o.accepted = argv[++i];
     else if (a === '--flaky') o.flaky = argv[++i];
+    else if (a === '--stress-how') o.stressHow = argv[++i];
     else if (a === '--root') o.root = path.resolve(argv[++i]);
     else if (a === '--json') o.json = true;
     else { console.error('green-receipt: unknown argument ' + a); process.exit(2); }
@@ -170,7 +173,7 @@ export function main(argv) {
   const flakyDoc = readJson(o.flaky);
   const flaky = Array.isArray(flakyDoc) ? flakyDoc : (flakyDoc && flakyDoc.suites) || [];
   const clean = o.commit ? true : !git(root, 'status', '--porcelain', '--untracked-files=normal');
-  const v = judgeReceipt({ runs: readRuns(text), tree, mergeBase: git(root, 'merge-base', rev, base), accepted, flaky, clean });
+  const v = judgeReceipt({ runs: readRuns(text), tree, mergeBase: git(root, 'merge-base', rev, base), accepted, flaky, clean, stressHow: o.stressHow });
   if (o.json) console.log(JSON.stringify({ green: v.green, tree, run: v.run && v.run.ref, reds: v.reds, notes: v.notes }));
   else console.log(sayReceipt(v, tree));
   return v.green ? 0 : 1;

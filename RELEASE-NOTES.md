@@ -7,6 +7,20 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.22.1, 2026-12-16
+
+### I-1.22.1-1. The receipt names the stress pass that keeps (P-11)
+
+- **What:** `green-receipt.mjs` counts a flaky suite's kept row in a load run as a pass under load, as P-11 has said
+  since 1.10.0, and its red line names your project's stress command (`--stress-how "<command>"`) and says that a run
+  of named suites keeps nothing.
+- **Why:** in the proving ground the red line said only "run the preflight for it with --stress". The line ran a named
+  load run of nine suites twice, 42 minutes each, after a commit that changed three files none of them read. The
+  keeping stress pass kept six of the nine in seconds.
+- **Apply:** copy `green-receipt.mjs`; pass `--stress-how` with your command for the flaky suites' load pass.
+- **Rollback:** the previous file; nothing else reads the option.
+- **Owner decides:** nothing.
+
 ## 1.22.0, 2026-12-16
 
 ### I-1.22.0-1. A check of a live game waits in the game's own time (new T-7)
