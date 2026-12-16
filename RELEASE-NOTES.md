@@ -7,6 +7,21 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.24.0, 2026-12-16
+
+### I-1.24.0-1. Outside work goes into a build only after the owner has seen its license (new W-17)
+
+- **What:** before an agent puts anything it did not write into a build (a web service, a package, a font, a picture,
+  a sound, a model), it tells the owner in plain words what the license allows and what it does not, and links the
+  provider's own terms and pricing pages. The owner chooses. The agent never reuses another product's key, account or
+  setup, and records the choice, the terms and the credit. A new line 9 in "Before you call it done" holds it.
+- **Why:** a service free to try may not be free to ship. In the proving ground a weather service's free tier was for
+  non-commercial use only, and the owner asked that the agent say so and point to the right license pages.
+- **Apply:** add the rule and the done-list line to your rules; add the line to your pull request template if it
+  copies the done list.
+- **Rollback:** remove the rule and the line.
+- **Owner decides:** every license choice.
+
 ## 1.23.0, 2026-12-16
 
 ### I-1.23.0-1. A game's rules replay from a seed and a tape, and a change meant to keep play keeps its fingerprint (new T-8)
