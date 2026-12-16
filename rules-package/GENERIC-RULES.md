@@ -257,6 +257,13 @@ rule, **should** is a strong default you may depart from with a written reason.
   every one that did not, and its open faults; until every gate passes, the work is labelled a prototype, however
   well it loads. A number never replaces a person's approval of a look or a likeness. *Holds it:* [check] per kind of
   deliverable (for 3D models: a vertex-sharing check and a face check on every view); [doc] the report.
+- **T-7. A check of a live game waits in the game's own time.** A game steps its world by the time between drawn
+  frames, and its engine caps each step, so a loaded machine runs the game slower than the wall clock. A check that
+  waits a set number of wall seconds for a game state (waves cleared, a fight over, an animation finished) passes on a
+  quiet machine and fails under load. The budget is the game's own time, read from the engine's clock or a frame clock
+  capped like the engine's; the wall clock only caps it, so a run that cannot finish still ends; and a game clock that
+  stands still is a failure that says so. A fixed sleep added next to an animation is named like one after a
+  navigation (T-2). *Holds it:* [check] `game-time-wait.mjs` and its tests; [check] the sleep scan.
 
 ## A. Accounts and access
 
