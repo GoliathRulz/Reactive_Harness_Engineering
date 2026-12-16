@@ -1,4 +1,4 @@
-// mem-act.mjs - THE HOST'S MEMORY IS ACTED ON BEFORE ANYTHING CRASHES (rule R-3). A guard that only refuses to
+// mem-act.mjs - THE HOST'S MEMORY IS ACTED ON BEFORE ANYTHING CRASHES (rule R-5). A guard that only refuses to
 // start a run leaves the machine to run out while jobs run: on 2026-12-16 a host reached 94.6% of its commit limit, with
 // 0.6 GB of memory free, in the middle of a run, and its owner had to restart it by hand. So the host's watcher acts
 // on every reading, in steps, each said once:

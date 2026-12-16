@@ -20,6 +20,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - W-13 [doc] Search the rules before reading them
 - W-14 [doc] Work that needs a person runs on a contract, and the operator is flagged at once
 - W-15 [doc] Agents talk where the operator can see it
+- W-16 [doc] A request for a character's base body asks for swimwear
 
 ## P. The pipeline and its spending
 
@@ -117,3 +118,4 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - R-2 [doc] Long runs go where they fit
 - R-3 [check] Every machine that runs checks cleans up on its own, and alarms before a disk fills
 - R-4 [doc] A local model stays on the owner's network, and rules go first
+- R-5 [check] Where checks run in a virtual machine, the host's memory is read before a run and acted on while jobs run
