@@ -391,7 +391,12 @@ rule, **should** is a strong default you may depart from with a written reason.
   host. A run reads the host before it starts (commit charge under a ceiling, naming the biggest committers when it
   refuses; the host drives that hold the guests' disk files over their floors), work that is not a check runs in the
   shared VM under a memory cap, and a compaction that stops the guest waits while any run, not only a gate job, is
-  going. *Holds it:* [check] `housekeep.mjs` and the precheck's floor and host refusals.
+  going. A refusal at the start is not enough: the host's watcher also acts while jobs run, in steps, each written
+  down. At an alert line it drops the guests' clean page cache. At a pause line it pauses the lowest-priority job that
+  registered itself as pausable. At a stop line it ends one, a stress run last and gracefully. Under a resume line a
+  paused job goes on. A run starts no new suite at or over the pause line. Only a registered job is ever touched,
+  never a gate job and never a program the owner runs on the host. *Holds it:* [check] `housekeep.mjs`, `mem-act.mjs`
+  and the precheck's floor and host refusals.
 - **R-4. A local model stays on the owner's network, and rules go first.** A small model on the owner's own machine
   costs nothing a call, so routine advice can go to it, but only on these terms: its address is this machine or a
   private one, written as a number, never a public host or a name that could be pointed elsewhere; its server asks

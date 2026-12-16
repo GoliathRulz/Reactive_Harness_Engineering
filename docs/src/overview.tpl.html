@@ -80,7 +80,7 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
     for a ready label from your precheck's run log (rule P-11), and <code>UPDATES.md</code> has your agent offer you each new
     version of the package, improvement by improvement (rule W-12). <code>scope-skip.mjs</code> leaves a feature's slow
     suites out when the change touches nothing that launches it (rule P-12). <code>housekeep.mjs</code> cleans the
-    machines that run your checks on its own and stops new runs before a disk fills (rule R-3). Version 1.4.0 adds four
+    machines that run your checks on its own and stops new runs before a disk fills (rule R-3). <code>mem-act.mjs</code> acts on the host's memory while jobs run, before anything crashes (rule R-3). Version 1.4.0 adds four
     rules that save time and tokens: search the rules before reading them (W-13), run the suites that need an idle
     machine together (P-13), say a finished run at once (P-14), and keep a local model on your own network, after the
     rules (R-4). Version 1.5.0 adds one: chart every run against its usual speed and hold each week to a double green
