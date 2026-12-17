@@ -7,6 +7,30 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.25.0, 2026-12-16
+
+### I-1.25.0-1. The evidence of a pass is signed with a post-quantum hybrid, and long-kept secrets are sealed the same way (new S-11)
+
+- **What:** `hybrid-sig.mjs` is new: keys, sign and verify with Ed25519 and ML-DSA-65 (FIPS 204) together, both
+  required; signed JSON records; a trusted keys file; `sign-manifest` and `verify-manifest` for a release folder. The
+  envelope is `{ v, alg: "ed25519+ml-dsa-65", kid, ctx, ed25519, mldsa65 }`, with an empty ML-DSA context and the
+  purpose inside the signed bytes, so a Rust verifier (aws-lc-rs) reads the same signatures.
+  `green-receipt.mjs --trusted <file>` counts only runs signed by a listed runner key. Rule S-11 also asks that a
+  backup or other secret kept for years be sealed with a classical and a post-quantum key exchange together (for
+  example X25519 and ML-KEM-768, FIPS 203), and that the project keep an inventory of its public-key algorithms.
+- **Why:** in the proving ground the harness's keys were sound (random bytes kept as hashes), but its evidence was
+  not: any hand that could write the run log could write a green line, and the receipt would believe it. Its backups,
+  kept off the host for days, were sealed with X25519 alone, which a recording made today could lose to a future
+  quantum computer.
+- **Apply:** use Node 24.8 or later. Have your precheck write each run with `signedRun(run)`. On the runner only, as
+  its own account, run `node rules/hybrid-sig.mjs setup-runner --trusted <your trusted keys file>`: one step that makes
+  the key once in that account's home (`~/.harness/runner-signing.key`, 0600, read with no setting) and lists its
+  public half. Commit the trusted file and pass `--trusted` to the receipt.
+- **Rollback:** remove the key from the trusted keys file (the receipt counts runs as before), then delete the key
+  file; nothing else reads either.
+- **Owner decides:** where the runner's private key lives, whether to turn signing on, and when to move a backup key
+  to the hybrid.
+
 ## 1.24.1, 2026-12-16
 
 ### I-1.24.1-1. The project's own license file, NOTICE and credits match what the build keeps (W-17 grows)

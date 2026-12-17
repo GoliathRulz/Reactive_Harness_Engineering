@@ -106,6 +106,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - S-8 [check] Everything a stranger can reach is bounded
 - S-9 [check] Every record about people can forget them
 - S-10 [doc] Security is never traded for speed or cost
+- S-11 [check] The evidence of a pass is signed, with a post-quantum hybrid, and long-kept secrets are sealed the same way
 
 ## D. Documents and handoff
 
