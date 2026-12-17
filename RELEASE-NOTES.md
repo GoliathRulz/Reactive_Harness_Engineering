@@ -7,6 +7,21 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.26.0, 2026-12-17
+
+### I-1.26.0-1. A local model server with no login stays on this machine, and each local server is judged on its own record (R-4 grows)
+
+- **What:** a model server that takes no login at all (some local servers ignore any key) is asked only on this
+  machine's own loopback address, never a network one, since anyone on that network could use it, and some such
+  servers can also download and delete models. With more than one local server, ask them in a set order, record which
+  one gave each answer, judge each on its own record, and when none answers let the work go on without it.
+- **Why:** a second local server was added beside a token-locked one in the proving ground; pointing the routine lane
+  at it across a virtual network link would have dropped the token lock.
+- **Apply:** replace R-4 with the new text; in an adapter, refuse a no-login server on any address but loopback, and
+  record the provider with every answer.
+- **Rollback:** put back the 1.25.0 text of R-4.
+- **Owner decides:** whether a no-login server is ever opened past loopback (then it needs its own lock in front).
+
 ## 1.25.0, 2026-12-16
 
 ### I-1.25.0-1. The evidence of a pass is signed with a post-quantum hybrid, and long-kept secrets are sealed the same way (new S-11)
