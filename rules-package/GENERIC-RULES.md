@@ -429,10 +429,11 @@ rule, **should** is a strong default you may depart from with a written reason.
   costs nothing a call, so routine advice can go to it, but only on these terms: its address is this machine or a
   private one, written as a number, never a public host or a name that could be pointed elsewhere; its server asks
   for a token, kept in an environment variable or a password manager, never in a chat, a file in the repository or a
-  log; the request carries no tools, so the model can call nothing; and the server's own remote, network and logging
+  log (a server with no login at all is asked only on this machine's own loopback address); the request carries no tools, so the model can call nothing; and the server's own remote, network and logging
   of prompts stay off. A question with a right answer goes to a rule or a script first (rules before models); the
-  model only advises, as a note a person or a check acts on. *Holds it:* [doc]; [check] where the project's model adapter
-  refuses any other address.
+  model only advises, as a note a person or a check acts on. With more than one such server, ask them in a set order,
+  record which one gave each answer and judge each on its own record; when none answers, the work goes on without it.
+  *Holds it:* [doc]; [check] where the project's model adapter refuses any other address.
 
 - **R-5. Where checks run in a virtual machine, the host's memory is read before a run and acted on while jobs run.**
   Guests of one VM share its memory and the VM shares the host's commit limit, so a job in any guest can take every
