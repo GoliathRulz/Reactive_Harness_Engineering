@@ -7,6 +7,21 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.27.0, 2026-12-17
+
+### I-1.27.0-1. Prove storage, screen consistency and memory recovery on every release (B-1 to B-4)
+
+- **What:** add the four release checks and the completion checklist entry. Keep all previous checks.
+- **Why:** a late reply can put a different conversation on screen. Replaying an entire event history
+  to send one small batch wastes memory. An interrupted append can hide the next valid event.
+- **Apply:** include section B from GENERIC-RULES.md and checklist item 10. Rebuild the index.
+  Map every writer and consumer to a test, register those tests in the release pipeline and require a
+  monitored run on the exact revision. Keep raw samples on the test system. Record any gaps as blockers.
+- **Rollback:** restore the previous rule package and index together if adoption fails. Keep regression
+  tests and hold delivery until the evidence is complete.
+- **Owner decides:** approve adoption, the device limits and who reviews exceptions. An agent cannot
+  waive a failed check or approve its own change.
+
 ## 1.26.0, 2026-12-17
 
 ### I-1.26.0-1. A local model server with no login stays on this machine, and each local server is judged on its own record (R-4 grows)
