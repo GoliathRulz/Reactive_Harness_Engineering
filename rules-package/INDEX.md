@@ -20,7 +20,6 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - W-13 [doc] Search the rules before reading them
 - W-14 [doc] Work that needs a person runs on a contract, and the operator is flagged at once
 - W-15 [doc] Agents talk where the operator can see it
-- W-16 [doc] A request for a character's base body asks for swimwear
 - W-17 [doc] Outside work goes into a build only after the owner has seen its license
 
 ## P. The pipeline and its spending
@@ -54,8 +53,6 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - T-4 [check] A check run proves a commit only on a clean tree
 - T-5 [check] Every new suite is registered in the same change
 - T-6 [check] Check the thing that ships, in every way it is seen, and say which checks ran
-- T-7 [check] A check of a live game waits in the game's own time
-- T-8 [check] A game's rules replay from a seed and a tape, and a change meant to keep play keeps its fingerprint
 
 ## A. Accounts and access
 
@@ -106,7 +103,6 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - S-8 [check] Everything a stranger can reach is bounded
 - S-9 [check] Every record about people can forget them
 - S-10 [doc] Security is never traded for speed or cost
-- S-11 [check] The evidence of a pass is signed, with a post-quantum hybrid, and long-kept secrets are sealed the same way
 
 ## D. Documents and handoff
 
@@ -123,3 +119,16 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - R-3 [check] Every machine that runs checks cleans up on its own, and alarms before a disk fills
 - R-4 [doc] A local model stays on the owner's network, and rules go first
 - R-5 [check] Where checks run in a virtual machine, the host's memory is read before a run and acted on while jobs run
+
+## Browser game pack: checks
+
+- T-7 [check] A check of a live game waits in the game's own time
+- T-8 [check] A game's rules replay from a seed and a tape, and a change meant to keep play keeps its fingerprint
+
+## Browser game pack: art requests
+
+- W-16 [doc] A request for a character's base body asks for swimwear
+
+## Signing pack: evidence of a pass
+
+- S-11 [check] The evidence of a pass is signed, with a post-quantum hybrid, and long-kept secrets are sealed the same way
