@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // rules-check.mjs: lint a harness's rules files and build their one-line index. No packages; Node 18+.
 // Usage: node rules-check.mjs [--write | --check] [files...]
-//   files default to RULES.md (or GENERIC-RULES.md) plus new/*.md, in this script's folder.
+//   files default to RULES.md (or GENERIC-RULES.md), then new/*.md, then packs/*/RULES.md (the optional packs you
+//   installed), in this script's folder.
 //   --write rebuilds INDEX.md; --check fails when INDEX.md is out of date. Exit 1 on any problem.
 // Rule shape: a line starting "- **ID. Title.**" (ID like W-7 or PRJ-12), continued by indented lines,
 // containing "*Holds it:* [check|doc|none]". Rules package 1.0.0, see RULE-ORGANIZER.md.
@@ -18,6 +19,8 @@ if (!files.length) {
   if (main) files.push(main);
   const nd = join(here, 'new');
   if (existsSync(nd)) files.push(...readdirSync(nd).filter((f) => f.endsWith('.md')).sort().map((f) => join(nd, f)));
+  const pd = join(here, 'packs');
+  if (existsSync(pd)) files.push(...readdirSync(pd).sort().map((f) => join(pd, f, 'RULES.md')).filter(existsSync));
 }
 if (!files.length) { console.error('rules-check: no rules file found'); process.exit(1); }
 
@@ -46,7 +49,7 @@ for (const file of files) {
     const m = line.match(START);
     if (m) {
       close();
-      cur = { id: m[1], title: '', text: line, file: basename(file), line: i + 1, area };
+      cur = { id: m[1], title: '', text: line, file: basename(file), path: file, line: i + 1, area };
       return;
     }
     if (cur && /^\s{2,}\S/.test(line)) { cur.text += '\n' + line; return; }
@@ -75,14 +78,22 @@ for (const r of rules) {
 }
 const index = out.join('\n').replace(/\n{3,}/g, '\n\n') + '\n';
 const indexPath = join(here, 'INDEX.md');
-if (mode === 'write') writeFileSync(indexPath, index);
-if (mode === 'check' && (!existsSync(indexPath) || readFileSync(indexPath, 'utf8') !== index)) {
+// An INDEX.md this script did not make belongs to the project: never overwrite it.
+const foreign = mode !== 'lint' && existsSync(indexPath) && !readFileSync(indexPath, 'utf8').includes('Made by `node rules-check.mjs --write`');
+if (foreign) problems.push('INDEX.md here was not made by this script, so it was left alone: keep this package in a folder of its own (EXISTING-HARNESS.md)');
+if (mode === 'write' && !foreign) writeFileSync(indexPath, index);
+if (mode === 'check' && !foreign && (!existsSync(indexPath) || readFileSync(indexPath, 'utf8') !== index)) {
   problems.push('INDEX.md is out of date: run node rules-check.mjs --write');
+}
+
+const base = files.find((f) => dirname(f) === here && ['RULES.md', 'GENERIC-RULES.md'].includes(basename(f)));
+if (base && !rules.some((r) => r.path === base)) {
+  problems.push(`${basename(base)} holds no rule in this package's shape: if it is your project's own, keep this package in a folder of its own (EXISTING-HARNESS.md)`);
 }
 
 const checks = rules.filter((r) => r.holder === 'check').length;
 console.log(`rules-check: ${rules.length} rules in ${files.length} file(s); ` +
   `${checks} held by checks (${rules.length ? Math.round((100 * checks) / rules.length) : 0}%)` +
-  (mode === 'write' ? '; INDEX.md written' : ''));
+  (mode === 'write' && !foreign ? '; INDEX.md written' : ''));
 for (const p of problems) console.error('  ' + p);
 process.exit(problems.length ? 1 : 0);

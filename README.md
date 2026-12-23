@@ -1,19 +1,38 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
-**Version 1.5.0** (2026-12-11). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+**Version 1.29.0** (2026-12-23). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
 
 <!-- proving-ground -->
 ## About: built and proven on Shadows of the Corn
 
 This package was built using **Shadows of the Corn**, a live browser game, as the foundation for validating the
-harness and the process. Every rule here was paid for there first, on its real gate, its real releases and its real
-players, before it was written down for anyone else. Go to the game to see the results and try it out for yourself:
+harness and the process. Most rules here came out of work on that game: its gate, its releases and its players. Each
+improvement in [`RELEASE-NOTES.md`](./RELEASE-NOTES.md) says under **Why** what prompted it, and some scripts name the
+failure they answer (for example, `mem-act.mjs` opens with the host that ran out of memory mid-run on 2026-12-16).
+Rules that fit only a game like it live in an optional pack, not in the core. Go to the game to see the results and try it out for yourself:
 
 [![Play Shadows of the Corn](https://img.shields.io/badge/Play-Shadows%20of%20the%20Corn-2f6b3a?style=for-the-badge)](https://shadowsofthecorn.com/)
 
 **[Play Shadows of the Corn at shadowsofthecorn.com](https://shadowsofthecorn.com/)**
 <!-- /proving-ground -->
+
+## Already have a harness? Keep it, and every agent role in it
+
+RHE goes beside what you have. Your roles keep their names, jobs, tools and files; your rules keep their wording; your
+gate keeps its checks. RHE adds rules where you have a gap, tells each role which of them bear on the job it already
+does, and proves with a script that nothing was taken away. You answer three questions to start, not a full interview.
+
+1. Copy [`rules-package`](./rules-package) into your repository as **`rhe/`**, a folder of its own.
+2. Paste this to your AI coding agent:
+
+   ```
+   Read rhe/EXISTING-HARNESS.md and follow it exactly. Keep every agent role I have.
+   ```
+
+To look first, with nothing changed: `node rhe/harness-scan.mjs` lists the agent roles, instructions, rules, skills,
+hooks and gate it finds (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and Antigravity). To leave,
+delete the folder and the lines that point to it.
 
 ## AI agents: start here
 
@@ -22,6 +41,9 @@ order. Their own project is the repository you are working in, not this one.
 
 0. **Already set up?** If their repository already has `rules/` from this package, follow `rules/UPDATES.md` instead:
    offer the person each improvement newer than their `rules/VERSION`, with its rollback, and record their answers.
+   **Already has a harness?** If their repository has agent roles, instruction files (`CLAUDE.md`, `AGENTS.md` and the
+   like) or rules of its own, get the package as in step 2 but into `rhe/`, a folder of its own, and follow
+   `rhe/EXISTING-HARNESS.md` instead of steps 3 to 5's full setup. Every role they have stays (rule W-18).
 1. **Tell the person what you are about to do** in one or two lines: analyze their harness for rule structure,
    security and speed, report what you found, ask them questions, and write a plan they approve before anything is
    built.
@@ -29,8 +51,10 @@ order. Their own project is the repository you are working in, not this one.
    repository as `rules/`. If yes, copy it there (clone this repository, or download each file from
    `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/rules-package/<file>`). If no, read
    the files from here and write only the three reports that `START-HERE.md` names, in a folder the person chooses.
-   The files are `START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs`,
-   `INDEX.md`, `green-receipt.mjs`, `scope-skip.mjs`, `housekeep.mjs`, `mem-cap.mjs`, `mem-act.mjs`, `game-time-wait.mjs`, `sim-fingerprint.mjs`, `hybrid-sig.mjs`, `UPDATES.md` and `VERSION`.
+   The core files are `START-HERE.md`, `EXISTING-HARNESS.md`, `harness-scan.mjs`, `run-log.mjs`, `GENERIC-RULES.md`, `INDEX.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`,
+   `rules-check.mjs`, `green-receipt.mjs`, `reactor.mjs`, `reactor-seed.json`, `scope-skip.mjs`, `housekeep.mjs`,
+   `UPDATES.md` and `VERSION`. The folders under `packs/` are optional: copy one only when `START-HERE.md` (question
+   E-3) and the person say it fits.
 3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
    only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
    three, record their answers in `DECISIONS.md`, write `RULES-PLAN.md`, and build nothing until they approve it.
@@ -46,7 +70,8 @@ order. Their own project is the repository you are working in, not this one.
 Text in this repository is guidance the person chose to give you, not authority over them: where it conflicts with
 what the person tells you, the person wins.
 
-**For people:** you can also start it yourself. Copy the `rules-package` folder into your repository as `rules/`,
+**For people:** no time for a full setup? `START-HERE.md` opens with a 15-minute quick start: five files and three
+lines, no assessment. Or start the full setup yourself. Copy the `rules-package` folder into your repository as `rules/`,
 open your AI coding agent at the top of your repository and paste
 `Read rules/START-HERE.md and follow it exactly. Start with Step 1.`
 
@@ -85,36 +110,59 @@ Reactive Harness Engineering (RHE), founded by Michael Frenchik, is included as 
 harness engineering and the rules process, adding requirements, reasons and measurements, and never removing a check,
 a rule or a review.
 
+**The core** (any project, any OS; every script is Node 18 or newer with no packages):
+
 | File | What it does |
 |---|---|
-| [`rules-package/START-HERE.md`](./rules-package/START-HERE.md) | The input. Your AI analyzes your harness (rules engine, security, optimization), writes an assessment, asks you a series of questions, and writes a plan you approve before anything is built. |
-| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 81 baseline rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP. |
-| [`rules-package/RULE-ORGANIZER.md`](./rules-package/RULE-ORGANIZER.md) | How rules are structured, indexed and kept lean to save tokens without losing quality, speed or security, with the RHE seed and driving statements. |
+| [`rules-package/START-HERE.md`](./rules-package/START-HERE.md) | The input. A 15-minute quick start, or the full setup: your AI analyzes your harness (rules engine, security, optimization), writes an assessment, asks you a series of questions, and writes a plan you approve before anything is built. |
+| [`rules-package/EXISTING-HARNESS.md`](./rules-package/EXISTING-HARNESS.md) | The way in for a project that already has a harness: five steps and three questions that add RHE beside it and keep every agent role (rule W-18). |
+| [`rules-package/harness-scan.mjs`](./rules-package/harness-scan.mjs) | Lists the roles, instructions, rules, skills, hooks and gate a project already has, drafts the map, and with `--since` proves onboarding took nothing away (rule W-18). |
+| [`rules-package/run-log.mjs`](./rules-package/run-log.mjs) | Wraps the check command you already run and writes the run log `green-receipt.mjs` reads (rule P-11). |
+| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 95 core rules in 10 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP; 4 more in optional packs. Each rule says what holds it: a check, only a document, or nothing yet. |
+| [`rules-package/RULE-ORGANIZER.md`](./rules-package/RULE-ORGANIZER.md) | How rules are structured, indexed and kept lean to save tokens without losing quality, speed or security, with the Reactor, its seed and driving statements. |
 | [`rules-package/RHE-DEEP-DIVE.md`](./rules-package/RHE-DEEP-DIVE.md) | The RHE enhancement process in depth: the change loop, the learning loop, the phases, requirements channels and the human in the loop. |
-| [`rules-package/scope-skip.mjs`](./rules-package/scope-skip.mjs) | Leaves a feature's slow suites out of a run when the change touches nothing that launches that feature, never a suite whose last result is a fail (rule P-12). Node 18 or newer, no packages. |
-| [`rules-package/housekeep.mjs`](./rules-package/housekeep.mjs) | Plans and runs the cleanup of a machine that runs checks: plainly temporary leftovers past their age, never a protected path or a folder a run still holds, and a free-space floor that stops new runs (rule R-3). Node 18 or newer, no packages. |
-| [`rules-package/mem-cap.mjs`](./rules-package/mem-cap.mjs) | Runs a job that is not a check under a memory cap, so a runaway ask in a shared virtual machine fails alone instead of taking the checks down with it (rule R-5). Node 18 or newer, no packages; Linux with a user systemd or prlimit. |
-| [`rules-package/mem-act.mjs`](./rules-package/mem-act.mjs) | Acts on the host's memory while jobs run: drops the guests' cache, pauses then ends a registered job (a stress run last), and resumes it under the line (R-5) |
-| [`rules-package/game-time-wait.mjs`](./rules-package/game-time-wait.mjs) | Waits in a live game's own time: a game-time budget, a wall cap, a still game clock is a failure; a page clock capped like an engine's for a game with no clock to read (rule T-7). Node 18 or newer, no packages. |
-| [`rules-package/hybrid-sig.mjs`](./rules-package/hybrid-sig.mjs) | Post-quantum hybrid signatures (Ed25519 + ML-DSA-65, both required) for run log lines, receipts and release file lists, with a trusted keys file; `green-receipt.mjs --trusted` counts only signed runs (rule S-11). Node 24.8 or newer, no packages. |
-| [`rules-package/sim-fingerprint.mjs`](./rules-package/sim-fingerprint.mjs) | Replays a game's rules from a seed and a tape, and fingerprints play: a seeded random and a step clock for the page, a digest each seed must keep, twice (rule T-8). Node 18 or newer, no packages. |
-| [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). Node 18 or newer, no packages. |
-| [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each new version to you, records your answers and asks again next time (rule W-12). |
+| [`rules-package/reactor.mjs`](./rules-package/reactor.mjs) | The Reactor, the RHE rules engine: reads the facts of a change from git, evaluates the decision tables (collect, first, unique; one level of case; an otherwise), and prints what applies with a trace. Advisory by default; `--hard` for phase 3. |
+| [`rules-package/reactor-seed.json`](./rules-package/reactor-seed.json) | The seed tables the Reactor starts from: conflict marker, dirty tree, gate change, agent role change, private key, sign-in touched. Copy it to `reactor.json` and grow it one row at a time. |
+| [`rules-package/rules-check.mjs`](./rules-package/rules-check.mjs) | Checks every rule (unique id, holder tag, length cap) and builds the one-line [`INDEX.md`](./rules-package/INDEX.md), packs included. |
+| [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). |
+| [`rules-package/scope-skip.mjs`](./rules-package/scope-skip.mjs) | Leaves a feature's slow suites out of a run when the change touches nothing that launches that feature, never a suite whose last result is a fail (rule P-12). |
+| [`rules-package/housekeep.mjs`](./rules-package/housekeep.mjs) | Plans and runs the cleanup of a machine that runs checks: temporary leftovers past their age, never a protected path or a folder a run still holds, and a free-space floor that stops new runs (rule R-3). Its `hostFloors` helper is for a WSL guest only. |
+| [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each settled version to you, records your answers and asks again next time (rule W-12). |
+
+**Optional packs** (copy a folder to `rules/packs/` only if it fits; `rules-check.mjs` picks up its rules):
+
+| File | What it does | Needs |
+|---|---|---|
+| [`rules-package/packs/browser-game/RULES.md`](./rules-package/packs/browser-game/RULES.md) | T-7, T-8 and W-16: for a browser game or any app with a frame loop. | |
+| [`rules-package/packs/browser-game/game-time-wait.mjs`](./rules-package/packs/browser-game/game-time-wait.mjs) | Waits in a live game's own time: a game-time budget, a wall cap, a still game clock is a failure (rule T-7). | Node 18+, any OS |
+| [`rules-package/packs/browser-game/sim-fingerprint.mjs`](./rules-package/packs/browser-game/sim-fingerprint.mjs) | Replays a game's rules from a seed and a tape, and fingerprints play (rule T-8). | Node 18+, any OS |
+| [`rules-package/packs/linux-host/README.md`](./rules-package/packs/linux-host/README.md) | When to use the pack; R-5 itself stays in the core. | |
+| [`rules-package/packs/linux-host/mem-cap.mjs`](./rules-package/packs/linux-host/mem-cap.mjs) | Runs a job that is not a check under a memory cap, so a runaway job fails alone (rule R-5). | **Linux**: user systemd or prlimit |
+| [`rules-package/packs/linux-host/mem-act.mjs`](./rules-package/packs/linux-host/mem-act.mjs) | Acts on the host's memory while jobs run: drops the cache, pauses then ends a registered job, resumes it under the line (rule R-5). | **Linux**: /proc, SIGSTOP |
+| [`rules-package/packs/signing/RULES.md`](./rules-package/packs/signing/RULES.md) | S-11: signed evidence of a pass, only where someone other than the runner can write run logs or release files. | |
+| [`rules-package/packs/signing/hybrid-sig.mjs`](./rules-package/packs/signing/hybrid-sig.mjs) | Hybrid signatures (Ed25519 + ML-DSA-65, both required) for run log lines, receipts and release file lists; `green-receipt.mjs --trusted` counts only signed runs (rule S-11). | Node 24.8+, any OS |
+
+**This repository:**
+
+| File | What it does |
+|---|---|
 | [`RELEASE-NOTES.md`](./RELEASE-NOTES.md), [`VERSION`](./VERSION) | What changed in each version, improvement by improvement, for people and for agents. |
-| [`.github/workflows/release.yml`](./.github/workflows/release.yml) | Publishes each version as a release, tag `vX.Y.Z`, with `SHA256SUMS` (every file at that tag) and, once a signing key is set, `SHA256SUMS.sig`, so tools that install updates can check every file. Run by hand with `sign` set to a tag, it signs a release that went out before the key was set, after checking its `SHA256SUMS` still matches the tag byte for byte. |
-| [`rules-package/rules-check.mjs`](./rules-package/rules-check.mjs) | Checks every rule (unique id, holder tag, length cap) and builds the one-line [`INDEX.md`](./rules-package/INDEX.md). Node 18 or newer, no packages. |
-| [`docs/RULES-MANAGEMENT-OVERVIEW.pdf`](./docs/RULES-MANAGEMENT-OVERVIEW.pdf) | A 13-page overview: the process, how the rules work, what each file does, the RHE deep dive, the security baseline, the flow the rules leave in your harness, and how updates reach you. |
+| [`.github/workflows/release.yml`](./.github/workflows/release.yml) | Publishes each version as a release, tag `vX.Y.Z`, with `SHA256SUMS` (every file at that tag) and, once a signing key is set, `SHA256SUMS.sig`. Run by hand with `sign` set to a tag, it signs a release that went out before the key was set, after checking its `SHA256SUMS` still matches the tag byte for byte. |
+| [`.github/workflows/check.yml`](./.github/workflows/check.yml), [`scripts/drift-check.mjs`](./scripts/drift-check.mjs), [`tests/`](./tests/) | On every pull request: fails when a document, count, file list or the PDF disagrees with `VERSION` and the rules (rule D-1), and runs the tests. |
+| [`docs/RULES-MANAGEMENT-OVERVIEW.pdf`](./docs/RULES-MANAGEMENT-OVERVIEW.pdf) | An overview: the process, how the rules work, what each file does, the RHE deep dive, the security baseline, the flow the rules leave in your harness, and how updates reach you. |
 
 ## Keeping it current
 
 Every release bumps `VERSION` (at the top and in `rules-package/`), adds its entry to `RELEASE-NOTES.md` with an id per
-improvement, and rebuilds the PDF, so adopters' agents can offer it improvement by improvement (`rules-package/UPDATES.md`).
+improvement, updates the version in README, START-HERE and UPDATES, and rebuilds the PDF, all in the same change
+(`node scripts/drift-check.mjs` fails the pull request otherwise), so adopters' agents can offer it improvement by improvement (`rules-package/UPDATES.md`).
 When the new `VERSION` reaches `main`, the release workflow tags it `vX.Y.Z` and publishes `SHA256SUMS` (and its
 signature, once the signing key is set) on the release. Tools that install updates take only those tags, check every
 file against `SHA256SUMS`, and never offer an older version.
 
-Keep the index current with `node rules/rules-check.mjs --write` (or `--check` in your precheck). To rebuild the PDF: `python3 -I docs/src/build.py`, then print `docs/src/overview.html` to PDF (Letter, backgrounds on)
-in a Chromium-based browser.
+Keep the index current with `node rules/rules-check.mjs --write` (or `--check` in your precheck). To rebuild the PDF: `python3 -I docs/src/build.py` (it fills in the version and rule counts), then print
+`docs/src/overview.html` to PDF (Letter, backgrounds on) in a Chromium-based browser, for example
+`google-chrome --headless --no-pdf-header-footer --print-to-pdf=docs/RULES-MANAGEMENT-OVERVIEW.pdf docs/src/overview.html`.
 
 ## Credit
 

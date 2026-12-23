@@ -30,10 +30,11 @@ says why each one applies. People keep everything that needs judgement.
 | A rules file and an index | Decision tables that name the rules that apply to *this* change, with the reason | The rules file stays the one home of each rule's wording |
 | Checks and a gate | Rows that add a STEP, a READ, an ASK or a REFUSE before the push | Every suite still runs as the gate decides; RHE never chooses or skips suites |
 | A habit of writing a rule per failure | A measured score per row, and draft rows proposed from misses | A person still approves every new rule and every new row |
+| Agent roles | For each, the few rules that bear on its job; steps addressed to it by name | The roles, their names, jobs, tools and files |
 | The owner's decisions | Driving statements that steer what the engine pushes toward | Only people write them; they never loosen a row |
 | Chat threads where work starts | Requirements channels: one per goal, from seed to contract to done | The owner still approves the contract before anything is built |
 
-**The additive guarantee.** Five rules make RHE safe to switch on beside any working harness:
+**The additive guarantee.** Six rules make RHE safe to switch on beside any working harness:
 
 1. **Rows only add requirements.** A row may add a step, a document to read, a question for a person or a refusal.
    No row can skip a suite, raise a limit, allow a failure or drop a review. A row that would is gate loosening
@@ -43,6 +44,8 @@ says why each one applies. People keep everything that needs judgement.
 4. **Learning proposes; people approve.** Nothing the engine learns changes a table until a person approves it.
 5. **Advisory first.** The engine starts by telling, not acting. Moving any step to acting is the owner's decision,
    one step at a time, after a shadow period.
+6. **Your agent roles stay.** RHE adds no role and removes, renames or rewrites none (W-18). Each keeps its job and
+   gains only the rules that bear on it. A row may address a STEP or READ to a role by its own name (`to`).
 
 ## 2. The founding idea, in Michael Frenchik's words
 
@@ -67,7 +70,7 @@ table stays small enough for a person to review, because a person reviews every 
 
 | Part | What it is | Who writes it |
 |---|---|---|
-| **Reactor** | The engine: reads facts, evaluates tables, prints outputs with a trace. Changes nothing. | The harness (code) |
+| **Reactor** | The engine: reads facts, evaluates tables, prints outputs with a trace. Changes nothing. `reactor.mjs` in this package. | The harness (code) |
 | **Facts** | What it reads, read only: changed files, added lines, the branch, whether the tree is clean, plus facts the project adds (its key files, its script names). | Git and the project |
 | **Table** | One small decision table for one question, such as "before a push" or "state of a pull request". | A reviewed change |
 | **Row** | One when/then rule that names the rule id it carries out. | A reviewed change |
@@ -212,9 +215,10 @@ The Reactor decides what the rules say; a requirements channel decides what work
 
 ## 8. Writing tables
 
-**Conditions** a row may use: `{ always: true }`, `{ fact: name }`, `{ eq: [name, value] }`, `{ gte: [name, n] }`,
-`{ changed: glob }`, `{ changedIn: listFact }`, `{ missing: glob }`, `{ added: regex, in: glob }`, and
-`{ all: [...] }`, `{ any: [...] }`, `{ not: c }`. An unknown or missing fact never makes a condition true.
+**Conditions** a row may use, as `reactor.mjs` reads them: `{ "always": true }`, `{ "added": regex }`, `{ "changed": glob }`,
+`{ "branch": regex }`, `{ "fact": name }`, `{ "equals": { name: value } }`, `{ "any": [...] }`, `{ "all": [...] }`,
+and `{ "not": c }`; `otherwise` covers the rest. Every key in one condition must hold. A fact that is missing
+counts as not true, so `not` of a missing fact is true.
 
 **Two tables working together** (a `collect` table hands one question to a `first` table through a case row):
 

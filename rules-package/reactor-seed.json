@@ -1,0 +1,27 @@
+{
+  "drive": [
+    { "id": "lean-and-safe", "says": "Apply every mechanical rule the same way every time and read fewer rule documents, never at the cost of security.",
+      "by": "the project owner, with the date", "measure": "rules missed per week; rule documents read per change" }
+  ],
+  "start": ["before-push"],
+  "tables": {
+    "before-push": {
+      "hit": "collect",
+      "rows": [
+        { "id": "conflict-marker", "rule": "SEED-1", "when": { "added": "^(<<<<<<<|>>>>>>>)( |$)|^=======$" },
+          "then": { "kind": "REFUSE", "text": "A conflict marker is in an added line: finish the merge first." } },
+        { "id": "dirty-tree", "rule": "T-4", "when": { "not": { "fact": "clean" } },
+          "then": { "kind": "STEP", "text": "Commit first: a check run on a dirty tree proves no commit." } },
+        { "id": "gate-change", "rule": "S-6", "when": { "any": [ { "changed": ".github/workflows/**" }, { "changed": ".gitlab-ci.yml" }, { "changed": "Jenkinsfile" }, { "changed": "azure-pipelines.yml" }, { "changed": ".circleci/**" } ] },
+          "then": { "kind": "ASK", "text": "The gate's own configuration changed: the owner approves, with a second reviewer and a rollback." } },
+        { "id": "role-changed", "rule": "W-18", "when": { "any": [ { "changed": "**/.claude/agents/**" }, { "changed": ".codex/agents/**" }, { "changed": ".cursor/agents/**" }, { "changed": ".github/agents/**" }, { "changed": ".gemini/agents/**" }, { "changed": ".opencode/agents/**" } ] },
+          "then": { "kind": "ASK", "text": "An agent role changed: the owner decides what each role is and does." } },
+        { "id": "private-key", "rule": "S-1", "when": { "added": "-----BEGIN [A-Z ]*PRIVATE KEY-----" },
+          "then": { "kind": "REFUSE", "text": "A private key is in an added line: remove it, and the owner rotates it." } },
+        { "id": "auth-touched", "rule": "A-6", "when": { "any": [ { "changed": "**/auth/**" }, { "changed": "**/session*" } ] },
+          "then": { "kind": "READ", "text": "Sign-in or sessions changed: read sections A, M, C and S, and run the security suites." } }
+      ],
+      "otherwise": { "kind": "STEP", "text": "No row matched: read the index lines for the areas this change touches." }
+    }
+  }
+}

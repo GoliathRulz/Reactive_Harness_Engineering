@@ -12,7 +12,7 @@
 //   ... --accepted <file.json>      owner-accepted environment reds (shape below)
 //   ... --flaky <file.json>         suites flaky on the gate, as ["suite", ...] or { "suites": [...] }
 //   ... --stress-how "<command>"    the command a red line names for the flaky suites' stress pass
-//   ... --trusted <file.json>       runner keys whose signed runs count (S-11, rules/hybrid-sig.mjs; Node 24.8+)
+//   ... --trusted <file.json>       runner keys whose signed runs count (S-11, the optional signing pack, rules/packs/signing/hybrid-sig.mjs; Node 24.8+)
 //   ... --json                      the verdict as JSON (exit code unchanged)
 //
 // THE RUN LOG your precheck writes, one JSON object a line (add the fields your precheck lacks):
@@ -21,6 +21,7 @@
 //     "dirty": false }, "scope": { "mode": "all|changed|named", "base": "origin/main", "mergeBase": "<sha>" },
 //     "suites": [ { "s": "check:name", "r": "pass|kept|fail|skip", "tail": ["last lines"] } ],
 //     "sparse": [ { "s": "check:name", "n": 2 } ] }
+// No such log yet? run-log.mjs wraps the check command you already have and writes these lines for you.
 // Write a "running" line when the run starts and the finished line when it ends. "kept" is a pass reused under P-4.
 //
 // GREEN only when the newest finished preflight on this exact tree, from a clean tree, ran every suite or the
@@ -41,7 +42,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { verifyRecord, readTrusted, RUN_CTX } from './hybrid-sig.mjs';
+// The signing pack is optional: loaded only if it is installed, and needed only for --trusted (S-11).
+const sig = await import('./packs/signing/hybrid-sig.mjs').catch(() => null);
 
 const git = (root, ...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (err) { return ''; } };
 
@@ -89,7 +91,7 @@ export function judgeReceipt(opts) {
   const refused = [];
   if (o.trusted && o.trusted.length) {
     runs = runs.filter((r) => {
-      const v = verifyRecord(r, RUN_CTX, o.trusted);
+      const v = sig ? sig.verifyRecord(r, sig.RUN_CTX, o.trusted) : { ok: false, why: 'the signing pack (packs/signing/hybrid-sig.mjs) is not installed' };
       if (!v.ok && r.git && r.git.tree === o.tree) refused.push('run ' + r.ref + ' left out: ' + v.why);
       return v.ok;
     });
@@ -184,14 +186,15 @@ export function main(argv) {
   const runsFile = o.runs ? path.resolve(root, o.runs) : path.join(root, '.harness', 'runs.jsonl');
   let text = '';
   try { text = fs.readFileSync(runsFile, 'utf8'); } catch (err) { /* no runs: red below */ }
-  const base = o.base || (git(root, 'rev-parse', '--verify', '-q', 'origin/main') ? 'origin/main' : 'main');
+  const base = o.base || (['origin/HEAD', 'origin/main', 'origin/master', 'main', 'master'].find((r) => git(root, 'rev-parse', '--verify', '-q', r)) || 'main');
   const readJson = (f) => { if (!f) return null; try { return JSON.parse(fs.readFileSync(path.resolve(root, f), 'utf8')); } catch (err) { console.error('green-receipt: cannot read ' + f + ': ' + String(err.message).split('\n')[0]); process.exit(2); } };
   const accepted = readJson(o.accepted);
   const flakyDoc = readJson(o.flaky);
   const flaky = Array.isArray(flakyDoc) ? flakyDoc : (flakyDoc && flakyDoc.suites) || [];
   const clean = o.commit ? true : !git(root, 'status', '--porcelain', '--untracked-files=normal');
   let trusted = [];
-  if (o.trusted) { try { trusted = readTrusted(path.resolve(root, o.trusted), 'runner'); } catch (err) { console.error('green-receipt: ' + String(err.message)); return 2; } }
+  if (o.trusted && !sig) { console.error('green-receipt: --trusted needs the optional signing pack: copy packs/signing/ into rules/packs/ (Node 24.8 or newer)'); return 2; }
+  if (o.trusted) { try { trusted = sig.readTrusted(path.resolve(root, o.trusted), 'runner'); } catch (err) { console.error('green-receipt: ' + String(err.message)); return 2; } }
   const v = judgeReceipt({ runs: readRuns(text), tree, mergeBase: git(root, 'merge-base', rev, base), accepted, flaky, clean, stressHow: o.stressHow, trusted });
   if (o.json) console.log(JSON.stringify({ green: v.green, tree, run: v.run && v.run.ref, reds: v.reds, notes: v.notes }));
   else console.log(sayReceipt(v, tree));

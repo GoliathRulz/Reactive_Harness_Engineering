@@ -17,6 +17,9 @@ read per task. A saving on (4) that costs (1), (2) or (3) is refused (rule W-8).
 
 ## 1. The files
 
+A project that already has rules keeps its own files and folders; this layout is for one that has none
+([`EXISTING-HARNESS.md`](./EXISTING-HARNESS.md), rule W-18).
+
 ```
 CLAUDE.md / AGENTS.md          the entry file: short, points to everything else (under ~150 lines)
 rules/RULES.md                 every rule, by area, each with an id (start it as a copy of GENERIC-RULES.md)
@@ -55,7 +58,7 @@ rules/rules-check.mjs          the lint and index script
 
 ## 3. Areas and ids
 
-Start with the areas in `GENERIC-RULES.md` (W, P, T, A, M, C, S, D, R). Add an area only when ten or more rules would
+Start with the areas in `GENERIC-RULES.md` (W, P, T, A, M, C, S, D, R, B). Add an area only when ten or more rules would
 fill it. A project's own rules take their own prefix (for example `PRJ-` or a short area name) so an upgrade of the
 baseline never collides with them.
 
@@ -115,8 +118,21 @@ carries out; rows only add requirements. The **hit policy** says how many rows m
 (the top one) or `unique` (two matches is an error) [DMN 1.5]. Every table has an **otherwise**. Outputs are **STEP**
 (do this), **READ** (read this rule now), **ASK** (a person decides) and **REFUSE** (stop).
 
-**The seed.** Start small and grow one row at a time. This seed carries the three rows any line needs plus two
-security rows from the baseline, and one driving statement for the owner to rewrite in their words:
+**The engine.** `reactor.mjs` is the Reactor: Node 18 or newer, no packages, any OS. It reads the facts of a change
+from git (or `--facts` JSON), evaluates the tables in `reactor.json` (the seed, `reactor-seed.json`, until you copy
+it), and prints each output with the rule it carries out and a trace of why it fired. It changes nothing. The phases
+below are its flags: no flag is advisory (phases 1 and 2, add `--log` for the shadow record), `--hard <row ids>` is
+phase 3, and the engine's own faults never stop a run.
+
+```
+node rules/reactor.mjs --trace                   facts from HEAD against origin/main
+node rules/reactor.mjs --staged                  in a pre-commit hook
+node rules/reactor.mjs --hard conflict-marker    phase 3: that REFUSE row fails the precheck
+```
+
+**The seed.** Start small and grow one row at a time. This seed (`reactor-seed.json`, the same text) carries three
+rows any line needs, two security rows from the baseline, one that asks the owner when an agent role changes (W-18), and one driving statement for the owner to rewrite in
+their words:
 
 ```json
 {
@@ -133,8 +149,10 @@ security rows from the baseline, and one driving statement for the owner to rewr
           "then": { "kind": "REFUSE", "text": "A conflict marker is in an added line: finish the merge first." } },
         { "id": "dirty-tree", "rule": "T-4", "when": { "not": { "fact": "clean" } },
           "then": { "kind": "STEP", "text": "Commit first: a check run on a dirty tree proves no commit." } },
-        { "id": "gate-change", "rule": "S-6", "when": { "changed": ".github/workflows/**" },
+        { "id": "gate-change", "rule": "S-6", "when": { "any": [ { "changed": ".github/workflows/**" }, { "changed": ".gitlab-ci.yml" }, { "changed": "Jenkinsfile" }, { "changed": "azure-pipelines.yml" }, { "changed": ".circleci/**" } ] },
           "then": { "kind": "ASK", "text": "The gate's own configuration changed: the owner approves, with a second reviewer and a rollback." } },
+        { "id": "role-changed", "rule": "W-18", "when": { "any": [ { "changed": "**/.claude/agents/**" }, { "changed": ".codex/agents/**" }, { "changed": ".cursor/agents/**" }, { "changed": ".github/agents/**" }, { "changed": ".gemini/agents/**" }, { "changed": ".opencode/agents/**" } ] },
+          "then": { "kind": "ASK", "text": "An agent role changed: the owner decides what each role is and does." } },
         { "id": "private-key", "rule": "S-1", "when": { "added": "-----BEGIN [A-Z ]*PRIVATE KEY-----" },
           "then": { "kind": "REFUSE", "text": "A private key is in an added line: remove it, and the owner rotates it." } },
         { "id": "auth-touched", "rule": "A-6", "when": { "any": [ { "changed": "**/auth/**" }, { "changed": "**/session*" } ] },
@@ -146,8 +164,10 @@ security rows from the baseline, and one driving statement for the owner to rewr
 }
 ```
 
-Adjust the paths in the last two rows to your project. The `.github/workflows/**` path assumes GitHub Actions; use
-your CI's folder.
+A condition may also be `branch` (a regex), `fact` (a fact that is true), `equals`, `any` or `all`; a row whose
+`then` is `{ "case": "<table>" }` hands over to that table, one level deep (header of `reactor.mjs`). Adjust the
+paths to your project. A STEP or READ may carry `"to": "<role>"`, the name of an agent role you already have; the
+engine prints it, and refuses it on an ASK or REFUSE, which are a person's.
 
 **Driving statements** are what the people steering the line want the engine to push toward, in their words, with
 who set them and what measures them. They rank which new row to write first and which weekly numbers lead the report.
@@ -170,7 +190,7 @@ holders of their rules, one at a time, each approved by the owner).
 
 ## 8. What the script checks
 
-`node rules-check.mjs [files...]` (defaults to `GENERIC-RULES.md` and `rules/new/*.md` next to it):
+`node rules-check.mjs [files...]` (defaults to `GENERIC-RULES.md`, `rules/new/*.md` and each installed `packs/*/RULES.md` next to it):
 
 - every rule has an id, unique across the files, and a *Holds it:* tag of [check], [doc] or [none];
 - no rule is over 1,600 characters;
