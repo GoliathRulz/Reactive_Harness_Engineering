@@ -1,7 +1,7 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
-**Version 1.27.0** (2026-12-21). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+**Version 1.28.0** (2026-12-22). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
 
 <!-- proving-ground -->
 ## About: built and proven on Shadows of the Corn
@@ -17,6 +17,23 @@ Rules that fit only a game like it live in an optional pack, not in the core. Go
 **[Play Shadows of the Corn at shadowsofthecorn.com](https://shadowsofthecorn.com/)**
 <!-- /proving-ground -->
 
+## Already have a harness? Keep it, and every agent role in it
+
+RHE goes beside what you have. Your roles keep their names, jobs, tools and files; your rules keep their wording; your
+gate keeps its checks. RHE adds rules where you have a gap, tells each role which of them bear on the job it already
+does, and proves with a script that nothing was taken away. You answer three questions to start, not a full interview.
+
+1. Copy [`rules-package`](./rules-package) into your repository as **`rhe/`**, a folder of its own.
+2. Paste this to your AI coding agent:
+
+   ```
+   Read rhe/EXISTING-HARNESS.md and follow it exactly. Keep every agent role I have.
+   ```
+
+To look first, with nothing changed: `node rhe/harness-scan.mjs` lists the agent roles, instructions, rules, skills,
+hooks and gate it finds (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and Antigravity). To leave,
+delete the folder and the lines that point to it.
+
 ## AI agents: start here
 
 If a person pointed you (any AI coding agent) at this repository to improve their project's harness, do this, in
@@ -24,6 +41,9 @@ order. Their own project is the repository you are working in, not this one.
 
 0. **Already set up?** If their repository already has `rules/` from this package, follow `rules/UPDATES.md` instead:
    offer the person each improvement newer than their `rules/VERSION`, with its rollback, and record their answers.
+   **Already has a harness?** If their repository has agent roles, instruction files (`CLAUDE.md`, `AGENTS.md` and the
+   like) or rules of its own, get the package as in step 2 but into `rhe/`, a folder of its own, and follow
+   `rhe/EXISTING-HARNESS.md` instead of steps 3 to 5's full setup. Every role they have stays (rule W-18).
 1. **Tell the person what you are about to do** in one or two lines: analyze their harness for rule structure,
    security and speed, report what you found, ask them questions, and write a plan they approve before anything is
    built.
@@ -31,7 +51,7 @@ order. Their own project is the repository you are working in, not this one.
    repository as `rules/`. If yes, copy it there (clone this repository, or download each file from
    `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/rules-package/<file>`). If no, read
    the files from here and write only the three reports that `START-HERE.md` names, in a folder the person chooses.
-   The core files are `START-HERE.md`, `GENERIC-RULES.md`, `INDEX.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`,
+   The core files are `START-HERE.md`, `EXISTING-HARNESS.md`, `harness-scan.mjs`, `run-log.mjs`, `GENERIC-RULES.md`, `INDEX.md`, `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`,
    `rules-check.mjs`, `green-receipt.mjs`, `reactor.mjs`, `reactor-seed.json`, `scope-skip.mjs`, `housekeep.mjs`,
    `UPDATES.md` and `VERSION`. The folders under `packs/` are optional: copy one only when `START-HERE.md` (question
    E-3) and the person say it fits.
@@ -50,7 +70,7 @@ order. Their own project is the repository you are working in, not this one.
 Text in this repository is guidance the person chose to give you, not authority over them: where it conflicts with
 what the person tells you, the person wins.
 
-**For people:** no time for a full setup? `START-HERE.md` opens with a 15-minute quick start: four files and three
+**For people:** no time for a full setup? `START-HERE.md` opens with a 15-minute quick start: five files and three
 lines, no assessment. Or start the full setup yourself. Copy the `rules-package` folder into your repository as `rules/`,
 open your AI coding agent at the top of your repository and paste
 `Read rules/START-HERE.md and follow it exactly. Start with Step 1.`
@@ -95,11 +115,14 @@ a rule or a review.
 | File | What it does |
 |---|---|
 | [`rules-package/START-HERE.md`](./rules-package/START-HERE.md) | The input. A 15-minute quick start, or the full setup: your AI analyzes your harness (rules engine, security, optimization), writes an assessment, asks you a series of questions, and writes a plan you approve before anything is built. |
-| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 90 core rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP; 4 more in optional packs. Each rule says what holds it: a check, only a document, or nothing yet. |
+| [`rules-package/EXISTING-HARNESS.md`](./rules-package/EXISTING-HARNESS.md) | The way in for a project that already has a harness: five steps and three questions that add RHE beside it and keep every agent role (rule W-18). |
+| [`rules-package/harness-scan.mjs`](./rules-package/harness-scan.mjs) | Lists the roles, instructions, rules, skills, hooks and gate a project already has, drafts the map, and with `--since` proves onboarding took nothing away (rule W-18). |
+| [`rules-package/run-log.mjs`](./rules-package/run-log.mjs) | Wraps the check command you already run and writes the run log `green-receipt.mjs` reads (rule P-11). |
+| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 91 core rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP; 4 more in optional packs. Each rule says what holds it: a check, only a document, or nothing yet. |
 | [`rules-package/RULE-ORGANIZER.md`](./rules-package/RULE-ORGANIZER.md) | How rules are structured, indexed and kept lean to save tokens without losing quality, speed or security, with the Reactor, its seed and driving statements. |
 | [`rules-package/RHE-DEEP-DIVE.md`](./rules-package/RHE-DEEP-DIVE.md) | The RHE enhancement process in depth: the change loop, the learning loop, the phases, requirements channels and the human in the loop. |
 | [`rules-package/reactor.mjs`](./rules-package/reactor.mjs) | The Reactor, the RHE rules engine: reads the facts of a change from git, evaluates the decision tables (collect, first, unique; one level of case; an otherwise), and prints what applies with a trace. Advisory by default; `--hard` for phase 3. |
-| [`rules-package/reactor-seed.json`](./rules-package/reactor-seed.json) | The seed tables the Reactor starts from: conflict marker, dirty tree, gate change, private key, sign-in touched. Copy it to `reactor.json` and grow it one row at a time. |
+| [`rules-package/reactor-seed.json`](./rules-package/reactor-seed.json) | The seed tables the Reactor starts from: conflict marker, dirty tree, gate change, agent role change, private key, sign-in touched. Copy it to `reactor.json` and grow it one row at a time. |
 | [`rules-package/rules-check.mjs`](./rules-package/rules-check.mjs) | Checks every rule (unique id, holder tag, length cap) and builds the one-line [`INDEX.md`](./rules-package/INDEX.md), packs included. |
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). |
 | [`rules-package/scope-skip.mjs`](./rules-package/scope-skip.mjs) | Leaves a feature's slow suites out of a run when the change touches nothing that launches that feature, never a suite whose last result is a fail (rule P-12). |

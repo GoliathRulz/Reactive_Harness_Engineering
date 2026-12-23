@@ -17,6 +17,9 @@ read per task. A saving on (4) that costs (1), (2) or (3) is refused (rule W-8).
 
 ## 1. The files
 
+A project that already has rules keeps its own files and folders; this layout is for one that has none
+([`EXISTING-HARNESS.md`](./EXISTING-HARNESS.md), rule W-18).
+
 ```
 CLAUDE.md / AGENTS.md          the entry file: short, points to everything else (under ~150 lines)
 rules/RULES.md                 every rule, by area, each with an id (start it as a copy of GENERIC-RULES.md)
@@ -127,8 +130,8 @@ node rules/reactor.mjs --staged                  in a pre-commit hook
 node rules/reactor.mjs --hard conflict-marker    phase 3: that REFUSE row fails the precheck
 ```
 
-**The seed.** Start small and grow one row at a time. This seed (`reactor-seed.json`, the same text) carries the three
-rows any line needs plus two security rows from the baseline, and one driving statement for the owner to rewrite in
+**The seed.** Start small and grow one row at a time. This seed (`reactor-seed.json`, the same text) carries three
+rows any line needs, two security rows from the baseline, one that asks the owner when an agent role changes (W-18), and one driving statement for the owner to rewrite in
 their words:
 
 ```json
@@ -146,8 +149,10 @@ their words:
           "then": { "kind": "REFUSE", "text": "A conflict marker is in an added line: finish the merge first." } },
         { "id": "dirty-tree", "rule": "T-4", "when": { "not": { "fact": "clean" } },
           "then": { "kind": "STEP", "text": "Commit first: a check run on a dirty tree proves no commit." } },
-        { "id": "gate-change", "rule": "S-6", "when": { "changed": ".github/workflows/**" },
+        { "id": "gate-change", "rule": "S-6", "when": { "any": [ { "changed": ".github/workflows/**" }, { "changed": ".gitlab-ci.yml" }, { "changed": "Jenkinsfile" }, { "changed": "azure-pipelines.yml" }, { "changed": ".circleci/**" } ] },
           "then": { "kind": "ASK", "text": "The gate's own configuration changed: the owner approves, with a second reviewer and a rollback." } },
+        { "id": "role-changed", "rule": "W-18", "when": { "any": [ { "changed": "**/.claude/agents/**" }, { "changed": ".codex/agents/**" }, { "changed": ".cursor/agents/**" }, { "changed": ".github/agents/**" }, { "changed": ".gemini/agents/**" }, { "changed": ".opencode/agents/**" } ] },
+          "then": { "kind": "ASK", "text": "An agent role changed: the owner decides what each role is and does." } },
         { "id": "private-key", "rule": "S-1", "when": { "added": "-----BEGIN [A-Z ]*PRIVATE KEY-----" },
           "then": { "kind": "REFUSE", "text": "A private key is in an added line: remove it, and the owner rotates it." } },
         { "id": "auth-touched", "rule": "A-6", "when": { "any": [ { "changed": "**/auth/**" }, { "changed": "**/session*" } ] },
@@ -161,8 +166,8 @@ their words:
 
 A condition may also be `branch` (a regex), `fact` (a fact that is true), `equals`, `any` or `all`; a row whose
 `then` is `{ "case": "<table>" }` hands over to that table, one level deep (header of `reactor.mjs`). Adjust the
-paths in the last two rows to your project. The `.github/workflows/**` path assumes GitHub Actions; use
-your CI's folder.
+paths to your project. A STEP or READ may carry `"to": "<role>"`, the name of an agent role you already have; the
+engine prints it, and refuses it on an ASK or REFUSE, which are a person's.
 
 **Driving statements** are what the people steering the line want the engine to push toward, in their words, with
 who set them and what measures them. They rank which new row to write first and which weekly numbers lead the report.

@@ -7,6 +7,63 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.28.0, 2026-12-22
+
+For anyone who already has a harness. Setup was written for a project starting from nothing: it never looked for agent
+roles, and trying it on a repository with its own harness broke in five places. Now RHE goes beside what is there, every
+agent role stays, and a script proves it. Nothing here removes a rule or a check.
+
+### I-1.28.0-1. A way in for a project that already has a harness (`EXISTING-HARNESS.md`, new W-18)
+
+- **What:** five steps and three questions instead of sixteen. The package goes in a folder of its own (`rhe/`); the
+  agent maps each role to the few rules that bear on the job it already does; a rule the project already holds its own
+  way counts as held; only gaps are offered. New rule **W-18**: what the project already has stays, and new rules
+  supplement it. No role is added, removed, renamed, merged or rewritten. START-HERE and the README send a project with
+  a harness there first, and `UPDATES.md` stops offering what the project's own rules already cover.
+- **Why:** the take-stock step did not list agent roles, and the plan laid out a new entry file, rules file and index as
+  if there were none.
+- **Apply:** replace `GENERIC-RULES.md`, `START-HERE.md`, `UPDATES.md`, `RULE-ORGANIZER.md` and `RHE-DEEP-DIVE.md`, add
+  `EXISTING-HARNESS.md`, and run `node rules/rules-check.mjs --write`. Already set up? Nothing moves.
+- **Rollback:** put back the 1.27.0 files.
+- **Owner decides:** which gaps to adopt, and whose rule stands where two conflict (the project's own, by default).
+
+### I-1.28.0-2. A scan of what is there, and proof it was kept (`harness-scan.mjs`)
+
+- **What:** lists the agent roles, instructions, rules, skills, hooks and gate of a repository, where Claude Code, Codex,
+  Cursor, GitHub Copilot, Gemini CLI, OpenCode and Antigravity keep them, and drafts `HARNESS-MAP.md`. With
+  `--since <commit>` it fails when a role was removed, renamed, added or rewritten, or when a harness file lost a line or
+  a setting it had. `--approved` passes a file the owner approved. It reads only. It cannot see that an added line
+  contradicts an old one; a reviewer does.
+- **Why:** "your roles stay" is a promise; a rule held by a check is better than one held by a document.
+- **Apply:** copy `harness-scan.mjs`.
+- **Rollback:** delete it.
+- **Owner decides:** any change to a role.
+
+### I-1.28.0-3. The green receipt works with the check command you already have (`run-log.mjs`, P-11)
+
+- **What:** `node rules/run-log.mjs -- <your check command>` runs it unchanged, with its own output and exit code, and
+  writes the run log that `green-receipt.mjs` reads. The quick start uses it.
+- **Why:** the receipt needs a log no existing precheck writes, so following the quick start left it RED for good.
+- **Apply:** copy `run-log.mjs`, and put it in front of the command that runs every check. Skip it if your precheck
+  already writes the log.
+- **Rollback:** take it off the command.
+- **Owner decides:** when a label starts to wait for GREEN.
+
+### I-1.28.0-4. The scripts work on repositories that are not shaped like ours
+
+- **What:** `reactor.mjs` and `green-receipt.mjs` find the default branch (origin/HEAD, then `main` or `master`), and the
+  Reactor says so when it finds none. `rules-check.mjs` never overwrites an `INDEX.md` it did not make, and says when a
+  `RULES.md` is not in its shape. The seed's gate row also knows GitLab, Jenkins, Azure and CircleCI, and a new row asks
+  the owner when an agent role changes. A STEP or READ row may name one of your roles (`"to"`). The engine now reads
+  `{ "always": true }`, and the deep dive lists only the conditions the engine has.
+- **Why:** on a `master` repository the Reactor compared nothing and let a committed private key pass; `--write` replaced
+  a project's own index; and the deep dive's example failed on the engine.
+- **Apply:** replace `reactor.mjs`, `green-receipt.mjs` and `rules-check.mjs`; add the `role-changed` row to your
+  `reactor.json` if you want it. If your remote's default branch is not `main` and you want to compare with `main`, pass
+  `--base origin/main`.
+- **Rollback:** put back the 1.27.0 files.
+- **Owner decides:** whether to add the row.
+
 ## 1.27.0, 2026-12-21
 
 Answers an outside review: the Reactor was described but not shipped, the documents had drifted from `VERSION`, and

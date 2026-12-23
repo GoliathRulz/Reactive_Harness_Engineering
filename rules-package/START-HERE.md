@@ -1,21 +1,27 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.27.0, 2026-12-21. Project-agnostic.
+Version 1.28.0, 2026-12-22. Project-agnostic.
+
+**Already have agent roles, instructions or rules?** Use [`EXISTING-HARNESS.md`](./EXISTING-HARNESS.md) instead of this
+file. It adds RHE beside what you have, keeps every role, and starts with three questions, not sixteen. Not sure? Run
+`node rules/harness-scan.mjs`: it says which file to follow.
 
 **No time for the full setup?** Take the **quick start** instead (about 15 minutes, no assessment, no interview):
 
-1. Copy `GENERIC-RULES.md`, `INDEX.md`, `rules-check.mjs` and `green-receipt.mjs` into your repository under `rules/`.
+1. Copy `GENERIC-RULES.md`, `INDEX.md`, `rules-check.mjs`, `run-log.mjs` and `green-receipt.mjs` into your repository
+   under `rules/`.
 2. Add one line to the file your agents read first (`CLAUDE.md`, `AGENTS.md` or similar): "Read `rules/INDEX.md`
    before a task; read the full text of a rule only when the task touches it."
-3. Add `node rules/rules-check.mjs --check` to your precheck, and have your ready label wait for
-   `node rules/green-receipt.mjs` to say GREEN for the commit (P-11).
+3. Add `node rules/rules-check.mjs --check` to your precheck, and run your checks through
+   `node rules/run-log.mjs -- <your check command>`. `node rules/green-receipt.mjs` then says GREEN or RED for the
+   commit (P-11). Once it has shown GREEN, have your ready label wait for it.
 
 Mark any rule that does not fit your project as Not applicable in your copy, with the reason. Come back to the full
 setup below when you have an hour; nothing in the quick start has to be undone for it.
 
 **For the person (full setup):** put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `INDEX.md`,
-`RULE-ORGANIZER.md`, `rules-check.mjs`, `green-receipt.mjs`, `reactor.mjs`, `reactor-seed.json`, `scope-skip.mjs`,
-`housekeep.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your
+`EXISTING-HARNESS.md`, `harness-scan.mjs`, `RULE-ORGANIZER.md`, `rules-check.mjs`, `run-log.mjs`, `green-receipt.mjs`,
+`reactor.mjs`, `reactor-seed.json`, `scope-skip.mjs`, `housekeep.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your
 repository, for example under `rules/`. Add a folder from `packs/` only if it fits your project (the agent asks in
 Round 0). Then open your AI coding agent at the top of the repository and paste:
 
@@ -51,10 +57,15 @@ they want to bring up to spec, and (5) turn their answers into a plan they appro
 
 ## Step 1. Take stock (about 10 minutes of reading, no more)
 
+First run `node rules/harness-scan.mjs` (it only reads). If it finds agent roles, instructions or rules, **stop here and
+follow `EXISTING-HARNESS.md`**; come back to these steps only if the owner wants the full assessment, and then every
+role and rule they have still stays (W-18).
+
 Find and list, with paths. Write "none found" where there is none.
 
 | What | Where to look (examples) |
 |---|---|
+| Agent roles | `.claude/agents/`, `.codex/agents/`, `.cursor/agents/`, `.github/agents/`, or described in an instruction file |
 | Agent instruction files | `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.github/copilot-instructions.md`, `CONTRIBUTING.md` |
 | Rules or lessons files | `RULES.md`, `LESSONS*.md`, `docs/` with "rule", "lesson", "standard", "policy" in the name |
 | The gate (CI) | `.github/workflows/`, `.gitlab-ci.yml`, `Jenkinsfile`, `azure-pipelines.yml`, `.circleci/` |
@@ -70,7 +81,8 @@ Also note: the languages and frameworks, the size of the repository (file count)
 
 ## Step 2. Analyze through three lenses
 
-For each rule in `GENERIC-RULES.md`, give one status: **Met**, **Partly**, **Missing**, **Not applicable** (say why)
+For each rule in `GENERIC-RULES.md`, give one status: **Met** (also when the project's own rule,
+check or role does it another way: cite that, and change nothing), **Partly**, **Missing**, **Not applicable** (say why)
 or **Unknown** (say what would settle it). Cite the evidence. Keep each line short.
 
 **Lens A: the rules engine** (sections W, D of the rules, and `RULE-ORGANIZER.md`). Look for:
@@ -215,7 +227,7 @@ Build nothing until they answer. After approval, build one item at a time, each 
   index.
 - Once a quarter (or on the owner's schedule), rerun Steps 1 to 3 and compare with the last assessment.
 - Before every ready label, the receipt says GREEN for that exact commit (P-11): `node rules/green-receipt.mjs --runs
-  <your precheck's run log>`. If your precheck writes no run log yet, adding one is a plan item (Step 5, group 4).
+  <your precheck's run log>`. If your precheck writes no run log yet, wrap it: `node rules/run-log.mjs -- <your check command>`.
 - At the start of a session, follow `UPDATES.md` (W-12): offer each new version of this package to the owner,
   improvement by improvement, with its rollback; record every answer; ask again on the next version.
 - Recheck the security rules against their sources (NIST SP 800-63B-4, the OWASP cheat sheets) when either is

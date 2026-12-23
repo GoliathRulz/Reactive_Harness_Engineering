@@ -21,6 +21,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - W-14 [doc] Work that needs a person runs on a contract, and the operator is flagged at once
 - W-15 [doc] Agents talk where the operator can see it
 - W-17 [doc] Outside work goes into a build only after the owner has seen its license
+- W-18 [check] What the project already has stays, and new rules supplement it
 
 ## P. The pipeline and its spending
 
