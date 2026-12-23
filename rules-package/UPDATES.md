@@ -1,6 +1,7 @@
 # UPDATES: offer each new version to the owner, record the answer, ask again next time
 
-Rules package 1.27.0. Project-agnostic. Rule W-12. For the AI agent working in a project that adopted this package.
+Rules package 1.28.0. Project-agnostic. Rule W-12. For the AI agent working in a project that adopted this package.
+`rules/` below means the folder this package is in (`rhe/` where it was added to an existing harness).
 
 **When:** at the start of a session, at most once a day, and whenever the owner asks "are there updates?".
 
@@ -14,6 +15,8 @@ Rules package 1.27.0. Project-agnostic. Rule W-12. For the AI agent working in a
    **Settled versions only.** Offer an entry only once it is at least 7 days old (the date in its heading), so a
    version that was replaced within hours never reaches the owner. Say in one line that newer entries exist and when
    they settle; offer them now only if the owner asks for the newest.
+   **Already yours?** If `HARNESS-MAP.md` says the project's own rule, check or role covers what an improvement does,
+   report it as covered in one line and do not offer it. No update adds, renames or rewrites an agent role (W-18).
 3. **Tell the owner, briefly.** One line for the version, then one line per improvement: its id, what it changes and
    why, its rollback, and what you recommend. Include each improvement the owner chose **skip** or **later** for on an
    earlier version (once per new version, never more).

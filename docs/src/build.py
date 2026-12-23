@@ -210,6 +210,20 @@ d7 += label(356, 118, 'next version: offered again, skipped and later answers in
 d7 += legend(130)
 D7 = svg(720, 146, d7)
 
+# Diagram 8: adding RHE to a harness that already exists
+d8 = ''
+sp8 = [('tool', '1 Install beside', 'own folder rhe/,', 'nothing replaced'),
+       ('tool', '2 Scan + map', 'your roles, rules,', 'checks: Yours or Gap'),
+       ('human', '3 Ask', 'three questions: roles,', 'gaps, conflicts'),
+       ('ai', '4 Add', 'one small change', 'at a time'),
+       ('tool', '5 Prove', 'KEPT: every role', 'is still there')]
+for i, sp in enumerate(sp8):
+    d8 += box(5 + i * 143, 10, 130, 66, *sp)
+    if i < 4:
+        d8 += arrow(f'M{135+i*143} 43H{146+i*143}')
+d8 += legend(92)
+D8 = svg(720, 108, d8)
+
 def page(name):
     return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name)).read()
 
@@ -250,7 +264,7 @@ _facts = {
 }
 for k, v in _facts.items():
     out = out.replace(k, v)
-for k, v in {'{{D1}}': D1, '{{D2}}': D2, '{{D3}}': D3, '{{D4}}': D4, '{{D5}}': D5, '{{D6}}': D6, '{{D7}}': D7}.items():
+for k, v in {'{{D1}}': D1, '{{D2}}': D2, '{{D3}}': D3, '{{D4}}': D4, '{{D5}}': D5, '{{D6}}': D6, '{{D7}}': D7, '{{D8}}': D8}.items():
     out = out.replace(k, v)
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'overview.html'), 'w').write(out)
 print('overview.html written')

@@ -77,9 +77,11 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
       cap and uses no em or en dashes; it writes the one-line index and fails when the index is stale. On this
       package: {{ALL}} rules with every pack, {{CHECKS}} marked to be held by checks.</p></div>
   </div>
-  <p style="margin-top:4mm">More files run every day once you are set up: <code>reactor.mjs</code>, the Reactor, reads
+  <p style="margin-top:4mm">Already have a harness? Start with <code>EXISTING-HARNESS.md</code> and
+    <code>harness-scan.mjs</code> instead (next page). More files run every day once you are set up: <code>reactor.mjs</code>, the Reactor, reads
     each change and says which rules apply and why, from the tables in <code>reactor-seed.json</code>;
-    <code>green-receipt.mjs</code> says GREEN or RED for a ready label from your precheck's run log (rule P-11);
+    <code>run-log.mjs</code> logs the check command you already run, and <code>green-receipt.mjs</code> says GREEN or
+    RED for a ready label from that log (rule P-11);
     <code>scope-skip.mjs</code> leaves a feature's slow suites out when the change touches nothing that launches it
     (rule P-12); <code>housekeep.mjs</code> cleans the machines that run your checks and stops new runs before a disk
     fills (rule R-3); and <code>UPDATES.md</code> has your agent offer you each settled version of the package,
@@ -87,6 +89,32 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
     <code>sim-fingerprint.mjs</code> for browser games, <code>mem-cap.mjs</code> and <code>mem-act.mjs</code> for
     Linux hosts, and <code>hybrid-sig.mjs</code> for signed evidence. <code>VERSION</code> says which version you
     have; <code>RELEASE-NOTES.md</code> says what changed in each.</p>
+</section>
+
+<section class="newpage">
+  <h2><small>Already have a harness?</small>Keep it, and every agent role in it</h2>
+  <p class="lead">RHE goes beside what you have. Your agent roles keep their names, jobs, tools and files; your rules keep
+    their wording; your gate keeps its checks. RHE fills the gaps, and a script proves that nothing was taken away.</p>
+  <p>Copy the package into your repository as <code>rhe/</code>, a folder of its own, and paste one line:</p>
+<pre>Read rhe/EXISTING-HARNESS.md and follow it exactly. Keep every agent role I have.</pre>
+  {{D8}}
+  <table>
+    <thead><tr><th>You have</th><th>RHE adds beside it</th><th>RHE never does</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Agent roles</td><td>A short list of rules that bear on the job each already does; the Reactor can address a step to a role by its own name</td><td>Add, remove, rename, merge or rewrite a role</td></tr>
+      <tr><td class="k">Entry file</td><td>One pointer line at the end</td><td>Restructure it</td></tr>
+      <tr><td class="k">Rules and lessons</td><td>Only the rules that fill a gap, in RHE's own folder</td><td>Reword, renumber or move yours</td></tr>
+      <tr><td class="k">Checks and a gate</td><td>A log around the command you already run; advisory output</td><td>Replace a check, or block, without your yes</td></tr>
+    </tbody>
+  </table>
+  <div class="grid2">
+    <div class="card"><h3>Three questions, not sixteen</h3><p>Are these all your roles? Which of these gaps do you want
+      closed? Where yours and RHE differ, which stands? What your files already answer is quoted, not asked. Where two
+      rules differ, yours stands until you decide.</p></div>
+    <div class="card"><h3>KEPT or NOT KEPT</h3><p><code>harness-scan.mjs --since</code> compares your harness with the
+      commit before onboarding. A role removed, renamed, added or rewritten, or a line or setting lost, is NOT KEPT. It
+      cannot judge whether an added line contradicts an old one: a reviewer does.</p></div>
+  </div>
 </section>
 
 <section class="newpage">
@@ -167,9 +195,9 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
     milliseconds, and says why each rule applies. People decide everything else.</p>
   {{D4}}
   <div class="grid2">
-    <div class="card"><h3>Seed and driving statements</h3><p>A project starts from a seed of five rows: a conflict
-      marker is refused, a dirty tree proves nothing, a change to the gate's own configuration is an owner decision, a
-      private key in an added line is refused, and a change to sign-in or sessions sends the agent to the security
+    <div class="card"><h3>Seed and driving statements</h3><p>A project starts from a seed of six rows: a conflict
+      marker is refused, a dirty tree proves nothing, a change to the gate's own configuration is an owner decision, so is a
+      change to an agent role, a private key in an added line is refused, and a change to sign-in or sessions sends the agent to the security
       rules. One driving statement, rewritten in the owner's words, says what the engine pushes toward and what
       measures it. Driving statements rank new rows; they never loosen one.</p></div>
     <div class="card"><h3>Human in the loop</h3><ul class="tight">
@@ -201,7 +229,8 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
       <li>An ASK is answered only by a person.</li>
       <li>Driving statements come only from people.</li>
       <li>Learning proposes; people approve.</li>
-      <li>Advisory first; acting is the owner's call, one step at a time.</li></ul></div>
+      <li>Advisory first; acting is the owner's call, one step at a time.</li>
+      <li>Your agent roles stay; RHE adds none and rewrites none (W-18).</li></ul></div>
     <div class="card"><h3>What RHE is not</h3><ul class="tight">
       <li>Not a faster gate: deciding takes microseconds; the minutes are in the suites.</li>
       <li>Not a suite chooser: proof of what each suite read decides that.</li>
@@ -372,8 +401,8 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
   <div style="border:1.5px solid var(--a3);border-radius:10px;padding:4mm 5mm;margin-top:5mm;background:#e6f4ef">
     <h3 style="margin:0 0 1.5mm">About: built and proven on Shadows of the Corn</h3>
     <p style="margin:0 0 3mm">This package was built using Shadows of the Corn, a live browser game, as the foundation for
-      validating the harness and the process. Every rule here was paid for there first, on its real gate, its real
-      releases and its real players. Go to the game to see the results and try it out for yourself.</p>
+      validating the harness and the process. Most rules here came out of work on that game: its gate, its
+      releases and its players. Go to the game to see the results and try it out for yourself.</p>
     <a href="https://shadowsofthecorn.com/" style="display:inline-block;background:var(--a3);color:#fff;font-weight:700;text-decoration:none;padding:2.2mm 6mm;border-radius:6px">Play Shadows of the Corn: shadowsofthecorn.com</a>
   </div>
   <!-- /proving-ground -->

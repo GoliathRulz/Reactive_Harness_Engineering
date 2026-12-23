@@ -21,6 +21,7 @@
 //     "dirty": false }, "scope": { "mode": "all|changed|named", "base": "origin/main", "mergeBase": "<sha>" },
 //     "suites": [ { "s": "check:name", "r": "pass|kept|fail|skip", "tail": ["last lines"] } ],
 //     "sparse": [ { "s": "check:name", "n": 2 } ] }
+// No such log yet? run-log.mjs wraps the check command you already have and writes these lines for you.
 // Write a "running" line when the run starts and the finished line when it ends. "kept" is a pass reused under P-4.
 //
 // GREEN only when the newest finished preflight on this exact tree, from a clean tree, ran every suite or the
@@ -185,7 +186,7 @@ export function main(argv) {
   const runsFile = o.runs ? path.resolve(root, o.runs) : path.join(root, '.harness', 'runs.jsonl');
   let text = '';
   try { text = fs.readFileSync(runsFile, 'utf8'); } catch (err) { /* no runs: red below */ }
-  const base = o.base || (git(root, 'rev-parse', '--verify', '-q', 'origin/main') ? 'origin/main' : 'main');
+  const base = o.base || (['origin/HEAD', 'origin/main', 'origin/master', 'main', 'master'].find((r) => git(root, 'rev-parse', '--verify', '-q', r)) || 'main');
   const readJson = (f) => { if (!f) return null; try { return JSON.parse(fs.readFileSync(path.resolve(root, f), 'utf8')); } catch (err) { console.error('green-receipt: cannot read ' + f + ': ' + String(err.message).split('\n')[0]); process.exit(2); } };
   const accepted = readJson(o.accepted);
   const flakyDoc = readJson(o.flaky);

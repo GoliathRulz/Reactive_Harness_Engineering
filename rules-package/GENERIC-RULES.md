@@ -98,6 +98,13 @@ rule, **should** is a strong default you may depart from with a written reason.
   and records what was chosen, where the terms are and the credit the license asks for. The owner may keep or drop
   any of it; for what the build actually keeps, the agent explains and offers to update the project's own license
   file, NOTICE and credits to match, and the owner confirms. *Holds it:* [doc] the done list and the reviewer.
+- **W-18. What the project already has stays, and new rules supplement it.** A harness that is there before this
+  package arrives (its agent roles, instructions, rules, skills, hooks and checks) keeps its names, jobs, settings and
+  wording. Adopting this package, or any other, adds beside it: rules only where there is a gap, in a folder of their
+  own; for each role, a short list of rules that fit the job it already does. No role is added, removed, renamed,
+  merged or rewritten to fit the package. Where the two differ, the project's own rule stands until the owner decides.
+  A duty no role holds is a question for the owner, not a new role. The owner may change any of it, any time.
+  *Holds it:* [check] `harness-scan.mjs --since` the commit before onboarding; a reviewer reads the added lines.
 
 ## P. The pipeline and its spending
 

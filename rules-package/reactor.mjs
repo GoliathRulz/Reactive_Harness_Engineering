@@ -3,7 +3,7 @@
 // Reactive Harness Engineering (RHE), founded by Michael Frenchik. RULE-ORGANIZER.md section 7 and RHE-DEEP-DIVE.md.
 // Node 18 or newer, no packages, any OS. It reads git and the tables and writes nothing but its log (--log).
 //
-//   node rules/reactor.mjs                          facts from this checkout: HEAD against origin/main (or main)
+//   node rules/reactor.mjs                          facts from this checkout: HEAD against the default branch (origin/HEAD, else main or master)
 //   node rules/reactor.mjs --base <rev>             the base the change is measured against
 //   node rules/reactor.mjs --staged                 the staged change instead (a pre-commit hook)
 //   node rules/reactor.mjs --facts <file.json>      facts given as JSON (shape below), no git read
@@ -17,12 +17,15 @@
 //          "branch": "name", "clean": true, ...any fact the project adds }
 //
 // TABLES: { "drive": [...], "start": ["table", ...], "tables": { "<name>": { "hit": "collect|first|unique",
-//   "rows": [ { "id", "rule", "when": <condition>, "then": { "kind": "STEP|READ|ASK|REFUSE", "text" } |
+//   "rows": [ { "id", "rule", "when": <condition>, "then": { "kind": "STEP|READ|ASK|REFUSE", "text", "to" } |
 //   { "case": "<table>" } } ], "otherwise": { "kind", "text" } } } }
+// "to" is optional: the agent role YOU already have that does this STEP or READ, by its own name. The engine only prints
+// it. An ASK or REFUSE takes no "to": a person answers those.
 // A condition is an object; every key in it must hold:
 //   "added": "<regex>"    an added line matches       "changed": "<glob>"   a changed path matches (* ** ?)
 //   "branch": "<regex>"   the branch name matches     "fact": "<name>"      that fact is true
 //   "equals": { "<fact>": value }                     "not": <condition>
+//   "always": true        every change
 //   "any": [<condition>, ...]                         "all": [<condition>, ...]
 // Hit policies are DMN 1.5's: collect (every match), first (the top match), unique (two matches is an error, never a
 // guess). A "case" row hands over to another table, one level deep only. Every table needs an "otherwise".
@@ -75,6 +78,8 @@ export function lintTables(doc) {
         if (!sub) faults.push(`${name}/${r.id}: case names a table that does not exist: ${th.case}`);
         else if ((sub.rows || []).some((x) => x.then && x.then.case)) faults.push(`${name}/${r.id}: case goes more than one level deep`);
       } else if (!KINDS.has(th.kind)) faults.push(`${name}/${r.id}: then.kind must be STEP, READ, ASK or REFUSE`);
+      else if (th.to !== undefined && (typeof th.to !== 'string' || !th.to.trim())) faults.push(`${name}/${r.id}: then.to must name one of your roles`);
+      else if (th.to && !['STEP', 'READ'].includes(th.kind)) faults.push(`${name}/${r.id}: an ${th.kind} is for a person, never a role: drop "to"`);
     }
   }
   return faults;
@@ -103,6 +108,8 @@ export function test(cond, facts) {
     } else if (k === 'equals') {
       const bad = Object.entries(v).find(([f, want]) => facts[f] !== want);
       r = bad ? { ok: false, why: `${bad[0]} is ${JSON.stringify(facts[bad[0]])}, not ${JSON.stringify(bad[1])}` } : { ok: true, why: `${Object.keys(v).join(', ')} as named` };
+    } else if (k === 'always') {
+      r = v === true ? { ok: true, why: 'always' } : { ok: false, why: 'always is not true' };
     } else if (k === 'not') {
       const s = test(v, facts);
       r = { ok: !s.ok, why: s.ok ? `not wanted: ${s.why}` : `as wanted, ${s.why}` };
@@ -143,7 +150,7 @@ export function evaluateTable(doc, name, facts, depth = 0) {
       const sub = evaluateTable(doc, r.then.case, facts, depth + 1);
       out.outputs.push(...sub.outputs); out.trace.push(...sub.trace); out.faults.push(...sub.faults);
     } else {
-      out.outputs.push({ kind: r.then.kind, text: r.then.text, rule: r.rule, row: r.id, table: name, why: out.trace.find((x) => x.row === r.id).why });
+      out.outputs.push({ kind: r.then.kind, text: r.then.text, ...(r.then.to ? { to: r.then.to } : {}), rule: r.rule, row: r.id, table: name, why: out.trace.find((x) => x.row === r.id).why });
     }
   }
   if (!hits.length) out.outputs.push({ kind: t.otherwise.kind, text: t.otherwise.text, rule: null, row: 'otherwise', table: name, why: 'no row matched' });
@@ -165,12 +172,13 @@ export function react(doc, facts, tables) {
 export function gitFacts(root, { base = null, staged = false } = {}) {
   const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 << 20 }).trim();
   const opt = (...a) => { try { return git(...a); } catch { return ''; } };
-  let range;
+  let range, note = null;
   if (staged) range = ['--cached'];
   else {
-    const b = base || (opt('rev-parse', '--verify', '-q', 'origin/main') ? 'origin/main' : opt('rev-parse', '--verify', '-q', 'main') ? 'main' : null);
+    const b = base || ['origin/HEAD', 'origin/main', 'origin/master', 'main', 'master'].find((r) => opt('rev-parse', '--verify', '-q', r)) || null;
     const mb = b ? opt('merge-base', b, 'HEAD') : '';
     range = [mb || 'HEAD'];
+    if (!mb) note = (b ? `no common commit with ${b}` : 'no default branch found') + ': only uncommitted changes were read. Pass --base <rev> (in CI, fetch the full history).';
   }
   const changed = opt('diff', '--name-only', ...range).split('\n').filter(Boolean);
   const added = [];
@@ -181,13 +189,13 @@ export function gitFacts(root, { base = null, staged = false } = {}) {
     if (h) { line = Number(h[1]); continue; }
     if (l.startsWith('+')) { added.push({ file, line, text: l.slice(1) }); line++; }
   }
-  return { changed, added, branch: opt('rev-parse', '--abbrev-ref', 'HEAD'), clean: !opt('status', '--porcelain') };
+  return { changed, added, branch: opt('rev-parse', '--abbrev-ref', 'HEAD'), clean: !opt('status', '--porcelain'), ...(note ? { note } : {}) };
 }
 
 /** The verdict in plain words. */
 export function say(res, hard = []) {
   const lines = [];
-  for (const o of res.outputs) lines.push(`${o.kind.padEnd(6)} ${o.rule ? '[' + o.rule + '] ' : ''}${o.text}  (${o.table}/${o.row}: ${o.why})`);
+  for (const o of res.outputs) lines.push(`${o.kind.padEnd(6)} ${o.to ? '-> ' + o.to + ': ' : ''}${o.rule ? '[' + o.rule + '] ' : ''}${o.text}  (${o.table}/${o.row}: ${o.why})`);
   for (const f of res.faults) lines.push(`FAULT  ${f} (the engine's own fault: it stops nothing)`);
   const stops = res.outputs.filter((o) => o.kind === 'REFUSE' && hard.includes(o.row));
   if (hard.length) lines.push(stops.length ? `STOPPED by hard row ${stops.map((s) => s.row).join(', ')}` : 'No hard row fired.');
@@ -216,8 +224,9 @@ export function main(argv) {
   const res = react(doc, facts, o.table);
   const stopped = res.outputs.some((x) => x.kind === 'REFUSE' && o.hard.includes(x.row));
   if (o.log) fs.appendFileSync(o.log, JSON.stringify({ at: new Date().toISOString(), branch: facts.branch, changed: (facts.changed || []).length, outputs: res.outputs.map(({ kind, rule, row, table }) => ({ kind, rule, row, table })), faults: res.faults, hard: o.hard, stopped }) + '\n');
-  if (o.json) console.log(JSON.stringify({ ...res, stopped }, null, 2));
+  if (o.json) console.log(JSON.stringify({ ...res, stopped, ...(facts.note ? { note: facts.note } : {}) }, null, 2));
   else {
+    if (facts.note) console.log('NOTE   ' + facts.note);
     console.log(say(res, o.hard));
     if (o.trace) for (const t of res.trace) console.log(`  ${t.fired ? 'fired' : 'no   '} ${t.table}/${t.row} [${t.rule}]: ${t.why}`);
   }
