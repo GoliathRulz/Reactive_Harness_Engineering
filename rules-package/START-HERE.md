@@ -1,9 +1,23 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.5.0, 2026-12-11. Project-agnostic.
+Version 1.27.0, 2026-12-21. Project-agnostic.
 
-**For the person:** put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `RULE-ORGANIZER.md`, `rules-check.mjs`,
-`green-receipt.mjs`, `hybrid-sig.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your repository, for example under `rules/`, open your AI coding agent at the top of the repository and paste:
+**No time for the full setup?** Take the **quick start** instead (about 15 minutes, no assessment, no interview):
+
+1. Copy `GENERIC-RULES.md`, `INDEX.md`, `rules-check.mjs` and `green-receipt.mjs` into your repository under `rules/`.
+2. Add one line to the file your agents read first (`CLAUDE.md`, `AGENTS.md` or similar): "Read `rules/INDEX.md`
+   before a task; read the full text of a rule only when the task touches it."
+3. Add `node rules/rules-check.mjs --check` to your precheck, and have your ready label wait for
+   `node rules/green-receipt.mjs` to say GREEN for the commit (P-11).
+
+Mark any rule that does not fit your project as Not applicable in your copy, with the reason. Come back to the full
+setup below when you have an hour; nothing in the quick start has to be undone for it.
+
+**For the person (full setup):** put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `INDEX.md`,
+`RULE-ORGANIZER.md`, `rules-check.mjs`, `green-receipt.mjs`, `reactor.mjs`, `reactor-seed.json`, `scope-skip.mjs`,
+`housekeep.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your
+repository, for example under `rules/`. Add a folder from `packs/` only if it fits your project (the agent asks in
+Round 0). Then open your AI coding agent at the top of the repository and paste:
 
 ```
 Read rules/START-HERE.md and follow it exactly. Start with Step 1.
@@ -137,6 +151,12 @@ What the answers change, and what they never change:
   every rerun of Steps 1 to 3, and at once when a sign-in or a public route is added; a rule marked Not applicable
   for "no login interface" comes back the day a login does.
 
+- E-3. **Optional packs.** Recommend each pack from what Step 1 found, and ask once: the **browser game** pack
+  (`packs/browser-game/`, T-7, T-8, W-16) for a game or other app with a frame loop; the **Linux host** pack
+  (`packs/linux-host/`, scripts for R-5) where checks share a Linux machine or WSL guest with other heavy jobs; the
+  **signing** pack (`packs/signing/`, S-11) only where someone other than the runner can write run logs or release
+  files. Record each answer in `DECISIONS.md`. A pack not installed adds no rule, no script and no question.
+
 **Round 1: goals and limits.**
 
 1. What should this harness push toward most? (Fewer tokens, faster merges, lower CI cost, stronger security, fewer
@@ -182,7 +202,8 @@ Turn the assessment and the decisions into an ordered plan of small changes, eac
 
 Order: (1) rotate and remove any exposed secret, (2) security gaps (A, M, C, S), what the internet reaches first, (3) the rules layout (entry file,
 rules file, index, `rules-check.mjs` in the precheck), (4) the precheck and the gate (P, T), (5) measurement (P-9),
-(6) the rules engine seed (organizer, section 6), advisory only.
+(6) the rules engine: `reactor-seed.json` copied to `reactor.json` and `node rules/reactor.mjs` added to the
+precheck with no `--hard`, so it only advises (organizer, section 7).
 
 Show the owner the plan and ask: **"Approve the plan as written, change it, or approve only the first N items?"**
 Build nothing until they answer. After approval, build one item at a time, each with its evidence, and update

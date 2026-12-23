@@ -18,9 +18,13 @@ with a tag: **[check]** a script or test enforces it, **[doc]** only this docume
 nothing named yet (an open gap). In this baseline the tag names the holder each rule *should* have; your
 project's assessment (`START-HERE.md`, Step 2) records whether it has it yet. A rule with a source names it in brackets; the full references are at the end.
 
-**The areas:** **W** working with AI agents and the owner (and the art requests they write); **P** the pipeline and its spending; **T** checks that
+**The areas:** **W** working with AI agents and the owner; **P** the pipeline and its spending; **T** checks that
 hold; **A** accounts and access; **M** two-factor (multi-factor) sign-in; **C** passwords and passcodes; **S**
 secrets, sessions and supply chain; **D** documents and handoff; **R** where work runs.
+
+**Optional packs.** Rules that fit only some projects live in `packs/`, not here, and keep their ids: the browser game
+pack (`packs/browser-game/RULES.md`: T-7, T-8, W-16), the signing pack (`packs/signing/RULES.md`: S-11) and the
+Linux host pack (`packs/linux-host/`: scripts for R-5). Copy a pack only if your project needs it.
 
 Words used: **the owner** is the person accountable for the project; **the gate** is the one required check run
 before a change reaches users; **the precheck** is the same checks run on your own machine first; **must** is a
@@ -86,11 +90,6 @@ rule, **should** is a strong default you may depart from with a written reason.
   what changed since the operator last looked and what waits on them, then the full log, filterable by agent and by
   work. An item between agents that needs the owner's go-ahead says so and waits for it. *Holds it:* [doc]; [check]
   where the harness keeps the board: an item open past a set time (a day is a fair start) is flagged.
-- **W-16. A request for a character's base body asks for swimwear.** When an agent asks an image or model tool for
-  a character's base body (the body that clothing and gear are later built over), the request asks for a bikini for
-  a female character and swim trunks for a male one, never a nude or underwear body. The owner set it as a core rule
-  for every art request. *Holds it:* [doc]; [check] where the harness writes art requests: a test that every
-  base-body request names the swimwear.
 - **W-17. Outside work goes into a build only after the owner has seen its license.** A service that is free to try
   may not be free to ship (a free tier for non-commercial use only, a limit, a credit line, a duty to share source).
   Before an agent puts anything it did not write into a build (a web service, a package, a font, a picture, a sound, a
@@ -265,21 +264,6 @@ rule, **should** is a strong default you may depart from with a written reason.
   every one that did not, and its open faults; until every gate passes, the work is labelled a prototype, however
   well it loads. A number never replaces a person's approval of a look or a likeness. *Holds it:* [check] per kind of
   deliverable (for 3D models: a vertex-sharing check and a face check on every view); [doc] the report.
-- **T-7. A check of a live game waits in the game's own time.** A game steps its world by the time between drawn
-  frames, and its engine caps each step, so a loaded machine runs the game slower than the wall clock. A check that
-  waits a set number of wall seconds for a game state (waves cleared, a fight over, an animation finished) passes on a
-  quiet machine and fails under load. The budget is the game's own time, read from the engine's clock or a frame clock
-  capped like the engine's; the wall clock only caps it, so a run that cannot finish still ends; and a game clock that
-  stands still is a failure that says so. A fixed sleep added next to an animation is named like one after a
-  navigation (T-2). *Holds it:* [check] `game-time-wait.mjs` and its tests; [check] the sleep scan.
-- **T-8. A game's rules replay from a seed and a tape, and a change meant to keep play keeps its fingerprint.** Rules
-  that read the wall clock or an unseeded random play another game each run, so a bug seen once cannot be seen again
-  and a refactor meant to change nothing cannot be proven to. The rules live in a module with no page, clock or random
-  of their own; every player move goes on a tape with its step, and an error report carries the seed and the tape, so
-  the rules alone replay it. A game still welded to its engine gets a fingerprint first: a seeded random, a clock that
-  moves only by a fixed step (every clock the engine reads), and a digest of the deciding state each second of play.
-  Each seed runs twice to the saved digest; a new one is saved only for a change meant to change play, with its reason.
-  *Holds it:* [check] `sim-fingerprint.mjs` and its tests.
 
 ## A. Accounts and access
 
@@ -383,15 +367,6 @@ rule, **should** is a strong default you may depart from with a written reason.
   Audit, security and money records are never removed automatically. *Holds it:* [check].
 - **S-10. Security is never traded for speed or cost.** A saving that weakens a lock, a check or a limit is refused.
   *Holds it:* [doc] reviewer; rule **P-7**.
-- **S-11. The evidence of a pass is signed, with a post-quantum hybrid, and long-kept secrets are sealed the same
-  way.** A run log line, a receipt or a release that nobody signs can be written by anyone who can write the file. The
-  runner signs each run with Ed25519 and ML-DSA-65 (FIPS 204) together, both required, from a key no check can see;
-  the receipt counts only runs signed by a listed runner key; a release is a signed list of file hashes. A backup or
-  other secret kept for years is sealed with a classical and a post-quantum key exchange together (for example X25519
-  and ML-KEM-768, FIPS 203), so it stays closed unless both are broken. Keys that are only random bytes, hashes or
-  HMACs stay as they are. Keep an inventory of every public-key algorithm the project uses and who controls it, and
-  never call anything "quantum-proof". [NIST FIPS 203, 204; NIST IR 8547] *Holds it:* [check] `rules/hybrid-sig.mjs`
-  and `green-receipt.mjs --trusted`.
 
 ## D. Documents and handoff
 

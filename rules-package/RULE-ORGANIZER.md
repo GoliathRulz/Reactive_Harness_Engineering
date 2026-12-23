@@ -115,8 +115,21 @@ carries out; rows only add requirements. The **hit policy** says how many rows m
 (the top one) or `unique` (two matches is an error) [DMN 1.5]. Every table has an **otherwise**. Outputs are **STEP**
 (do this), **READ** (read this rule now), **ASK** (a person decides) and **REFUSE** (stop).
 
-**The seed.** Start small and grow one row at a time. This seed carries the three rows any line needs plus two
-security rows from the baseline, and one driving statement for the owner to rewrite in their words:
+**The engine.** `reactor.mjs` is the Reactor: Node 18 or newer, no packages, any OS. It reads the facts of a change
+from git (or `--facts` JSON), evaluates the tables in `reactor.json` (the seed, `reactor-seed.json`, until you copy
+it), and prints each output with the rule it carries out and a trace of why it fired. It changes nothing. The phases
+below are its flags: no flag is advisory (phases 1 and 2, add `--log` for the shadow record), `--hard <row ids>` is
+phase 3, and the engine's own faults never stop a run.
+
+```
+node rules/reactor.mjs --trace                   facts from HEAD against origin/main
+node rules/reactor.mjs --staged                  in a pre-commit hook
+node rules/reactor.mjs --hard conflict-marker    phase 3: that REFUSE row fails the precheck
+```
+
+**The seed.** Start small and grow one row at a time. This seed (`reactor-seed.json`, the same text) carries the three
+rows any line needs plus two security rows from the baseline, and one driving statement for the owner to rewrite in
+their words:
 
 ```json
 {
@@ -146,7 +159,9 @@ security rows from the baseline, and one driving statement for the owner to rewr
 }
 ```
 
-Adjust the paths in the last two rows to your project. The `.github/workflows/**` path assumes GitHub Actions; use
+A condition may also be `branch` (a regex), `fact` (a fact that is true), `equals`, `any` or `all`; a row whose
+`then` is `{ "case": "<table>" }` hands over to that table, one level deep (header of `reactor.mjs`). Adjust the
+paths in the last two rows to your project. The `.github/workflows/**` path assumes GitHub Actions; use
 your CI's folder.
 
 **Driving statements** are what the people steering the line want the engine to push toward, in their words, with
@@ -170,7 +185,7 @@ holders of their rules, one at a time, each approved by the owner).
 
 ## 8. What the script checks
 
-`node rules-check.mjs [files...]` (defaults to `GENERIC-RULES.md` and `rules/new/*.md` next to it):
+`node rules-check.mjs [files...]` (defaults to `GENERIC-RULES.md`, `rules/new/*.md` and each installed `packs/*/RULES.md` next to it):
 
 - every rule has an id, unique across the files, and a *Holds it:* tag of [check], [doc] or [none];
 - no rule is over 1,600 characters;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rules/hybrid-sig.mjs - POST-QUANTUM HYBRID SIGNATURES FOR THE HARNESS (GENERIC-RULES.md S-11). A pass record, a
+// rules/packs/signing/hybrid-sig.mjs - POST-QUANTUM HYBRID SIGNATURES FOR THE HARNESS (packs/signing/RULES.md S-11). A pass record, a
 // receipt or a release manifest that nobody signs can be written by anyone who can write the file. This signs them
 // with two algorithms at once, Ed25519 (RFC 8032) and ML-DSA-65 (FIPS 204), and a signature counts only when BOTH
 // verify: a flaw later found in the newer ML-DSA still meets Ed25519, and a quantum computer that breaks Ed25519
@@ -22,13 +22,13 @@
 //   private  "hss1_" + base64url(2-byte length, Ed25519 PKCS#8 DER, ML-DSA-65 PKCS#8 DER (seed form))
 // The private key file is written 0600 and never leaves the machine that signs (the runner).
 //
-//   node rules/hybrid-sig.mjs setup-runner --trusted <file> the one step on the runner: makes its key at the
+//   node rules/packs/signing/hybrid-sig.mjs setup-runner --trusted <file> the one step on the runner: makes its key at the
 //                                                                 default path (once) and lists it in the trusted file
-//   node rules/hybrid-sig.mjs keygen --out <file>          make a key pair; prints the public key and its kid
-//   node rules/hybrid-sig.mjs public --key <file>          the public key of a private key file
-//   node rules/hybrid-sig.mjs sign-manifest <dir> --key <file> [--ctx kit-manifest/1] [--out <file>]
-//   node rules/hybrid-sig.mjs verify-manifest <dir> --trusted <file> [--sig <file>]
-//   node rules/hybrid-sig.mjs selftest
+//   node rules/packs/signing/hybrid-sig.mjs keygen --out <file>          make a key pair; prints the public key and its kid
+//   node rules/packs/signing/hybrid-sig.mjs public --key <file>          the public key of a private key file
+//   node rules/packs/signing/hybrid-sig.mjs sign-manifest <dir> --key <file> [--ctx kit-manifest/1] [--out <file>]
+//   node rules/packs/signing/hybrid-sig.mjs verify-manifest <dir> --trusted <file> [--sig <file>]
+//   node rules/packs/signing/hybrid-sig.mjs selftest
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';

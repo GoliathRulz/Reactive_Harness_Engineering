@@ -7,6 +7,62 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.27.0, 2026-12-21
+
+Answers an outside review: the Reactor was described but not shipped, the documents had drifted from `VERSION`, and
+rules for one game sat in a package sold as project-agnostic. Nothing here removes a rule or a check: rules that moved
+keep their ids and text in an optional pack.
+
+### I-1.27.0-1. The Reactor ships as code (`reactor.mjs`, `reactor-seed.json`)
+
+- **What:** `reactor.mjs` reads the facts of a change from git (changed paths, added lines, branch, clean tree) or
+  from `--facts` JSON, evaluates the decision tables (hit policies collect, first and unique; one level of case; a
+  required otherwise), and prints each output with its rule id and a trace. No flag is advisory; `--log` keeps the
+  shadow record; `--hard <row ids>` is phase 3, and the engine's own faults stop nothing. The seed that was printed in
+  `RULE-ORGANIZER.md` now ships as `reactor-seed.json`, the same text. Node 18 or newer, no packages, any OS.
+- **Why:** the engine was the package's headline idea, but it existed only as a description and a JSON seed.
+- **Apply:** copy `reactor.mjs` and `reactor-seed.json` into `rules/`; copy the seed to `rules/reactor.json` and edit
+  that one; add `node rules/reactor.mjs` to the precheck with no `--hard`.
+- **Rollback:** remove the two files and the precheck line.
+- **Owner decides:** each move to a later phase, one row at a time (RULE-ORGANIZER.md section 7).
+
+### I-1.27.0-2. Optional packs: browser game, Linux host, signing (T-7, T-8, W-16 and S-11 move, ids kept)
+
+- **What:** `GENERIC-RULES.md` keeps the 90 rules that fit any project. T-7, T-8 and W-16 move to
+  `packs/browser-game/RULES.md` with `game-time-wait.mjs` and `sim-fingerprint.mjs`; S-11 moves to
+  `packs/signing/RULES.md` with `hybrid-sig.mjs`; `mem-cap.mjs` and `mem-act.mjs`, which need Linux, move to
+  `packs/linux-host/` (R-5 stays in the core). `rules-check.mjs` reads each installed `packs/*/RULES.md` into
+  `INDEX.md`. `green-receipt.mjs` loads the signing pack only if it is there, and `--trusted` says plainly when it is
+  not. START-HERE asks which packs fit (E-3).
+- **Why:** a package sold as project-agnostic carried a game's art rule and scripts that only run on Linux.
+- **Apply:** for each rule or script of these you already use, copy its pack folder to `rules/packs/<pack>/` and
+  delete the old copies at the top of `rules/`; replace `GENERIC-RULES.md`, `rules-check.mjs` and `green-receipt.mjs`;
+  run `node rules/rules-check.mjs --write`. Recommended: keep every pack you were using, so nothing changes in effect.
+- **Rollback:** put back the 1.26.0 files.
+- **Owner decides:** which packs to keep.
+
+### I-1.27.0-3. A 15-minute quick start, and updates are offered once they have settled (W-12)
+
+- **What:** START-HERE opens with a quick start (four files, one line in the agent's entry file, two precheck lines)
+  for a team with no time for the full assessment. `UPDATES.md` offers a version only once it is 7 days old, unless
+  the owner asks for the newest.
+- **Why:** the full setup takes an assessment and rounds of questions; and 29 versions came out in 12 days, some
+  replaced within hours, so an adopter was offered versions nobody had lived with.
+- **Apply:** replace `START-HERE.md` and `UPDATES.md`.
+- **Rollback:** put back the 1.26.0 files.
+- **Owner decides:** whether to ask for the newest version anyway.
+
+### I-1.27.0-4. This repository holds its own D-1 (repository only, nothing to apply)
+
+- **What:** `scripts/drift-check.mjs` fails a pull request when README, START-HERE, UPDATES, the PDF, the rule counts,
+  the file table, the index or the printed seed disagree with `VERSION` and the rules files; `.github/workflows/check.yml`
+  runs it with the Reactor's tests on every pull request. The PDF now takes its version and counts from the build.
+  The README, START-HERE and PDF, which still said 1.5.0 and 1.12.0, now say 1.27.0.
+- **Why:** rule D-1 says every release updates its documents in the same change; this repository broke it.
+- **Apply:** nothing in your project. Adopters can copy the pattern for their own documents.
+- **Rollback:** remove the workflow.
+- **Owner decides:** nothing.
+
 ## 1.26.0, 2026-12-17
 
 ### I-1.26.0-1. A local model server with no login stays on this machine, and each local server is judged on its own record (R-4 grows)

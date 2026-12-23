@@ -214,6 +214,42 @@ def page(name):
     return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name)).read()
 
 out = page('overview.tpl.html')
+
+# Version and rule counts come from the repository, never typed by hand (rule D-1; scripts/drift-check.mjs checks).
+import glob, re, datetime
+_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+_pkg = os.path.join(_root, 'rules-package')
+_version = open(os.path.join(_root, 'VERSION')).read().split()[0]
+_date = re.search(r'^## ' + re.escape(_version) + r', (\d{4}-\d{2}-\d{2})', open(os.path.join(_root, 'RELEASE-NOTES.md')).read(), re.M).group(1)
+
+def _rules(path):
+    n = sec = checks = 0
+    area = ''
+    text = open(path).read()
+    for block in re.split(r'\n(?=- \*\*[A-Z][A-Z0-9]*-\d+\. |## )', text):
+        h = re.match(r'## ([A-Z])\. ', block)
+        if block.startswith('## '):
+            area = h.group(1) if h else ''
+            continue
+        if re.match(r'- \*\*[A-Z][A-Z0-9]*-\d+\. ', block):
+            n += 1
+            sec += area in ('A', 'M', 'C', 'S')
+            checks += bool(re.search(r'\*Holds it:\*\s*\[check\]', block))
+    return n, sec, checks
+
+_core = _rules(os.path.join(_pkg, 'GENERIC-RULES.md'))
+_packs = [_rules(p) for p in sorted(glob.glob(os.path.join(_pkg, 'packs', '*', 'RULES.md')))]
+_facts = {
+    '{{VERSION}}': _version,
+    '{{MONTH}}': datetime.date.fromisoformat(_date).strftime('%B %Y'),
+    '{{CORE}}': str(_core[0]),
+    '{{SEC}}': str(_core[1]),
+    '{{PACKS}}': str(sum(p[0] for p in _packs)),
+    '{{ALL}}': str(_core[0] + sum(p[0] for p in _packs)),
+    '{{CHECKS}}': str(_core[2] + sum(p[2] for p in _packs)),
+}
+for k, v in _facts.items():
+    out = out.replace(k, v)
 for k, v in {'{{D1}}': D1, '{{D2}}': D2, '{{D3}}': D3, '{{D4}}': D4, '{{D5}}': D5, '{{D6}}': D6, '{{D7}}': D7}.items():
     out = out.replace(k, v)
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'overview.html'), 'w').write(out)

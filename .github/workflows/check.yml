@@ -1,0 +1,28 @@
+# Holds this repository to its own rule D-1 (every release updates its documents in the same change) and runs the
+# package's own tests. Fails a pull request whose README, START-HERE, UPDATES, PDF, rule counts, file table or index
+# disagree with VERSION and the rules files (scripts/drift-check.mjs), or whose Reactor tests fail.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
+        with:
+          persist-credentials: false
+      - name: Install pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Documents match the version (D-1)
+        run: node scripts/drift-check.mjs
+      - name: Rules lint and index
+        run: node rules-package/rules-check.mjs --check
+      - name: Tests
+        run: node --test tests/*.test.mjs

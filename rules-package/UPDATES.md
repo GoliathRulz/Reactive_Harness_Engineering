@@ -1,6 +1,6 @@
 # UPDATES: offer each new version to the owner, record the answer, ask again next time
 
-Rules package 1.26.0. Project-agnostic. Rule W-12. For the AI agent working in a project that adopted this package.
+Rules package 1.27.0. Project-agnostic. Rule W-12. For the AI agent working in a project that adopted this package.
 
 **When:** at the start of a session, at most once a day, and whenever the owner asks "are there updates?".
 
@@ -11,6 +11,9 @@ Rules package 1.26.0. Project-agnostic. Rule W-12. For the AI agent working in a
 2. **Read what is out.** Fetch `https://raw.githubusercontent.com/GoliathRulz/Reactive_Harness_Engineering/main/VERSION`
    and, only if it is newer, `.../main/RELEASE-NOTES.md`. If you cannot reach it, say so in one line and stop: never
    guess what a version holds. Read only the entries newer than yours.
+   **Settled versions only.** Offer an entry only once it is at least 7 days old (the date in its heading), so a
+   version that was replaced within hours never reaches the owner. Say in one line that newer entries exist and when
+   they settle; offer them now only if the owner asks for the newest.
 3. **Tell the owner, briefly.** One line for the version, then one line per improvement: its id, what it changes and
    why, its rollback, and what you recommend. Include each improvement the owner chose **skip** or **later** for on an
    earlier version (once per new version, never more).

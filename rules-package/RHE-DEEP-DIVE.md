@@ -67,7 +67,7 @@ table stays small enough for a person to review, because a person reviews every 
 
 | Part | What it is | Who writes it |
 |---|---|---|
-| **Reactor** | The engine: reads facts, evaluates tables, prints outputs with a trace. Changes nothing. | The harness (code) |
+| **Reactor** | The engine: reads facts, evaluates tables, prints outputs with a trace. Changes nothing. `reactor.mjs` in this package. | The harness (code) |
 | **Facts** | What it reads, read only: changed files, added lines, the branch, whether the tree is clean, plus facts the project adds (its key files, its script names). | Git and the project |
 | **Table** | One small decision table for one question, such as "before a push" or "state of a pull request". | A reviewed change |
 | **Row** | One when/then rule that names the rule id it carries out. | A reviewed change |
