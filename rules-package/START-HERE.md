@@ -1,6 +1,6 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.29.0, 2026-12-23. Project-agnostic.
+Version 1.30.0, 2026-12-23. Project-agnostic.
 
 **Already have agent roles, instructions or rules?** Use [`EXISTING-HARNESS.md`](./EXISTING-HARNESS.md) instead of this
 file. It adds RHE beside what you have, keeps every role, and starts with three questions, not sixteen. Not sure? Run
@@ -8,10 +8,11 @@ file. It adds RHE beside what you have, keeps every role, and starts with three 
 
 **No time for the full setup?** Take the **quick start** instead (about 15 minutes, no assessment, no interview):
 
-1. Copy `GENERIC-RULES.md`, `INDEX.md`, `rules-check.mjs`, `run-log.mjs` and `green-receipt.mjs` into your repository
-   under `rules/`.
+1. From inside your project, run `node <copy>/rules-package/setup.mjs --quick`, where `<copy>` is a clone of this
+   repository. By hand instead: copy `GENERIC-RULES.md`, `rules-check.mjs`, `run-log.mjs`, `green-receipt.mjs` and
+   `VERSION` into `rules/`, then run `node rules/rules-check.mjs --write` to make the index.
 2. Add one line to the file your agents read first (`CLAUDE.md`, `AGENTS.md` or similar): "Read `rules/INDEX.md`
-   before a task; read the full text of a rule only when the task touches it."
+   before a task; print the rules it touches with `node rules/rules-check.mjs --show <id> <id>`."
 3. Add `node rules/rules-check.mjs --check` to your precheck, and run your checks through
    `node rules/run-log.mjs -- <your check command>`. `node rules/green-receipt.mjs` then says GREEN or RED for the
    commit (P-11). Once it has shown GREEN, have your ready label wait for it.
@@ -19,7 +20,8 @@ file. It adds RHE beside what you have, keeps every role, and starts with three 
 Mark any rule that does not fit your project as Not applicable in your copy, with the reason. Come back to the full
 setup below when you have an hour; nothing in the quick start has to be undone for it.
 
-**For the person (full setup):** put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `INDEX.md`,
+**For the person (full setup):** run `node <copy>/rules-package/setup.mjs` from inside your project; it copies the
+package in and prints the line to paste. Or put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `INDEX.md`,
 `EXISTING-HARNESS.md`, `harness-scan.mjs`, `RULE-ORGANIZER.md`, `rules-check.mjs`, `run-log.mjs`, `green-receipt.mjs`,
 `reactor.mjs`, `reactor-seed.json`, `scope-skip.mjs`, `housekeep.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your
 repository, for example under `rules/`. Add a folder from `packs/` only if it fits your project (the agent asks in

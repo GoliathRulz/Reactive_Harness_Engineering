@@ -7,6 +7,43 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.30.0, 2026-12-23
+
+Easier to install and to use every day. Found by following the guides on empty sample projects. Nothing here removes a
+rule or a check.
+
+### I-1.30.0-1. One command to install (`setup.mjs`), and a quick start that passes its own check
+
+- **What:** `setup.mjs`, run from inside your project, copies the package into a folder of its own (`rhe/` when it finds a
+  harness, else `rules/`), writes the index for what was installed and prints the line to paste to your agent. `--quick`
+  takes the five quick-start files, `--packs` adds packs, `--dry-run` copies nothing. It refuses a folder that holds
+  your files.
+- **Why:** setup meant copying up to 16 named files by hand. The quick start copied an index that also lists the packs it
+  does not copy, so its own `rules-check.mjs --check` failed at once.
+- **Apply:** nothing to do if you are set up. If your check says the index is out of date, run
+  `node rules/rules-check.mjs --write`.
+- **Rollback:** delete the folder it made.
+- **Owner decides:** nothing new.
+
+### I-1.30.0-2. Read one rule, not the whole file (`rules-check.mjs --show`, W-9 and W-13)
+
+- **What:** `node rules/rules-check.mjs --show P-11 T-4` prints the full text of those rules and nothing else.
+- **Why:** the guides say to read only the rules a task touches, but gave no way to do it short of searching the file.
+- **Apply:** replace `rules-check.mjs`. In your entry file, name the command beside the index.
+- **Rollback:** put back the 1.29.0 file.
+- **Owner decides:** nothing new.
+
+### I-1.30.0-3. The scripts explain themselves
+
+- **What:** `--help` prints the usage of `setup.mjs`, `harness-scan.mjs`, `rules-check.mjs`, `run-log.mjs`,
+  `green-receipt.mjs` and `reactor.mjs`. `scope-skip.mjs` and `housekeep.mjs`, which are functions to import, say so when
+  run. Outside a git repository the Reactor says that in one line.
+- **Why:** `--help` was an unknown argument, two scripts ended in silence, and outside git the Reactor printed pages of
+  git's own help and then "No row matched", as if it had read a change.
+- **Apply:** replace those files.
+- **Rollback:** put back the 1.29.0 files.
+- **Owner decides:** nothing new.
+
 ## 1.29.0, 2026-12-23
 
 Checks for what a project saves, what its screens show and how much memory it uses, before each release. Nothing here

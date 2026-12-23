@@ -23,7 +23,8 @@ have a claim, and the Reactor to say which rules a change needs. A script proves
 Read rhe/EXISTING-HARNESS.md and follow it exactly. Keep every agent role I have.
 ```
 
-Copy the `rules-package` folder into your repository as `rhe/` first (or ask your agent to). You will be asked at most
+First run `node <copy>/rules-package/setup.mjs` from inside your project (`<copy>` is a clone of this repository), or copy
+the `rules-package` folder into your repository as `rhe/`, or ask your agent to. You will be asked at most
 three questions to start, and nothing but the copied folder changes until you say yes.
 
 ## For the AI agent: five steps
@@ -96,8 +97,8 @@ assessment and interview in `START-HERE.md` stay available whenever the owner wa
 Each is its own change with its own rollback, in this order. Stop after any of them and everything still works.
 
 1. **The folder and one line.** Commit `rhe/`, and add one line at the end of the entry file the agents read: "Also
-   read `rhe/HARNESS-MAP.md`: which RHE rules your role reads, by id, in `rhe/GENERIC-RULES.md`. Your role and this
-   project's own rules come first." Where two tools read two entry files, add it to each, unless one is a link or an
+   read `rhe/HARNESS-MAP.md`: which RHE rules your role reads, by id; `node rhe/rules-check.mjs --show <id>` prints one.
+   Your role and this project's own rules come first." Where two tools read two entry files, add it to each, unless one is a link or an
    import of the other. **Leave the role files alone**; if a tool does not show its agents the entry file, ask the owner before adding
    that same line at the end of the role's body.
 2. **The adopted gaps,** one at a time, security first. Record each in the map. A gap closed by a check goes in the
