@@ -112,6 +112,7 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - D-3 [check] A change writes its notes, handoff and new rules as files of its own
 - D-4 [doc] Checkpoint after every major step
 - D-5 [doc] Plain words
+- D-6 [check] Code explains itself, held by a check
 
 ## R. Where work runs
 

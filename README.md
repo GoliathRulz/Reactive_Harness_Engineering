@@ -1,7 +1,7 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
-**Version 1.28.0** (2026-12-22). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+**Version 1.29.0** (2026-12-23). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
 
 <!-- proving-ground -->
 ## About: built and proven on Shadows of the Corn
@@ -118,7 +118,7 @@ a rule or a review.
 | [`rules-package/EXISTING-HARNESS.md`](./rules-package/EXISTING-HARNESS.md) | The way in for a project that already has a harness: five steps and three questions that add RHE beside it and keep every agent role (rule W-18). |
 | [`rules-package/harness-scan.mjs`](./rules-package/harness-scan.mjs) | Lists the roles, instructions, rules, skills, hooks and gate a project already has, drafts the map, and with `--since` proves onboarding took nothing away (rule W-18). |
 | [`rules-package/run-log.mjs`](./rules-package/run-log.mjs) | Wraps the check command you already run and writes the run log `green-receipt.mjs` reads (rule P-11). |
-| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 91 core rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP; 4 more in optional packs. Each rule says what holds it: a check, only a document, or nothing yet. |
+| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 92 core rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP; 4 more in optional packs. Each rule says what holds it: a check, only a document, or nothing yet. |
 | [`rules-package/RULE-ORGANIZER.md`](./rules-package/RULE-ORGANIZER.md) | How rules are structured, indexed and kept lean to save tokens without losing quality, speed or security, with the Reactor, its seed and driving statements. |
 | [`rules-package/RHE-DEEP-DIVE.md`](./rules-package/RHE-DEEP-DIVE.md) | The RHE enhancement process in depth: the change loop, the learning loop, the phases, requirements channels and the human in the loop. |
 | [`rules-package/reactor.mjs`](./rules-package/reactor.mjs) | The Reactor, the RHE rules engine: reads the facts of a change from git, evaluates the decision tables (collect, first, unique; one level of case; an otherwise), and prints what applies with a trace. Advisory by default; `--hard` for phase 3. |
@@ -126,6 +126,7 @@ a rule or a review.
 | [`rules-package/rules-check.mjs`](./rules-package/rules-check.mjs) | Checks every rule (unique id, holder tag, length cap) and builds the one-line [`INDEX.md`](./rules-package/INDEX.md), packs included. |
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). |
 | [`rules-package/scope-skip.mjs`](./rules-package/scope-skip.mjs) | Leaves a feature's slow suites out of a run when the change touches nothing that launches that feature, never a suite whose last result is a fail (rule P-12). |
+| [`rules-package/clean-code.mjs`](./rules-package/clean-code.mjs) | Holds D-6 on your own source: file headers with `Flow:` and `Works with:`, function and constant comments, no secrets, no names or ask history in code, file and comment line size. Settings and an optional shrinking baseline in your `code-standard.json`; `--all` lists every fault, `--write-baseline` records today's. Node 18 or newer, no packages. |
 | [`rules-package/housekeep.mjs`](./rules-package/housekeep.mjs) | Plans and runs the cleanup of a machine that runs checks: temporary leftovers past their age, never a protected path or a folder a run still holds, and a free-space floor that stops new runs (rule R-3). Its `hostFloors` helper is for a WSL guest only. |
 | [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each settled version to you, records your answers and asks again next time (rule W-12). |
 
