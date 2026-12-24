@@ -37,6 +37,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
         with:
           persist-credentials: false
+      - name: Verify core release rules and index
+        run: |
+          set -euo pipefail
+          node rules-package/rules-check.mjs --check
+          for id in B-1 B-2 B-3 B-4; do
+            grep -Fq -- "- $id [check] " rules-package/INDEX.md
+          done
+          cmp VERSION rules-package/VERSION
       - name: Read the version
         id: v
         run: |

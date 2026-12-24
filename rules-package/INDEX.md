@@ -122,6 +122,13 @@ Made by `node rules-check.mjs --write`; do not edit by hand. One line a rule: it
 - R-4 [doc] A local model stays on the owner's network, and rules go first
 - R-5 [check] Where checks run in a virtual machine, the host's memory is read before a run and acted on while jobs run
 
+## B. Release checks for data, screens and memory
+
+- B-1 [check] Prove each write survives recovery and replay
+- B-2 [check] Keep screens aligned with saved data
+- B-3 [check] Measure memory through recovery on every release
+- B-4 [check] Require fresh evidence for each release
+
 ## Browser game pack: checks
 
 - T-7 [check] A check of a live game waits in the game's own time

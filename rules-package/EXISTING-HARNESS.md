@@ -23,7 +23,8 @@ have a claim, and the Reactor to say which rules a change needs. A script proves
 Read rhe/EXISTING-HARNESS.md and follow it exactly. Keep every agent role I have.
 ```
 
-Copy the `rules-package` folder into your repository as `rhe/` first (or ask your agent to). You will be asked at most
+First run `node <copy>/rules-package/setup.mjs` from inside your project (`<copy>` is a clone of this repository), or copy
+the `rules-package` folder into your repository as `rhe/`, or ask your agent to. You will be asked at most
 three questions to start, and nothing but the copied folder changes until you say yes.
 
 ## For the AI agent: five steps
@@ -71,9 +72,9 @@ only in prose are listed as headings to confirm. Read each role's file once, the
 | plans or splits up work | W-3, W-4, W-6, W-14 | the person who asks for the work holds them |
 | writes code | W-1, W-2, W-7, T-1, T-2 | every agent, through the entry file's line |
 | reviews changes | W-10, T-1, P-7, D-2 | the person who merges |
-| tests or runs checks | T-2 to T-6, P-6, P-11 | the check command itself |
+| tests or runs checks | T-2 to T-6, P-6, P-11, B-1 to B-3 | the check command itself |
 | handles security or sign-in | the A, M, C and S lines | the owner, on any change that touches them |
-| releases or runs the pipeline | P-2, P-3, P-11, S-6, D-1 | the person who deploys |
+| releases or runs the pipeline | P-2, P-3, P-11, S-6, D-1, B-4 | the person who deploys |
 | writes documents or keeps the rules | D-1 to D-5, W-7 | whoever makes the change |
 
 A duty nobody holds is a question for the owner, never a reason to create a role. RHE asks for no "RHE agent".
@@ -96,8 +97,8 @@ assessment and interview in `START-HERE.md` stay available whenever the owner wa
 Each is its own change with its own rollback, in this order. Stop after any of them and everything still works.
 
 1. **The folder and one line.** Commit `rhe/`, and add one line at the end of the entry file the agents read: "Also
-   read `rhe/HARNESS-MAP.md`: which RHE rules your role reads, by id, in `rhe/GENERIC-RULES.md`. Your role and this
-   project's own rules come first." Where two tools read two entry files, add it to each, unless one is a link or an
+   read `rhe/HARNESS-MAP.md`: which RHE rules your role reads, by id; `node rhe/rules-check.mjs --show <id>` prints one.
+   Your role and this project's own rules come first." Where two tools read two entry files, add it to each, unless one is a link or an
    import of the other. **Leave the role files alone**; if a tool does not show its agents the entry file, ask the owner before adding
    that same line at the end of the role's body.
 2. **The adopted gaps,** one at a time, security first. Record each in the map. A gap closed by a check goes in the

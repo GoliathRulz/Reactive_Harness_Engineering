@@ -10,6 +10,7 @@
 // minFreePct }: below either, the drive is named, so the caller can alarm and refuse to start new work.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const DAY = 86400000;
 
@@ -139,3 +140,8 @@ export function commitVerdict(state, { ceiling = 0.85, now = Date.now(), maxAgeM
 export const compactDue = (fileGB, usedGB, slackGB = 20) => fileGB != null && usedGB != null && fileGB - usedGB > slackGB;
 
 export const gb = (bytes) => (bytes / 1e9).toFixed(2) + ' GB';
+
+// Run by hand, this file does nothing: say so instead of staying silent.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  console.log('housekeep.mjs is a set of functions for your own precheck to import; it is not a command. The comments at its top say how (rule R-3).');
+}

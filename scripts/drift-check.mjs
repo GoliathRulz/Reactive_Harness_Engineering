@@ -34,19 +34,20 @@ want(tpl.includes('{{VERSION}}') && !/\bversion \d+\.\d+\.\d+/.test(tpl.replace(
 const START = /^- \*\*([A-Z][A-Z0-9]*-\d+)\. /;
 const count = (file) => {
   let area = '', n = 0, sec = 0;
+  const areas = new Set();
   for (const line of read(file).split('\n')) {
     const h = line.match(/^## ([A-Z])\. /);
     if (/^## /.test(line)) area = h ? h[1] : '';
-    if (START.test(line)) { n++; if ('AMCS'.includes(area) && area) sec++; }
+    if (START.test(line)) { n++; areas.add(area); if ('AMCS'.includes(area) && area) sec++; }
   }
-  return { n, sec };
+  return { n, sec, areas: areas.size };
 };
 const core = count('rules-package/GENERIC-RULES.md');
 const packDir = path.join(root, 'rules-package/packs');
 const packs = fs.readdirSync(packDir).filter((p) => fs.existsSync(path.join(packDir, p, 'RULES.md')));
 const packRules = packs.reduce((s, p) => s + count(`rules-package/packs/${p}/RULES.md`).n, 0);
 const readme = read('README.md');
-const phrase = `${core.n} core rules in 9 areas, ${core.sec} of them on accounts`;
+const phrase = `${core.n} core rules in ${core.areas} areas, ${core.sec} of them on accounts`;
 want(readme.includes(phrase), `README.md does not say "${phrase}"`);
 want(readme.includes(`${packRules} more in optional packs`), `README.md does not say "${packRules} more in optional packs"`);
 

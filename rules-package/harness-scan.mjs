@@ -200,7 +200,14 @@ export function proseRoles(harness) {
   return out;
 }
 
+/** The usage at the top of this file, for --help. */
+function usage() {
+  const lines = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split(/\r?\n/).slice(1);
+  return lines.slice(0, lines.findIndex((l) => !l.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+}
+
 function main(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) { console.log(usage()); return 0; }
   const o = { roles: [], approved: new Set(), since: null, map: false, json: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];

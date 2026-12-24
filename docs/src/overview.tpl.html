@@ -23,7 +23,7 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
   <p class="sub">How any project gives its AI agents a structured, lean and secure rule set: what the package does, how
     the rules work, and the process it leaves running in your harness.</p>
   <div class="big">
-    <div><b>{{CORE}}</b><span>core rules in 9 areas, each with an id and a holder</span></div>
+    <div><b>{{CORE}}</b><span>core rules in {{AREAS}} areas, each with an id and a holder</span></div>
     <div><b>{{SEC}}</b><span>of them on accounts, two-factor, passwords, passcodes and secrets</span></div>
     <div><b>4</b><span>files to hand your AI: start, rules, organizer, check script</span></div>
     <div><b>6</b><span>steps from first analysis to a harness kept up to spec</span></div>
@@ -54,8 +54,8 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
 </section>
 <section class="newpage">
   <h2><small>The package</small>What each file does</h2>
-  <p>Put the four files in your repository (for example under <code>rules/</code>), open your AI coding agent at the
-    top of the repository, and paste one line:</p>
+  <p>Run <code>setup.mjs</code> from inside your project (README, Install), open your AI coding agent at the
+    top of the repository, and paste the line it prints:</p>
 <pre>Read rules/START-HERE.md and follow it exactly. Start with Step 1.</pre>
   <div class="grid2 files">
     <div class="card"><div class="badge b3">1</div><h3><code>START-HERE.md</code>: the input</h3><p>The instructions
@@ -64,10 +64,9 @@ pre { font-family: var(--mono); font-size: 8.2pt; background: var(--surface); bo
       in <code>DECISIONS.md</code>, and writes <code>RULES-PLAN.md</code>. Nothing is built until the owner approves
       the plan.</p></div>
     <div class="card"><div class="badge b1">2</div><h3><code>GENERIC-RULES.md</code>: the baseline</h3><p>{{CORE}} core rules in
-      9 areas: working with agents (W), the pipeline and spending (P), checks (T), accounts and access (A), two-factor
-      (M), passwords and passcodes (C), secrets and sessions (S), documents (D), where work runs (R). Each rule has an
-      id, a holder tag and, for security, its source. Ends with a done-checklist. {{PACKS}} more rules sit in optional packs (browser game, signing) and a Linux host
-      pack holds the Linux-only scripts.</p></div>
+      {{AREAS}} areas: working with agents (W), the pipeline and spending (P), checks (T), accounts and access (A), two-factor
+      (M), passwords and passcodes (C), secrets and sessions (S), documents (D), where work runs (R), release checks (B). Each rule has an
+      id, a holder tag and, for security, its source. Ends with a done-checklist. {{PACKS}} more rules sit in optional packs.</p></div>
     <div class="card"><div class="badge b5">3</div><h3><code>RULE-ORGANIZER.md</code>: the structure</h3><p>How rules
       are filed, shaped (one sentence title, 1,600 character cap, one home), indexed, read in the cheapest order,
       added without merge conflicts, merged, retired and promoted to checks; the rules engine with its seed and driving

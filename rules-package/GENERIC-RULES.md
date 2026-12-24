@@ -10,8 +10,8 @@ project rules with ids of your own. How the rules are filed, indexed and kept le
 [`RULE-ORGANIZER.md`](./RULE-ORGANIZER.md).
 
 **How to read this file (and spend fewest tokens).** Do not read it top to bottom for every task. Read the one-line
-index (`INDEX.md`, made by `node rules-check.mjs --write`), pick the areas your task touches, then read only the full
-text of the rules you need. Run **Before you call it done** at the end of every task.
+index (`INDEX.md`, made by `node rules-check.mjs --write`), pick the areas your task touches, then print only the
+rules you need: `node rules-check.mjs --show P-11 T-4`. Run **Before you call it done** at the end of every task.
 
 **Every rule has the same shape:** an id, the rule in one sentence, why (where it is not obvious), and *Holds it:*
 with a tag: **[check]** a script or test enforces it, **[doc]** only this document and a reviewer hold it, **[none]**
@@ -20,7 +20,8 @@ project's assessment (`START-HERE.md`, Step 2) records whether it has it yet. A 
 
 **The areas:** **W** working with AI agents and the owner; **P** the pipeline and its spending; **T** checks that
 hold; **A** accounts and access; **M** two-factor (multi-factor) sign-in; **C** passwords and passcodes; **S**
-secrets, sessions and supply chain; **D** documents and handoff; **R** where work runs.
+secrets, sessions and supply chain; **D** documents and handoff; **R** where work runs; **B** release checks for data, screens
+and memory.
 
 **Optional packs.** Rules that fit only some projects live in `packs/`, not here, and keep their ids: the browser game
 pack (`packs/browser-game/RULES.md`: T-7, T-8, W-16), the signing pack (`packs/signing/RULES.md`: S-11) and the
@@ -433,6 +434,23 @@ rule, **should** is a strong default you may depart from with a written reason.
   [check] `mem-cap.mjs`, `mem-act.mjs` and the precheck's host refusal.
 ---
 
+## B. Release checks for data, screens and memory
+
+These run before a release, not on every change. A project that saves no data, shows no screen or runs no process of its
+own marks the matching rule Not applicable, with the reason; B-4 then asks for evidence of the rest.
+
+- **B-1. Prove each write survives recovery and replay.** Inventory files, tables, queues and sync receipts. Test empty, typical and large histories. Append independent events with stable identities. Keep snapshots atomic and related changes transactional. Test interrupted writes, concurrent changes, duplicates, repeated timestamps, rollback, restart and retries. Read back the result from storage and the receiving device. Never advance a checkpoint before acknowledgment. An unchanged read must not rewrite business data.
+  *Holds it:* [check] Storage and synchronization tests on isolated data for the exact release candidate.
+
+- **B-2. Keep screens aligned with saved data.** Delay and reorder replies across accounts, projects and views. Test failed saves, duplicate submits, reconnects, background tabs and restored rows. Preserve input, focus, selection and scroll. Reject stale results. Bound polling and stop unnecessary hidden work. Compare refreshed screens with fresh reads, including permission changes.
+  *Holds it:* [check] Browser and client tests with controlled response order and real integration checks.
+
+- **B-3. Measure memory through recovery on every release.** Sample host, commit or container limits and all visible processes before, during and after a representative workload. Measure child processes, peaks and retained growth across repeated cycles. Respect per-device policy. Defer work under pressure and test recovery without exhausting the host. Investigate sustained growth. Never terminate unrelated processes. Keep raw diagnostics private.
+  *Holds it:* [check] Memory tests, pressure and recovery tests and a monitored release run.
+
+- **B-4. Require fresh evidence for each release.** Run B-1 through B-3 on the finished candidate. Record the revision, scenarios, limits, results and remaining gaps. Block release on missing evidence, skipped required checks, stale data, unacknowledged loss or unexplained sustained memory growth. Fix, repeat and verify before publishing. Share only sanitized summaries.
+  *Holds it:* [check] Release review against the exact tested revision.
+
 ## Before you call it done
 
 1. It does what was asked, and nothing that was not (W-3).
@@ -448,6 +466,7 @@ rule, **should** is a strong default you may depart from with a written reason.
 9. Anything it did not write that went into the build had its license told to the owner, with links to the terms
    and pricing pages; the owner chose, and the credit is recorded; the project's license file, NOTICE and credits
    match what the build keeps, confirmed by the owner (W-17).
+10. Before a release: verify writes and replay, screen consistency and memory recovery on this revision (B-1 through B-4).
 
 ## References
 

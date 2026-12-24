@@ -14,12 +14,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+/** The usage at the top of this file, for --help. */
+function usage() {
+  const lines = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split(/\r?\n/).slice(1);
+  return lines.slice(0, lines.findIndex((l) => !l.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+}
 
 const argv = process.argv.slice(2);
 const cut = argv.indexOf('--');
 const cmd = cut < 0 ? [] : argv.slice(cut + 1);
 const o = { name: null, place: process.env.CI ? 'ci' : 'local', log: null, named: false };
 const opts = cut < 0 ? argv : argv.slice(0, cut);
+if (opts.includes('--help') || opts.includes('-h')) { console.log(usage()); process.exit(0); }
 for (let i = 0; i < opts.length; i++) {
   const a = opts[i];
   if (a === '--named') o.named = true;

@@ -7,12 +7,12 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
-## 1.29.0, 2026-12-23
+## 1.31.0, 2026-12-23
 
 For any project whose code AI agents write and read. A check that keeps source files readable to the next agent, and
 the rule it holds. Nothing here removes a rule or a check.
 
-### I-1.29.0-1. Code that explains itself, held by a check (`clean-code.mjs`, new D-6)
+### I-1.31.0-1. Code that explains itself, held by a check (`clean-code.mjs`, new D-6)
 
 - **What:** new rule **D-6**: every source file opens with what it is for, a `Flow:` line and a `Works with:` line;
   every function and named constant has a comment of five words or more; no person's name or ask history in code; no
@@ -28,6 +28,61 @@ the rule it holds. Nothing here removes a rule or a check.
   precheck.
 - **Rollback:** take it out of the precheck and delete it, `code-standard.json` and the baseline.
 - **Owner decides:** whether to adopt it, which names to keep out of code, and when to write the baseline.
+
+## 1.30.0, 2026-12-23
+
+Easier to install and to use every day. Found by following the guides on empty sample projects. Nothing here removes a
+rule or a check.
+
+### I-1.30.0-1. One command to install (`setup.mjs`), and a quick start that passes its own check
+
+- **What:** `setup.mjs`, run from inside your project, copies the package into a folder of its own (`rhe/` when it finds a
+  harness, else `rules/`), writes the index for what was installed and prints the line to paste to your agent. `--quick`
+  takes the five quick-start files, `--packs` adds packs, `--dry-run` copies nothing. It refuses a folder that holds
+  your files.
+- **Why:** setup meant copying up to 16 named files by hand. The quick start copied an index that also lists the packs it
+  does not copy, so its own `rules-check.mjs --check` failed at once.
+- **Apply:** nothing to do if you are set up. If your check says the index is out of date, run
+  `node rules/rules-check.mjs --write`.
+- **Rollback:** delete the folder it made.
+- **Owner decides:** nothing new.
+
+### I-1.30.0-2. Read one rule, not the whole file (`rules-check.mjs --show`, W-9 and W-13)
+
+- **What:** `node rules/rules-check.mjs --show P-11 T-4` prints the full text of those rules and nothing else.
+- **Why:** the guides say to read only the rules a task touches, but gave no way to do it short of searching the file.
+- **Apply:** replace `rules-check.mjs`. In your entry file, name the command beside the index.
+- **Rollback:** put back the 1.29.0 file.
+- **Owner decides:** nothing new.
+
+### I-1.30.0-3. The scripts explain themselves
+
+- **What:** `--help` prints the usage of `setup.mjs`, `harness-scan.mjs`, `rules-check.mjs`, `run-log.mjs`,
+  `green-receipt.mjs` and `reactor.mjs`. `scope-skip.mjs` and `housekeep.mjs`, which are functions to import, say so when
+  run. Outside a git repository the Reactor says that in one line.
+- **Why:** `--help` was an unknown argument, two scripts ended in silence, and outside git the Reactor printed pages of
+  git's own help and then "No row matched", as if it had read a change.
+- **Apply:** replace those files.
+- **Rollback:** put back the 1.29.0 files.
+- **Owner decides:** nothing new.
+
+## 1.29.0, 2026-12-23
+
+Checks for what a project saves, what its screens show and how much memory it uses, before each release. Nothing here
+removes a rule or a check.
+
+### I-1.29.0-1. Prove storage, screen consistency and memory recovery on every release (new B-1 to B-4)
+
+- **What:** a new section B in `GENERIC-RULES.md` with four release rules, and item 10 of **Before you call it done**.
+  A project with no saved data, no screen or no running process marks the matching rule Not applicable, with the reason.
+- **Why:** a late reply can put a different conversation on screen. Replaying an entire event history to send one small
+  batch wastes memory. An interrupted append can hide the next valid event.
+- **Apply:** replace `GENERIC-RULES.md` and run `node rules/rules-check.mjs --write`. Map every writer and consumer to a
+  test, register those tests in the release pipeline and require a monitored run on the exact revision. Keep raw samples
+  on the test system. Record any gaps as blockers.
+- **Rollback:** put back the 1.28.0 rules file and index together. Keep the regression tests you added.
+- **Owner decides:** adoption, the device limits and who reviews exceptions. An agent cannot waive a failed check or
+  approve its own change.
 
 ## 1.28.0, 2026-12-22
 

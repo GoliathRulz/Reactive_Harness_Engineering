@@ -252,12 +252,14 @@ def _rules(path):
     return n, sec, checks
 
 _core = _rules(os.path.join(_pkg, 'GENERIC-RULES.md'))
+_areas = len(re.findall(r'^## [A-Z]\. ', open(os.path.join(_pkg, 'GENERIC-RULES.md')).read(), re.M))
 _packs = [_rules(p) for p in sorted(glob.glob(os.path.join(_pkg, 'packs', '*', 'RULES.md')))]
 _facts = {
     '{{VERSION}}': _version,
     '{{MONTH}}': datetime.date.fromisoformat(_date).strftime('%B %Y'),
     '{{CORE}}': str(_core[0]),
     '{{SEC}}': str(_core[1]),
+    '{{AREAS}}': str(_areas),
     '{{PACKS}}': str(sum(p[0] for p in _packs)),
     '{{ALL}}': str(_core[0] + sum(p[0] for p in _packs)),
     '{{CHECKS}}': str(_core[2] + sum(p[2] for p in _packs)),

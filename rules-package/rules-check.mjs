@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // rules-check.mjs: lint a harness's rules files and build their one-line index. No packages; Node 18+.
 // Usage: node rules-check.mjs [--write | --check] [files...]
+//        node rules-check.mjs --show <id> [<id>...]   print the full text of those rules, and nothing else
 //   files default to RULES.md (or GENERIC-RULES.md), then new/*.md, then packs/*/RULES.md (the optional packs you
 //   installed), in this script's folder.
 //   --write rebuilds INDEX.md; --check fails when INDEX.md is out of date. Exit 1 on any problem.
@@ -11,7 +12,17 @@ import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
+/** The usage at the top of this file, for --help. */
+function usage() {
+  const lines = readFileSync(fileURLToPath(import.meta.url), 'utf8').split(/\r?\n/).slice(1);
+  return lines.slice(0, lines.findIndex((l) => !l.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+}
 const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) { console.log(usage()); process.exit(0); }
+// --show: everything after it is a rule id, so an agent reads the rules it needs and not the whole file (W-9, W-13).
+const showAt = args.indexOf('--show');
+const show = showAt < 0 ? null : args.splice(showAt).slice(1).flatMap((a) => a.split(',')).map((s) => s.trim().replace(/^RHE:/i, '').toUpperCase()).filter(Boolean);
+if (show && !show.length) { console.error('rules-check: --show needs a rule id, for example --show P-11'); process.exit(2); }
 const mode = args.includes('--write') ? 'write' : args.includes('--check') ? 'check' : 'lint';
 let files = args.filter((a) => !a.startsWith('--'));
 if (!files.length) {
@@ -56,6 +67,13 @@ for (const file of files) {
     close();
   });
   close();
+}
+
+if (show) {
+  const missing = show.filter((id) => !rules.some((r) => r.id === id));
+  console.log(rules.filter((r) => show.includes(r.id)).map((r) => r.text).join('\n\n'));
+  if (missing.length) console.error(`rules-check: no rule ${missing.join(', ')} here (INDEX.md lists them)`);
+  process.exit(missing.length ? 1 : 0);
 }
 
 for (const r of rules) {
