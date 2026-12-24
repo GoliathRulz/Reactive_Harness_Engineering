@@ -58,7 +58,7 @@ rules/rules-check.mjs          the lint and index script
 
 ## 3. Areas and ids
 
-Start with the areas in `GENERIC-RULES.md` (W, P, T, A, M, C, S, D, R). Add an area only when ten or more rules would
+Start with the areas in `GENERIC-RULES.md` (W, P, T, A, M, C, S, D, R, B). Add an area only when ten or more rules would
 fill it. A project's own rules take their own prefix (for example `PRJ-` or a short area name) so an upgrade of the
 baseline never collides with them.
 

@@ -7,6 +7,24 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.29.0, 2026-12-23
+
+Checks for what a project saves, what its screens show and how much memory it uses, before each release. Nothing here
+removes a rule or a check.
+
+### I-1.29.0-1. Prove storage, screen consistency and memory recovery on every release (new B-1 to B-4)
+
+- **What:** a new section B in `GENERIC-RULES.md` with four release rules, and item 10 of **Before you call it done**.
+  A project with no saved data, no screen or no running process marks the matching rule Not applicable, with the reason.
+- **Why:** a late reply can put a different conversation on screen. Replaying an entire event history to send one small
+  batch wastes memory. An interrupted append can hide the next valid event.
+- **Apply:** replace `GENERIC-RULES.md` and run `node rules/rules-check.mjs --write`. Map every writer and consumer to a
+  test, register those tests in the release pipeline and require a monitored run on the exact revision. Keep raw samples
+  on the test system. Record any gaps as blockers.
+- **Rollback:** put back the 1.28.0 rules file and index together. Keep the regression tests you added.
+- **Owner decides:** adoption, the device limits and who reviews exceptions. An agent cannot waive a failed check or
+  approve its own change.
+
 ## 1.28.0, 2026-12-22
 
 For anyone who already has a harness. Setup was written for a project starting from nothing: it never looked for agent

@@ -1,7 +1,7 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
-**Version 1.28.0** (2026-12-22). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+**Version 1.29.0** (2026-12-23). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
 
 <!-- proving-ground -->
 ## About: built and proven on Shadows of the Corn
@@ -118,7 +118,7 @@ a rule or a review.
 | [`rules-package/EXISTING-HARNESS.md`](./rules-package/EXISTING-HARNESS.md) | The way in for a project that already has a harness: five steps and three questions that add RHE beside it and keep every agent role (rule W-18). |
 | [`rules-package/harness-scan.mjs`](./rules-package/harness-scan.mjs) | Lists the roles, instructions, rules, skills, hooks and gate a project already has, drafts the map, and with `--since` proves onboarding took nothing away (rule W-18). |
 | [`rules-package/run-log.mjs`](./rules-package/run-log.mjs) | Wraps the check command you already run and writes the run log `green-receipt.mjs` reads (rule P-11). |
-| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 91 core rules in 9 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP; 4 more in optional packs. Each rule says what holds it: a check, only a document, or nothing yet. |
+| [`rules-package/GENERIC-RULES.md`](./rules-package/GENERIC-RULES.md) | 95 core rules in 10 areas, 38 of them on accounts, two-factor sign-in, passwords, passcodes and secrets, each security rule cited to NIST SP 800-63B-4 or OWASP; 4 more in optional packs. Each rule says what holds it: a check, only a document, or nothing yet. |
 | [`rules-package/RULE-ORGANIZER.md`](./rules-package/RULE-ORGANIZER.md) | How rules are structured, indexed and kept lean to save tokens without losing quality, speed or security, with the Reactor, its seed and driving statements. |
 | [`rules-package/RHE-DEEP-DIVE.md`](./rules-package/RHE-DEEP-DIVE.md) | The RHE enhancement process in depth: the change loop, the learning loop, the phases, requirements channels and the human in the loop. |
 | [`rules-package/reactor.mjs`](./rules-package/reactor.mjs) | The Reactor, the RHE rules engine: reads the facts of a change from git, evaluates the decision tables (collect, first, unique; one level of case; an otherwise), and prints what applies with a trace. Advisory by default; `--hard` for phase 3. |

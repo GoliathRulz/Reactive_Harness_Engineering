@@ -1,6 +1,6 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.28.0, 2026-12-22. Project-agnostic.
+Version 1.29.0, 2026-12-23. Project-agnostic.
 
 **Already have agent roles, instructions or rules?** Use [`EXISTING-HARNESS.md`](./EXISTING-HARNESS.md) instead of this
 file. It adds RHE beside what you have, keeps every role, and starts with three questions, not sixteen. Not sure? Run
@@ -105,7 +105,7 @@ or **Unknown** (say what would settle it). Cite the evidence. Keep each line sho
 - Access: deny by default, checks on every request, separate credentials for people, agents and runners.
 - The gate's own configuration: pinned steps, a read-only token, who may change it.
 
-**Lens C: optimization** (sections P, T, R). Look for:
+**Lens C: optimization** (sections P, T, R, B). Look for:
 
 - Does a precheck run on a local machine before paid CI? Does paid CI run on every push or only when ready?
 - Are passes reused only with proof that nothing they read changed? Do security suites always run?
@@ -121,7 +121,7 @@ Keep it under about 3 pages. Use this shape:
 # Harness assessment: <date>
 ## Summary (5 lines): overall state, the three biggest risks, the three quickest wins
 ## Secrets found (location and kind only), or "none found"
-## Scorecard: one table per area (W P T A M C S D R): rule id | status | evidence | rung
+## Scorecard: one table per area (W P T A M C S D R B): rule id | status | evidence | rung
 ## Lens A: rules engine findings
 ## Lens B: security findings, most severe first
 ## Lens C: optimization findings, with any numbers you measured
@@ -197,7 +197,7 @@ What the answers change, and what they never change:
 
 **Round 4: adopting the rules.**
 
-12. Adopt all of `GENERIC-RULES.md`, or only some areas first? Recommend: S, A, M, C first (security), then P and T.
+12. Adopt all of `GENERIC-RULES.md`, or only some areas first? Recommend: S, A, M, C first (security), then P and T, and B before a release.
 13. Any rule they want changed or dropped? (A dropped security rule is recorded with their reason, never silently.)
 14. Start the rules engine as advisory only (it tells, a person decides), as the organizer recommends? (Yes is the
     default; switching any step to acting is a later, separate decision.)

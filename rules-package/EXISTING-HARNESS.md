@@ -71,9 +71,9 @@ only in prose are listed as headings to confirm. Read each role's file once, the
 | plans or splits up work | W-3, W-4, W-6, W-14 | the person who asks for the work holds them |
 | writes code | W-1, W-2, W-7, T-1, T-2 | every agent, through the entry file's line |
 | reviews changes | W-10, T-1, P-7, D-2 | the person who merges |
-| tests or runs checks | T-2 to T-6, P-6, P-11 | the check command itself |
+| tests or runs checks | T-2 to T-6, P-6, P-11, B-1 to B-3 | the check command itself |
 | handles security or sign-in | the A, M, C and S lines | the owner, on any change that touches them |
-| releases or runs the pipeline | P-2, P-3, P-11, S-6, D-1 | the person who deploys |
+| releases or runs the pipeline | P-2, P-3, P-11, S-6, D-1, B-4 | the person who deploys |
 | writes documents or keeps the rules | D-1 to D-5, W-7 | whoever makes the change |
 
 A duty nobody holds is a question for the owner, never a reason to create a role. RHE asks for no "RHE agent".
