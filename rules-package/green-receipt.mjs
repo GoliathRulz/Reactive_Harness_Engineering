@@ -177,7 +177,14 @@ function args(argv) {
   return o;
 }
 
+/** The usage at the top of this file, for --help. */
+function usage() {
+  const lines = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split(/\r?\n/).slice(1);
+  return lines.slice(0, lines.findIndex((l) => !l.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+}
+
 export function main(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) { console.log(usage()); return 0; }
   const o = args(argv);
   const root = git(o.root, 'rev-parse', '--show-toplevel') || o.root;
   const rev = o.commit || 'HEAD';

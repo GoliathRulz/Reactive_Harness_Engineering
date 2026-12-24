@@ -170,8 +170,9 @@ export function react(doc, facts, tables) {
 
 /** Facts about the change in a git checkout: changed paths, added lines, branch, clean. */
 export function gitFacts(root, { base = null, staged = false } = {}) {
-  const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 << 20 }).trim();
+  const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   const opt = (...a) => { try { return git(...a); } catch { return ''; } };
+  if (!opt('rev-parse', '--git-dir')) throw new Error('not in a git repository: run it inside your project, or pass --facts');
   let range, note = null;
   if (staged) range = ['--cached'];
   else {
@@ -202,7 +203,14 @@ export function say(res, hard = []) {
   return lines.join('\n');
 }
 
+/** The usage at the top of this file, for --help. */
+function usage() {
+  const lines = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split(/\r?\n/).slice(1);
+  return lines.slice(0, lines.findIndex((l) => !l.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+}
+
 export function main(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) { console.log(usage()); return 0; }
   const o = { base: null, staged: false, facts: null, tables: null, table: [], hard: [], log: null, json: false, trace: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];

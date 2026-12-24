@@ -10,8 +10,8 @@ project rules with ids of your own. How the rules are filed, indexed and kept le
 [`RULE-ORGANIZER.md`](./RULE-ORGANIZER.md).
 
 **How to read this file (and spend fewest tokens).** Do not read it top to bottom for every task. Read the one-line
-index (`INDEX.md`, made by `node rules-check.mjs --write`), pick the areas your task touches, then read only the full
-text of the rules you need. Run **Before you call it done** at the end of every task.
+index (`INDEX.md`, made by `node rules-check.mjs --write`), pick the areas your task touches, then print only the
+rules you need: `node rules-check.mjs --show P-11 T-4`. Run **Before you call it done** at the end of every task.
 
 **Every rule has the same shape:** an id, the rule in one sentence, why (where it is not obvious), and *Holds it:*
 with a tag: **[check]** a script or test enforces it, **[doc]** only this document and a reviewer hold it, **[none]**

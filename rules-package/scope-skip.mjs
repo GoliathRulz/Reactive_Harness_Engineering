@@ -16,6 +16,8 @@
 // What it never does: skip a suite that is not in the scope; skip when the change list is unknown; skip a suite whose
 // newest record is not a pass (a red stays red until it passes); or decide anything for a run that checks every suite.
 // The project keeps a refresh or a full run that still runs them, so their passes do not go stale for ever.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** The words of a path, lower case: "js/village-vr.js" -> ["js", "village", "vr", "js"]. */
 export const pathWords = (file) => String(file).toLowerCase().split(/[\/_.\-]+/).filter(Boolean);
@@ -84,4 +86,9 @@ export function splitByScope(picked, scope, touched, lastResult = () => 'pass') 
     left.push({ s, why: 'the change touches nothing that launches it, and its last result is ' + (r === 'pass' ? 'a pass' : 'none yet') });
   }
   return { run, left };
+}
+
+// Run by hand, this file does nothing: say so instead of staying silent.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  console.log('scope-skip.mjs is a set of functions for your own precheck to import; it is not a command. The comments at its top say how (rule P-12).');
 }
