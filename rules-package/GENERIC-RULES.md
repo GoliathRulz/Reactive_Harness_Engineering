@@ -388,6 +388,10 @@ rule, **should** is a strong default you may depart from with a written reason.
   the next code push. *Holds it:* [doc].
 - **D-5. Plain words.** Short sentences; exact screen and button names for anything a person must do; never ask for a
   key in chat. *Holds it:* [doc].
+- **D-6. Code explains itself, held by a check:** each source file opens with what it is for, a `Flow:` line and a
+  `Works with:` line; each function and named constant has a comment of five words or more; no person's name or ask
+  history in code; files of 1,500 lines at most. An old repository starts from a per-file baseline that only shrinks.
+  *Holds it:* [check] `clean-code.mjs`.
 
 ## R. Where work runs
 

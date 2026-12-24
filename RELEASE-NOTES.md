@@ -7,6 +7,28 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.31.0, 2026-12-23
+
+For any project whose code AI agents write and read. A check that keeps source files readable to the next agent, and
+the rule it holds. Nothing here removes a rule or a check.
+
+### I-1.31.0-1. Code that explains itself, held by a check (`clean-code.mjs`, new D-6)
+
+- **What:** new rule **D-6**: every source file opens with what it is for, a `Flow:` line and a `Works with:` line;
+  every function and named constant has a comment of five words or more; no person's name or ask history in code; no
+  file over 1,500 lines and no comment line over 120 characters. `clean-code.mjs` holds it: it lists the faults by
+  file and line and fails on any. Settings (files left out, names to keep out, limits, the parser) live in the
+  project's `code-standard.json`. A repository with old code starts from a baseline of today's faults per file
+  (`--write-baseline`), which only shrinks: a file may keep at most its listed faults, and a new file must be clean.
+- **Why:** an agent that opens a file with no header, or a function with no comment, guesses what it is for, and a
+  comment that names who asked and when goes stale the day it is written. The history belongs in the lessons, the
+  docs and the pull requests.
+- **Apply:** copy `clean-code.mjs` beside the other scripts, add a `code-standard.json` (it can be `{}`), run
+  `node rules/clean-code.mjs --write-baseline --first` once on old code, then add `node rules/clean-code.mjs` to your
+  precheck.
+- **Rollback:** take it out of the precheck and delete it, `code-standard.json` and the baseline.
+- **Owner decides:** whether to adopt it, which names to keep out of code, and when to write the baseline.
+
 ## 1.30.0, 2026-12-23
 
 Easier to install and to use every day. Found by following the guides on empty sample projects. Nothing here removes a
