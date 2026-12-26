@@ -96,7 +96,7 @@ test('--show prints only the named rules, and names one that is not there', () =
 
 test('--help works on every command, and a file of functions says it is one', () => {
   const p = project();
-  for (const s of ['setup', 'harness-scan', 'rules-check', 'run-log', 'green-receipt', 'reactor']) {
+  for (const s of ['setup', 'harness-scan', 'rules-check', 'run-log', 'green-receipt', 'reactor', 'bounded-run']) {
     const r = p.node(path.join(PKG, s + '.mjs'), '--help');
     assert.equal(r.code, 0, s + r.out);
     assert.match(r.out, new RegExp(`node .*${s}\\.mjs`), s);

@@ -260,7 +260,12 @@ rule, **should** is a strong default you may depart from with a written reason.
 - **T-3. Each suite starts clean and cleans up.** No suite reads what another left; each removes its temp folders,
   browser profiles and processes, and a suite that leaves anything fails. Nothing a suite starts outlives the process
   that started it: a launcher killed hard never reaches its own clean-up, so a small watchdog beside it (never its
-  child) stops what it had started once it is gone, and writes down what it stopped. *Holds it:* [check] the runner.
+  child) stops what it had started once it is gone, and writes down what it stopped. A call with a time limit ends
+  everything it started when the limit is hit, not only the child it was set on: on Windows a forced end leaves the
+  child's own children, a console program's console host (conhost.exe) among them, running with no parent, and a job
+  that retried a console call every few seconds while the program it called did not answer left thousands of them,
+  about 8 GB, on one machine. *Holds it:* [check] the runner; [check] `bounded-run.mjs` ends a timed-out child's whole
+  tree, found by parent id and start time.
 - **T-4. A check run proves a commit only on a clean tree.** *Holds it:* [check] the precheck refuses a dirty tree.
 - **T-5. Every new suite is registered in the same change,** and a security suite joins the always-run list.
   *Holds it:* [check].
@@ -411,7 +416,10 @@ rule, **should** is a strong default you may depart from with a written reason.
   free-space floor: below it the owner is alarmed and no new run starts. Anything old that is not plainly temporary
   is listed with its size for the owner, never deleted by a guess. Where checks run in a virtual machine, the host's
   drives that hold the guests' disk files have floors too, and a compaction that stops a guest waits while any run
-  is going. *Holds it:* [check] `housekeep.mjs` and the precheck's floor refusal.
+  is going. Leftover helper processes are watched like space: the machine's watcher counts console hosts with no
+  parent that are older than a few minutes, and over its threshold it writes the count down, alarms the owner once
+  and ends them, with a switch that turns the ending off. *Holds it:* [check] `housekeep.mjs` (`orphanConsoles`) and
+  the precheck's floor refusal.
 - **R-4. A local model stays on the owner's network, and rules go first.** A small model on the owner's own machine
   costs nothing a call, so routine advice can go to it, but only on these terms: its address is this machine or a
   private one, written as a number, never a public host or a name that could be pointed elsewhere; its server asks

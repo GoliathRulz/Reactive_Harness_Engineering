@@ -7,6 +7,42 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.32.0, 2026-12-26
+
+For any project whose checks or jobs start other programs with a time limit, on Windows above all. Nothing here removes
+a rule or a check.
+
+### I-1.32.0-1. A call with a time limit leaves nothing behind (`bounded-run.mjs`, T-3 grows)
+
+- **What:** **T-3** grows: when a call's time limit is hit, everything the call started is ended, not only the child
+  the limit was set on. `bounded-run.mjs` does it: `runBoundedSync(cmd, args, { timeoutMs })` starts the child hidden,
+  and on a timeout on Windows reads the process table once and ends the child and every process it started since it
+  began, found by parent id and start time (so a process that took a reused id is left alone). From a shell script:
+  `node rules/bounded-run.mjs --timeout-s 30 -- <command>`, exit 124 on a timeout. Elsewhere it behaves as `spawnSync`.
+- **Why:** on Windows a forced end, which is what Node does for every signal there, ends only the one process. A
+  console program started by something with no console has a console host (conhost.exe) of its own, and it stays
+  running with no parent. A job that retried a console call every few seconds while the program it called did not
+  answer left thousands of them, about 8 GB of memory, on one machine. A time limit set inside the program that hangs
+  (a Linux-side `timeout`, say) never reaches the Windows end, so the limit runs where the call starts.
+- **Apply:** copy `bounded-run.mjs` beside the other scripts and send each call that has a time limit through it,
+  from Node or from a script. A check that no bare spawn of the program is left keeps it that way.
+- **Rollback:** call the program directly again and delete the file.
+- **Owner decides:** whether to adopt it.
+
+### I-1.32.0-2. Leftover helpers are watched like disk space (`housekeep.mjs` `orphanConsoles`, R-3 grows)
+
+- **What:** **R-3** grows: the machine's watcher counts console hosts with no parent that are older than a few
+  minutes (`orphanConsoles(rows, { minAgeMs })` over `bounded-run.mjs` `readProcessTable()`), and over its threshold
+  writes the count down, alarms the owner once and ends them (`endProcesses`), with a switch that turns the ending off.
+- **Why:** a wrapper keeps new ones from forming, but a wrapper that was itself killed, or a program that started
+  outside it, can still leave them; a watcher catches the pile before it costs the machine its memory.
+- **Apply:** in your host watcher, every few minutes: read the table, find the orphans, and at your threshold log,
+  alarm and end them unless your switch is off.
+- **Rollback:** turn the switch off (it still counts and alarms), or take the call out.
+- **Owner decides:** the threshold and the age, and whether ending is on. A console host whose first program ended
+  while another program still uses its window would be ended too; the age and the threshold keep that to a pile,
+  never one or two.
+
 ## 1.31.0, 2026-12-23
 
 For any project whose code AI agents write and read. A check that keeps source files readable to the next agent, and

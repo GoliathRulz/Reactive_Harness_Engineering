@@ -1,7 +1,7 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
-**Version 1.31.0** (2026-12-23). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+**Version 1.32.0** (2026-12-26). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
 
 ## Install
 
@@ -68,7 +68,7 @@ order. Their own project is the repository you are working in, not this one.
    reports that `START-HERE.md` names, in a folder the person chooses.
    The core files are `START-HERE.md`, `EXISTING-HARNESS.md`, `harness-scan.mjs`, `run-log.mjs`, `GENERIC-RULES.md`,
    `RULE-ORGANIZER.md`, `RHE-DEEP-DIVE.md`, `rules-check.mjs`, `green-receipt.mjs`, `reactor.mjs`,
-   `reactor-seed.json`, `scope-skip.mjs`, `housekeep.mjs`, `UPDATES.md` and `VERSION`. The folders under `packs/` are
+   `reactor-seed.json`, `scope-skip.mjs`, `housekeep.mjs`, `bounded-run.mjs`, `UPDATES.md` and `VERSION`. The folders under `packs/` are
    optional: add one (`setup.mjs --packs <name>`) only when `START-HERE.md` (question E-3) and the person say it fits.
 3. **Open `START-HERE.md` and follow it exactly, starting with Step 1.** It is your whole procedure: take stock (read
    only), analyze through three lenses, write `HARNESS-ASSESSMENT.md`, ask the person questions in rounds of at most
@@ -143,7 +143,8 @@ a rule or a review.
 | [`rules-package/green-receipt.mjs`](./rules-package/green-receipt.mjs) | Says GREEN or RED for a ready label from your precheck's run log: a finished, all-green run on that exact commit (rule P-11). |
 | [`rules-package/scope-skip.mjs`](./rules-package/scope-skip.mjs) | Leaves a feature's slow suites out of a run when the change touches nothing that launches that feature, never a suite whose last result is a fail (rule P-12). |
 | [`rules-package/clean-code.mjs`](./rules-package/clean-code.mjs) | Holds D-6 on your own source: file headers with `Flow:` and `Works with:`, function and constant comments, no secrets, no names or ask history in code, file and comment line size. Settings and an optional shrinking baseline in your `code-standard.json`; `--all` lists every fault, `--write-baseline` records today's. Node 18 or newer, no packages. |
-| [`rules-package/housekeep.mjs`](./rules-package/housekeep.mjs) | Plans and runs the cleanup of a machine that runs checks: temporary leftovers past their age, never a protected path or a folder a run still holds, and a free-space floor that stops new runs (rule R-3). Its `hostFloors` helper is for a WSL guest only. |
+| [`rules-package/housekeep.mjs`](./rules-package/housekeep.mjs) | Plans and runs the cleanup of a machine that runs checks: temporary leftovers past their age, never a protected path or a folder a run still holds, and a free-space floor that stops new runs (rule R-3). Its `hostFloors` helper is for a WSL guest only; `orphanConsoles` counts console hosts left with no parent on Windows. |
+| [`rules-package/bounded-run.mjs`](./rules-package/bounded-run.mjs) | Runs a command with a time limit and, on a timeout on Windows, ends everything the command started, its console host included (rule T-3). From a script: `node rules/bounded-run.mjs --timeout-s 30 -- <command>`, exit 124 on a timeout. Node 18 or newer, no packages. |
 | [`rules-package/UPDATES.md`](./rules-package/UPDATES.md) | How your agent offers each settled version to you, records your answers and asks again next time (rule W-12). |
 
 **Optional packs** (copy a folder to `rules/packs/` only if it fits; `rules-check.mjs` picks up its rules):

@@ -1,6 +1,6 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.31.0, 2026-12-23. Project-agnostic.
+Version 1.32.0, 2026-12-26. Project-agnostic.
 
 **Already have agent roles, instructions or rules?** Use [`EXISTING-HARNESS.md`](./EXISTING-HARNESS.md) instead of this
 file. It adds RHE beside what you have, keeps every role, and starts with three questions, not sixteen. Not sure? Run
@@ -23,7 +23,7 @@ setup below when you have an hour; nothing in the quick start has to be undone f
 **For the person (full setup):** run `node <copy>/rules-package/setup.mjs` from inside your project; it copies the
 package in and prints the line to paste. Or put this folder (`START-HERE.md`, `GENERIC-RULES.md`, `INDEX.md`,
 `EXISTING-HARNESS.md`, `harness-scan.mjs`, `RULE-ORGANIZER.md`, `rules-check.mjs`, `run-log.mjs`, `green-receipt.mjs`,
-`reactor.mjs`, `reactor-seed.json`, `scope-skip.mjs`, `housekeep.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your
+`reactor.mjs`, `reactor-seed.json`, `scope-skip.mjs`, `housekeep.mjs`, `bounded-run.mjs`, `UPDATES.md`, `VERSION`, and `RHE-DEEP-DIVE.md` as reference reading for the rules engine) in your
 repository, for example under `rules/`. Add a folder from `packs/` only if it fits your project (the agent asks in
 Round 0). Then open your AI coding agent at the top of the repository and paste:
 
