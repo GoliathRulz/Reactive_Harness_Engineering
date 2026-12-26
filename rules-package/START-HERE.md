@@ -1,6 +1,6 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.32.0, 2026-12-26. Project-agnostic.
+Version 1.32.1, 2026-12-26. Project-agnostic.
 
 **Already have agent roles, instructions or rules?** Use [`EXISTING-HARNESS.md`](./EXISTING-HARNESS.md) instead of this
 file. It adds RHE beside what you have, keeps every role, and starts with three questions, not sixteen. Not sure? Run

@@ -1,7 +1,7 @@
 # Reactive_Harness_Engineering
 This is a repository dedicated to improving harness engineering through the use of an addon known as Reactive Harness Engineering (RHE) .  RHE was created by Michael Frenchik. 
 
-**Version 1.32.0** (2026-12-26). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
+**Version 1.32.1** (2026-12-26). What changed in each version: [`RELEASE-NOTES.md`](./RELEASE-NOTES.md).
 
 ## Install
 

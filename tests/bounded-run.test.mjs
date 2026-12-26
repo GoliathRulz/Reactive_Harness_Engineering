@@ -8,7 +8,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { treeOf, runBoundedSync, parseArgs, TIMED_OUT } from '../rules-package/bounded-run.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import { treeOf, endTree, runGuarded, runBoundedSync, parseArgs, TIMED_OUT } from '../rules-package/bounded-run.mjs';
 import { orphanConsoles } from '../rules-package/housekeep.mjs';
 
 /** The package's folder, for running the command line. */
@@ -30,14 +32,36 @@ test('a timed-out child\'s tree is it and what it started since, at any depth, a
   assert.deepEqual(treeOf(ROWS.filter((r) => r.id !== 20), 20, T0).map((r) => r.id).sort(), [21, 22, 23], 'found after the child itself has gone');
 });
 
-test('on a Windows timeout the whole tree is ended; a call that finishes in time reads no table', () => {
+test('a freed id taken again is left alone, and a helper whose parent exited is found from an earlier look', () => {
+  const freed = [...ROWS.filter((r) => r.id !== 20), { id: 20, parent: 3, name: 'other.exe', at: T0 + 2 * M }, { id: 25, parent: 20, name: 'conhost.exe', at: T0 + 2 * M + 5 }];
+  assert.deepEqual(treeOf(freed, 20, T0, T0 + M).map((r) => r.id).sort(), [21, 22, 23]);
+  const middle = [{ id: 20, parent: 10, name: 'wsl.exe', at: T0 }, { id: 31, parent: 30, name: 'conhost.exe', at: T0 + 100 }];
+  assert.deepEqual(treeOf(middle, 20, T0, T0 + M, new Map([[30, T0 + 50]])).map((r) => r.id).sort(), [20, 31]);
+  assert.deepEqual(treeOf(middle, 20, T0, T0 + M).map((r) => r.id), [20]);
+});
+
+test('at the limit the tree is ended and checked again; a table that cannot be read is reported', () => {
   const ended = [];
-  const r = runBoundedSync('wsl.exe', [], { timeoutMs: 5 }, { platform: 'win32', now: () => T0, spawn: () => ({ pid: 20, error: Object.assign(new Error('t'), { code: 'ETIMEDOUT' }) }), table: () => ROWS, end: (ids) => { ended.push(...ids); return ids; } });
-  assert.ok(r.timedOut);
+  let reads = 0;
+  const r = endTree({ root: 20, startedAt: T0, killedAt: T0 + M, table: () => (++reads === 1 ? null : reads === 2 ? ROWS : []), end: (ids) => { ended.push(...ids); return ids; } });
+  assert.equal(r.error, null);
   assert.deepEqual(ended.sort(), [20, 21, 22, 23]);
-  const ok = runBoundedSync('wsl.exe', [], { timeoutMs: 5 }, { platform: 'win32', spawn: () => ({ pid: 20, status: 0 }), table: () => { throw new Error('read'); } });
-  assert.ok(!ok.timedOut && ok.reaped.length === 0);
+  assert.match(endTree({ root: 20, startedAt: T0, killedAt: T0 + M, table: () => null, end: () => [] }).error, /could not be read/);
   assert.throws(() => runBoundedSync('x', [], {}), /timeoutMs/);
+});
+
+test('for real: a timed-out call and the helper it started are both ended', { skip: process.platform === 'win32' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bounded-'));
+  const pidFile = path.join(dir, 'helper.pid');
+  const parent = `const c=require('child_process').spawn(process.execPath,['-e','setTimeout(()=>{},60000)'],{stdio:'ignore'});require('fs').writeFileSync(${JSON.stringify(pidFile)},String(c.pid));setTimeout(()=>{},60000)`;
+  const g = await runGuarded(process.execPath, ['-e', parent], { timeoutMs: 4000, stdio: 'ignore' });
+  const helper = Number(fs.readFileSync(pidFile, 'utf8'));
+  await new Promise((r) => setTimeout(r, 300));
+  let alive = false;
+  try { alive = !/\) Z /.test(fs.readFileSync(`/proc/${helper}/stat`, 'utf8')); } catch { try { process.kill(helper, 0); alive = true; } catch { alive = false; } }
+  fs.rmSync(dir, { recursive: true, force: true });
+  assert.ok(g.timedOut && g.reaped.includes(helper) && !g.error, JSON.stringify(g));
+  assert.equal(alive, false);
 });
 
 test('orphaned console hosts: parent gone or newer, and old enough', () => {
@@ -50,6 +74,7 @@ test('the command line: exit 124 on a timeout, the child\'s code otherwise, 2 on
   const cli = (...a) => spawnSync(process.execPath, [path.join(PKG, 'bounded-run.mjs'), ...a], { encoding: 'utf8' }).status;
   assert.equal(parseArgs(['--timeout-s', '30', '--', 'a', 'b']).timeoutMs, 30000);
   assert.equal(cli('--timeout-s', '1', '--', process.execPath, '-e', 'setTimeout(() => {}, 10000)'), TIMED_OUT);
+  assert.equal(cli('--timeout-s', '5', '--', 'no-such-command-here'), 1);
   assert.equal(cli('--timeout-s', '20', '--', process.execPath, '-e', 'process.exit(3)'), 3);
   assert.equal(cli('--', process.execPath), 2);
 });
