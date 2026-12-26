@@ -141,6 +141,21 @@ export const compactDue = (fileGB, usedGB, slackGB = 20) => fileGB != null && us
 
 export const gb = (bytes) => (bytes / 1e9).toFixed(2) + ' GB';
 
+/**
+ * Console hosts left with no parent (Windows): conhost.exe rows, from bounded-run.mjs readProcessTable, whose parent
+ * is gone or is a newer process that took a reused id, and that are at least `minAgeMs` old. One or two are ordinary; a
+ * pile is a job that kept starting console programs and ending them by force. A watcher counts them, raises the alarm
+ * over its threshold and ends the old ones (bounded-run.mjs keeps new ones from forming).
+ */
+export function orphanConsoles(rows, { now = Date.now(), minAgeMs = 10 * 60000, name = 'conhost.exe' } = {}) {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return rows.filter((r) => {
+    if (String(r.name).toLowerCase() !== name || !(r.at > 0) || now - r.at < minAgeMs) return false;
+    const p = byId.get(r.parent);
+    return !p || p.at > r.at;
+  });
+}
+
 // Run by hand, this file does nothing: say so instead of staying silent.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   console.log('housekeep.mjs is a set of functions for your own precheck to import; it is not a command. The comments at its top say how (rule R-3).');
