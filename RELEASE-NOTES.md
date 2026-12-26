@@ -7,6 +7,26 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.32.1, 2026-12-26
+
+A fix to 1.32.0's `bounded-run.mjs`, found by running it on a real Windows machine. Nothing here removes a rule or a
+check.
+
+### I-1.32.1-1. The time-limited call watches its tree as it runs (`bounded-run.mjs`)
+
+- **What:** the call now runs under a guard (`runGuarded`) that looks at the child's process tree 2.5 s in and then at
+  doubling gaps. At the limit it reads the table while the child still runs, ends the whole tree, and checks again,
+  up to three rounds. A process counts only if it began after the call started and before the limit. A table that
+  cannot be read is retried, then reported (`reapError`), never taken for "nothing to end". `runBoundedSync` keeps its
+  shape: on Windows it runs the guard as a small Node process, and a timeout reads as spawnSync's (error code
+  ETIMEDOUT).
+- **Why:** in 1.32.0 the table was read once, after the child had been ended. A helper started by a program that had
+  already exited was missed (two of two runs on a real machine), and a freed process id taken again in that second
+  could have been ended.
+- **Apply:** replace `bounded-run.mjs`. Callers need no change.
+- **Rollback:** put back 1.32.0's file.
+- **Owner decides:** nothing new.
+
 ## 1.32.0, 2026-12-26
 
 For any project whose checks or jobs start other programs with a time limit, on Windows above all. Nothing here removes
