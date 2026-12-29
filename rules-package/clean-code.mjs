@@ -58,9 +58,11 @@ function settings(root) {
 
 // Lists the files this check covers: tracked and new source files of the configured kinds, minus the skipped ones.
 function files(root, s) {
+  // a big repository's list passes Node's 1 MB default output limit, so the limit is set well above it
   const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
     cwd: root,
     encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
   });
   const ext = new RegExp(`\\.(${s.kinds.join('|')})$`);
   return out

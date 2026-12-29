@@ -7,6 +7,19 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.32.2, 2026-12-29
+
+A fix to `clean-code.mjs` for a big repository. Nothing here removes a rule or a check.
+
+### I-1.32.2-1. The clean-code check reads a long file list (`clean-code.mjs`)
+
+- **What:** the check's `git ls-files` call takes up to 256 MB of output instead of Node's default of 1 MB.
+- **Why:** in a repository whose file list passed 1 MB (1,082,413 bytes, after a large batch of model files), the
+  call stopped with `spawnSync git ENOBUFS` and the check could not run at all.
+- **Apply:** replace `clean-code.mjs`. Nothing else changes.
+- **Rollback:** put back 1.32.1's file.
+- **Owner decides:** nothing new.
+
 ## 1.32.1, 2026-12-26
 
 A fix to 1.32.0's `bounded-run.mjs`, found by running it on a real Windows machine. Nothing here removes a rule or a
