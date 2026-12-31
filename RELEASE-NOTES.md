@@ -65,6 +65,17 @@ benchmark; the checks were drawn from these rules. Nothing here removes a rule o
 - **Rollback:** put back the 1.32.2 files.
 - **Owner decides:** nothing new.
 
+### I-1.33.0-5. The scripts hold on macOS and Windows (`bounded-run.mjs`, `run-log.mjs`, `rules-check.mjs`)
+
+- **What:** on macOS a time-limited call ends the helpers its command started (T-3). On Windows `run-log.mjs` keeps an
+  argument with a space whole, and an `INDEX.md` checked out with Windows line endings is no longer called out of date.
+  This package's own tests now run on Linux, Windows and macOS on every pull request.
+- **Why:** the first test runs on those systems found all three. On a Mac the process table could not be read, so
+  helpers were left running (the script said so).
+- **Apply:** replace the three scripts.
+- **Rollback:** put back the 1.32.2 files.
+- **Owner decides:** nothing new.
+
 ## 1.32.2, 2026-12-29
 
 A fix to `clean-code.mjs` for a big repository. Nothing here removes a rule or a check.

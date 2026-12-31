@@ -175,6 +175,7 @@ test('run-log wraps a command the project already has, and the receipt judges it
   assert.equal(p.git('status', '--porcelain'), '', 'the log does not make the tree dirty');
   assert.equal(green(), 0, p.node('rhe/green-receipt.mjs').out);
   assert.equal(log('--', process.execPath, '-e', 'process.exit(3)').code, 3, 'the command\'s own exit code');
+  assert.equal(log('--', process.execPath, '-e', 'process.exit(process.argv[1].length)', 'a b').code, 3, 'an argument with a space stays one argument');
   assert.equal(green(), 1);
   p.write('new.txt', 'x');
   assert.match(log('--', 'exit 0').out, /proves no commit/);

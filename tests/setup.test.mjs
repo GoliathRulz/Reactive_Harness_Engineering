@@ -116,3 +116,11 @@ test('--find names the rules that answer, --show takes an area, --done prints th
   assert.match(rc('--done').out, /^## Before you call it done\n[\s\S]*10\. /);
   assert.doesNotMatch(rc('--done').out, /## References/);
 });
+
+test('an index checked out with Windows line endings is still current', () => {
+  const p = project();
+  p.setup('--quick');
+  const f = path.join(p.dir, 'rules/INDEX.md');
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\n/g, '\r\n'));
+  assert.equal(p.node('rules/rules-check.mjs', '--check').code, 0);
+});

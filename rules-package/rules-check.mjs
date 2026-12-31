@@ -135,7 +135,7 @@ const indexPath = join(here, 'INDEX.md');
 const foreign = mode !== 'lint' && existsSync(indexPath) && !readFileSync(indexPath, 'utf8').includes('Made by `node rules-check.mjs --write`');
 if (foreign) problems.push('INDEX.md here was not made by this script, so it was left alone: keep this package in a folder of its own (EXISTING-HARNESS.md)');
 if (mode === 'write' && !foreign) writeFileSync(indexPath, index);
-if (mode === 'check' && !foreign && (!existsSync(indexPath) || readFileSync(indexPath, 'utf8') !== index)) {
+if (mode === 'check' && !foreign && (!existsSync(indexPath) || readFileSync(indexPath, 'utf8').replace(/\r\n/g, '\n') !== index)) {
   problems.push('INDEX.md is out of date: run node rules-check.mjs --write');
 }
 
