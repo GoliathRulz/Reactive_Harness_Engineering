@@ -53,7 +53,9 @@ write({ ...run, result: 'running', suites: [] });
 // Ctrl-C reaches the command too; this process stays to log the end of the run.
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => {});
 const shell = cmd.length === 1 || process.platform === 'win32';
-const r = shell ? spawnSync(cmd.join(' '), { stdio: 'inherit', shell: true }) : spawnSync(cmd[0], cmd.slice(1), { stdio: 'inherit' });
+// Windows needs a shell to find npm.cmd and the like, so each word with a space or a shell sign in it is quoted.
+const quote = (a) => (/^[\w@%+=:,./\\-]+$/.test(a) ? a : `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, '$1$1')}"`);
+const r = shell ? spawnSync(cmd.length === 1 ? cmd[0] : cmd.map(quote).join(' '), { stdio: 'inherit', shell: true }) : spawnSync(cmd[0], cmd.slice(1), { stdio: 'inherit' });
 if (r.error) console.error('run-log: cannot run the command: ' + r.error.message);
 const stopped = Boolean(r.signal) || r.status === 130 || r.status === 143;
 const ok = !r.error && r.status === 0;

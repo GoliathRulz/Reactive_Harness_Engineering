@@ -25,12 +25,13 @@ Read rhe/EXISTING-HARNESS.md and follow it exactly. Keep every agent role I have
 
 First run `node <copy>/rules-package/setup.mjs` from inside your project (`<copy>` is a clone of this repository), or copy
 the `rules-package` folder into your repository as `rhe/`, or ask your agent to. You will be asked at most
-three questions to start, and nothing but the copied folder changes until you say yes.
+three questions to start (two more, on exposure, only if a security gap needs them), and nothing but the copied folder changes until you say yes.
 
 ## For the AI agent: five steps
 
-The ground rules in `START-HERE.md` hold throughout: read only until the owner approves, never print a secret, evidence
-for every claim, a person decides. Where these steps differ from `START-HERE.md`, these win.
+The ground rules in `START-HERE.md` hold throughout: change nothing of the project's until the owner approves (this
+package's own folder, and the records in it, are yours to write), never print a secret, evidence for every claim, a
+person decides. Where these steps differ from `START-HERE.md`, these win.
 
 ### Step 1. Install beside, never on top
 
@@ -55,15 +56,17 @@ only in prose are listed as headings to confirm. Read each role's file once, the
 
 - **Roles.** For each role, the few RHE rules that bear on the job it *already* does, from the table below. Three to
   eight is plenty; a role that needs none gets none.
-- **Rules.** Read `INDEX.md` (one line a rule) against what the project has. Give each rule one status:
+- **Rules.** Read `INDEX.md` (one line a rule) against what the project has, and shortlist: the rules the project
+  clearly holds already, those it differs from, and the gaps that matter most. No need to judge all of them. Statuses:
   - **Yours**: a rule, check or role of theirs already does this. Cite the file and line. Nothing is added, and theirs
-    is the one that counts, even if this package words it differently.
+    is the one that counts, even if this package words it differently. Covered in part? Write **Yours (partly)** and
+    what is missing.
   - **Gap**: nothing holds it. A candidate to offer.
   - **Conflict**: theirs and this package's say different things. Theirs stands until the owner decides. Say which is
     stricter, and list security conflicts first.
   - **Not applicable**: say why.
 
-  Write a row only for Yours, Conflict and Not applicable, and for each gap the owner adopts: the map stays short.
+  Write a row for each rule you shortlisted, and for each gap the owner's answer (adopted, skipped or later).
 
 **Matching rules to roles.** By what the role does, never by its title:
 
@@ -77,19 +80,21 @@ only in prose are listed as headings to confirm. Read each role's file once, the
 | releases or runs the pipeline | P-2, P-3, P-11, S-6, D-1, B-4 | the person who deploys |
 | writes documents or keeps the rules | D-1 to D-5, W-7 | whoever makes the change |
 
-A duty nobody holds is a question for the owner, never a reason to create a role. RHE asks for no "RHE agent".
+Leave out of the rows any rule the owner has put off or skipped. A duty nobody holds is a question for the owner, never a reason to create a role. RHE asks for no "RHE agent".
 
 ### Step 3. Show the owner the map, and ask three things
 
 Lead with what they already do well: how many rules are **Yours**. Then the gaps, ranked by risk, five at most. Ask:
 
 1. **Roles:** "These are your N agent roles. All of them stay. Did I miss one, or list one that is not a role?"
+   Show the rules you matched to each, so that the same yes covers them.
 2. **Gaps:** "These are the gaps I recommend closing first. All, some, or none?"
 3. **Conflicts** (only if there are any): "Here yours and RHE differ. Keep yours (the default), or take the RHE one?"
 
 Do not ask what the project's files already answer (who owns it, where checks run, which accounts need two-factor):
 quote the answer with its file and line in `rhe/DECISIONS.md` and let the owner correct it. Ask the two exposure
-questions (`START-HERE.md`, Round 0) only when a security gap is offered and the files do not settle them. The full
+questions (`START-HERE.md`, Round 0) only when a security gap is offered and the files do not settle them; with no answer, take the stricter one (there is a
+sign-in; it is public) and record it as assumed. The full
 assessment and interview in `START-HERE.md` stay available whenever the owner wants to go deeper.
 
 ### Step 4. Add, one small change at a time
@@ -98,17 +103,27 @@ Each is its own change with its own rollback, in this order. Stop after any of t
 
 1. **The folder and one line.** Commit `rhe/`, and add one line at the end of the entry file the agents read: "Also
    read `rhe/HARNESS-MAP.md`: which RHE rules your role reads, by id; `node rhe/rules-check.mjs --show <id>` prints one.
-   Your role and this project's own rules come first." Where two tools read two entry files, add it to each, unless one is a link or an
+   Before you call a change done, run `node rhe/reactor.mjs` and read any rule it names that you have not read; fix what
+   your own change broke, and report the rest. Your role and this project's own rules come first. The scripts have
+   `--help`: do not read their code." Where two tools read two entry files, add it to each, unless one is a link or an
    import of the other. **Leave the role files alone**; if a tool does not show its agents the entry file, ask the owner before adding
-   that same line at the end of the role's body.
-2. **The adopted gaps,** one at a time, security first. Record each in the map. A gap closed by a check goes in the
-   project's own check command, beside what is there.
-3. **The Reactor, advisory.** Copy `rhe/reactor-seed.json` to `rhe/reactor.json`, set its paths to the project's, and
-   run `node rhe/reactor.mjs` at the end of the check command. It prints and blocks nothing. To hand a step to a role
-   the project has, name it: `"then": { "kind": "READ", "to": "security-reviewer", "text": "..." }`.
-4. **The receipt, when the owner wants it (P-11).** Wrap the check command they already run:
-   `node rhe/run-log.mjs -- <their command>`. Then `node rhe/green-receipt.mjs` says GREEN or RED for that commit. Let
-   it advise first. Making a label or merge wait for GREEN is the owner's decision, after a run has shown GREEN.
+   that same line at the end of the role's body. A role that cannot run commands (only read and search) looks its ids up
+   in `rhe/GENERIC-RULES.md` by searching for `**S-1.`, and whoever hands it the change passes on what the Reactor said.
+2. **The adopted gaps,** one at a time, security first. Adopting a gap means the rule holds from the next change on:
+   record it in the map, and add its id to the row of each role it bears on. It does not mean rewriting code that is
+   already there: list what falls short today, and fix it only as a change of its own that the owner said yes to. A new
+   check that can fail the project's check command needs that yes too.
+3. **The Reactor and the receipt, advisory, when the owner wants them (P-11).** Leave the project's check command as it
+   is and add a new one beside it, for example in `package.json`:
+   `"check": "node rhe/reactor.mjs && node rhe/run-log.mjs -- npm test"`. The Reactor speaks first and blocks nothing;
+   the tests run as before, their exit code unchanged, and the run is logged. Then `node rhe/green-receipt.mjs` says
+   GREEN or RED for that commit. A RED from a fault that was already there is news for the owner, not a failed
+   onboarding. Making a label or merge wait for GREEN is the owner's decision, after a run has shown GREEN.
+4. **The Reactor's own tables, later.** It works from its seed as it ships. When the project wants its own rows, copy
+   `rhe/reactor-seed.json` to `rhe/reactor.json`, add the project's paths to `auth-touched`, `public-route` and
+   `stored-data`, and let the owner write the driving statement. To hand a step to a role the project has, name it:
+   `"then": { "kind": "READ", "to": "security-reviewer", "text": "..." }`. A rule the Reactor names that the owner has
+   not adopted is advice: say what it shows, and leave the decision to them.
 
 ### Step 5. Prove that everything is still there
 
@@ -118,9 +133,10 @@ Before each of those changes is offered for review, and once at the end:
 node rhe/harness-scan.mjs --since <the commit in HARNESS-MAP.md>
 ```
 
-**KEPT** means every role, instruction, rule, skill, hook and gate file that was there still is, and lost nothing.
+**KEPT** means every role, instruction, rule, skill, hook and gate file that was there still is, and lost nothing, and
+every command in `package.json` scripts, a `Makefile` or a `justfile` is still there, whole (it may be wrapped).
 **NOT KEPT** names the file and the line: put it back. If the owner asked for that change, record it in
-`rhe/DECISIONS.md` and pass the file in `--approved`. Paste the verdict in the change. The script proves nothing was
+`rhe/DECISIONS.md` and pass the file in `--approved`. Paste the verdict in the change's description or commit message. The script proves nothing was
 taken away; the reviewer checks that no added line contradicts what was there.
 
 **Done** when the verdict is KEPT, every role has a row the owner agreed to, and the owner has answered every gap

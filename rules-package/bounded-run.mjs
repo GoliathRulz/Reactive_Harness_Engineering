@@ -41,9 +41,15 @@ export const PROCESS_TABLE_PS = "Get-CimInstance Win32_Process | ForEach-Object 
   + "parent = [int]$_.ParentProcessId; name = [string]$_.Name; at = if ($_.CreationDate) { [int64](($_.CreationDate.ToUniversalTime() "
   + "- [datetime]'1970-01-01').TotalMilliseconds) } else { 0 } } } | ConvertTo-Json -Compress";
 
+/** The seconds in ps's elapsed time, [[days-]hours:]minutes:seconds. */
+export function elapsedSeconds(text) {
+  const [days, clock] = text.includes('-') ? text.split('-') : ['0', text];
+  return Number(days) * 86400 + clock.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+}
+
 /**
  * Reads the process table as rows of { id, parent, name, at } (at: start time, ms since 1970), or null when it cannot
- * be read. Windows asks PowerShell; elsewhere `ps` gives whole seconds since each start.
+ * be read. Windows asks PowerShell; elsewhere `ps` gives the time since each start (etime, which macOS has too; etimes is Linux only).
  */
 export function tryProcessTable({ platform = process.platform, now = Date.now, run } = {}) {
   if (platform === 'win32') {
@@ -54,11 +60,11 @@ export function tryProcessTable({ platform = process.platform, now = Date.now, r
       return (Array.isArray(j) ? j : [j]).filter((x) => x && Number.isFinite(x.id));
     } catch { return null; }
   }
-  const r = (run || (() => spawnSync('ps', ['-eo', 'pid=,ppid=,etimes=,comm='], { encoding: 'utf8', timeout: 30000 })))();
+  const r = (run || (() => spawnSync('ps', ['-eo', 'pid=,ppid=,etime=,comm='], { encoding: 'utf8', timeout: 30000 })))();
   if (!r || r.error || r.status !== 0) return null;
   const t = now();
-  return String(r.stdout || '').split('\n').map((l) => l.trim().match(/^(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean)
-    .map((m) => ({ id: Number(m[1]), parent: Number(m[2]), name: m[4], at: t - Number(m[3]) * 1000 }));
+  return String(r.stdout || '').split('\n').map((l) => l.trim().match(/^(\d+)\s+(\d+)\s+([\d:-]+)\s+(.*)$/)).filter(Boolean)
+    .map((m) => ({ id: Number(m[1]), parent: Number(m[2]), name: m[4], at: t - elapsedSeconds(m[3]) * 1000 }));
 }
 
 /** Reads the Windows process table (rows of { id, parent, name, at }); [] when it cannot be read. */
@@ -234,4 +240,4 @@ async function main(argv) {
   process.exit(r.status ?? 1);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === SELF) main(process.argv.slice(2));
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(SELF)) main(process.argv.slice(2));

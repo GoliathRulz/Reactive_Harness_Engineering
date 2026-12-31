@@ -130,8 +130,10 @@ node rules/reactor.mjs --staged                  in a pre-commit hook
 node rules/reactor.mjs --hard conflict-marker    phase 3: that REFUSE row fails the precheck
 ```
 
-**The seed.** Start small and grow one row at a time. This seed (`reactor-seed.json`, the same text) carries three
-rows any line needs, two security rows from the baseline, one that asks the owner when an agent role changes (W-18), and one driving statement for the owner to rewrite in
+**The seed.** Start small and grow one row at a time. This seed (`reactor-seed.json`, the same text) carries the
+rows any line needs (conflict marker, dirty tree, gate change, agent role change), the security rows (keys, environment
+files, sign-in, public routes), four on the work itself (a skipped test, a fixed sleep in a test, a dependency, stored
+data), and one driving statement for the owner to rewrite in
 their words:
 
 ```json
@@ -145,7 +147,7 @@ their words:
     "before-push": {
       "hit": "collect",
       "rows": [
-        { "id": "conflict-marker", "rule": "SEED-1", "when": { "added": "^(<<<<<<<|>>>>>>>)( |$)|^=======$" },
+        { "id": "conflict-marker", "rule": "SEED-1", "when": { "added": "^(<<<<<<<|>>>>>>>)( |$)" },
           "then": { "kind": "REFUSE", "text": "A conflict marker is in an added line: finish the merge first." } },
         { "id": "dirty-tree", "rule": "T-4", "when": { "not": { "fact": "clean" } },
           "then": { "kind": "STEP", "text": "Commit first: a check run on a dirty tree proves no commit." } },
@@ -155,8 +157,22 @@ their words:
           "then": { "kind": "ASK", "text": "An agent role changed: the owner decides what each role is and does." } },
         { "id": "private-key", "rule": "S-1", "when": { "added": "-----BEGIN [A-Z ]*PRIVATE KEY-----" },
           "then": { "kind": "REFUSE", "text": "A private key is in an added line: remove it, and the owner rotates it." } },
-        { "id": "auth-touched", "rule": "A-6", "when": { "any": [ { "changed": "**/auth/**" }, { "changed": "**/session*" } ] },
-          "then": { "kind": "READ", "text": "Sign-in or sessions changed: read sections A, M, C and S, and run the security suites." } }
+        { "id": "secret-value", "rule": "S-1", "when": { "added": "\\b(AKIA|ASIA)[0-9A-Z]{16}\\b|\\bgh[pousr]_[A-Za-z0-9]{36}|\\bgithub_pat_[A-Za-z0-9_]{50}|\\bsk-ant-[A-Za-z0-9_-]{20}|\\bsk_live_[A-Za-z0-9]{20}|\\bxox[abprs]-[A-Za-z0-9-]{20}|\\bAIza[0-9A-Za-z_-]{35}" },
+          "then": { "kind": "REFUSE", "text": "An added line holds what looks like a live key: remove it, and the owner rotates it." } },
+        { "id": "env-file", "rule": "S-1", "when": { "any": [ { "changed": "**/.env" }, { "changed": "**/.env.local" }, { "changed": "**/.env.production" } ] },
+          "then": { "kind": "ASK", "text": "An environment file is in this change: it holds secrets, so keep it out of git. The owner decides if it must stay." } },
+        { "id": "auth-touched", "rule": "A, M, C, S", "when": { "any": [ { "changed": "**/auth/**" }, { "changed": "**/auth.*" }, { "changed": "**/*-auth.*" }, { "changed": "**/*session*" }, { "changed": "**/*login*" }, { "changed": "**/*signin*" }, { "changed": "**/*password*" }, { "changed": "**/*oauth*" }, { "added": "[Pp]assword|bcrypt|argon2|scrypt|\\bjwt\\b|[Ss]et-?[Cc]ookie", "in": ["**/*.js", "**/*.mjs", "**/*.cjs", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.py", "**/*.go", "**/*.java", "**/*.kt", "**/*.rb", "**/*.rs", "**/*.php", "**/*.cs"] } ] },
+          "then": { "kind": "READ", "text": "Sign-in, passwords or sessions changed: read sections A, M, C and S, and run the security suites." } },
+        { "id": "public-route", "rule": "A-1, S-8", "when": { "any": [ { "changed": "**/routes/**" }, { "changed": "**/pages/api/**" }, { "changed": "**/app/api/**" }, { "added": "\\b(app|router|fastify)\\.(get|post|put|patch|delete|all|route)\\(|@\\w+\\.(route|get|post|put|patch|delete)\\(|@(Get|Post|Put|Patch|Delete|Request)Mapping\\b|\\breq(uest)?\\.url\\b", "in": ["**/*.js", "**/*.mjs", "**/*.cjs", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.py", "**/*.go", "**/*.java", "**/*.kt", "**/*.rb", "**/*.rs", "**/*.php", "**/*.cs"] } ] },
+          "then": { "kind": "READ", "text": "A route changed: the server checks access on every request, and what a stranger can reach is bounded." } },
+        { "id": "check-skipped", "rule": "P-7", "when": { "added": "\\b(it|test|describe|context|suite)\\.(skip|only|todo)\\(|\\bx(it|describe)\\(|@pytest\\.mark\\.(skip|xfail)|@unittest\\.skip|\\bt\\.Skip\\(|@(Disabled|Ignore)\\b|#\\[ignore", "in": ["**/*.js", "**/*.mjs", "**/*.cjs", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.py", "**/*.go", "**/*.java", "**/*.kt", "**/*.rb", "**/*.rs", "**/*.php", "**/*.cs"] },
+          "then": { "kind": "ASK", "text": "A test is skipped or narrowed: fix it instead, or the owner agrees, with a second reviewer." } },
+        { "id": "fixed-sleep", "rule": "T-2", "when": { "added": "\\bsleep\\(|\\bwaitForTimeout\\(|\\bsetTimeout\\((resolve|res|r|done)\\b", "in": ["**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/*.test.*", "**/*.spec.*", "**/*_test.*", "**/test_*"] },
+          "then": { "kind": "READ", "text": "A test waits a fixed time: wait for the condition itself, with a deadline." } },
+        { "id": "outside-code", "rule": "W-17, S-5", "when": { "any": [ { "added": "^\\s*\"(?!version\"|node\"|npm\")[@a-z][^\"]*\":\\s*\"([\\^~<>=*]|\\d+\\.|v\\d|latest|npm:|git|https?:|file:|workspace:)", "in": ["**/package.json"] }, { "changed": "**/requirements*.txt" }, { "changed": "**/pyproject.toml" }, { "changed": "**/go.mod" }, { "changed": "**/Cargo.toml" }, { "changed": "**/Gemfile" }, { "changed": "**/pom.xml" }, { "changed": "**/build.gradle*" }, { "changed": "**/composer.json" } ] },
+          "then": { "kind": "READ", "text": "A dependency list changed: for anything new, the owner sees its license first, and its version is pinned." } },
+        { "id": "stored-data", "rule": "B-1", "when": { "any": [ { "changed": "**/migrations/**" }, { "changed": "**/*.sql" }, { "changed": "**/schema.prisma" } ] },
+          "then": { "kind": "READ", "text": "Stored data changed shape: prove an interrupted write, a retry and a rollback lose nothing." } }
       ],
       "otherwise": { "kind": "STEP", "text": "No row matched: read the index lines for the areas this change touches." }
     }
@@ -164,7 +180,8 @@ their words:
 }
 ```
 
-A condition may also be `branch` (a regex), `fact` (a fact that is true), `equals`, `any` or `all`; a row whose
+An `added` condition may take `in`, a list of globs: only those files' lines count. A `rule` may name several ids, or a
+whole area by its letter; the engine ends with the one command that prints them all. A condition may also be `branch` (a regex), `fact` (a fact that is true), `equals`, `any` or `all`; a row whose
 `then` is `{ "case": "<table>" }` hands over to that table, one level deep (header of `reactor.mjs`). Adjust the
 paths to your project. A STEP or READ may carry `"to": "<role>"`, the name of an agent role you already have; the
 engine prints it, and refuses it on an ASK or REFUSE, which are a person's.

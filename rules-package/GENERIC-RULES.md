@@ -11,7 +11,9 @@ project rules with ids of your own. How the rules are filed, indexed and kept le
 
 **How to read this file (and spend fewest tokens).** Do not read it top to bottom for every task. Read the one-line
 index (`INDEX.md`, made by `node rules-check.mjs --write`), pick the areas your task touches, then print only the
-rules you need: `node rules-check.mjs --show P-11 T-4`. Run **Before you call it done** at the end of every task.
+rules you need: `node rules-check.mjs --show P-11 T-4` (an area letter prints that whole area). Not sure which?
+`node rules-check.mjs --find password reset` names the few that answer, and `node reactor.mjs` names the ones your
+change needs. At the end of every task, run **Before you call it done**: `node rules-check.mjs --done` prints it.
 
 **Every rule has the same shape:** an id, the rule in one sentence, why (where it is not obvious), and *Holds it:*
 with a tag: **[check]** a script or test enforces it, **[doc]** only this document and a reviewer hold it, **[none]**
@@ -74,7 +76,8 @@ rule, **should** is a strong default you may depart from with a written reason.
   rules, the lessons and the guides' sections that returns the few that answer, each with its file and line, and reads
   only those lines, not whole files. The search runs offline, with no AI call, no key and no network, so it costs no
   tokens and cannot leak. When the search finds nothing, the agent reads the guide's own index, then the guide.
-  *Holds it:* [doc]; measured by **P-9** (tokens spent finding rules).
+  `rules-check.mjs --find` searches the rules this way. *Holds it:* [doc]; measured by **P-9** (tokens spent finding
+  rules).
 - **W-14. Work that needs a person runs on a contract, and the operator is flagged at once.** What cannot be built
   without a human answer (a goal, a design choice, money, an account, a secret, a production step, anything W-11
   names) gets a contract before any code: the owner's seed in their own words, the contract an agent drafts from it

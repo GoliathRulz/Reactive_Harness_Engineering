@@ -7,6 +7,75 @@ Every entry says, per improvement: **What** changes, **Why**, **Apply** (what to
 undo it), and **Owner decides** (what needs a person). An improvement never removes a check, a rule or a review
 (RHE is additive).
 
+## 1.33.0, 2026-12-31
+
+From an effectiveness run: the same ticket (a password reset and a flaky test) given to AI agents in identical small
+projects, scored by a script, and two agents following `EXISTING-HARNESS.md` on a project with two roles. Agents without
+RHE met 8 of 12 checks; with 1.32.2 and with this version, all 12. Two runs each, one model, so a signal and not a
+benchmark; the checks were drawn from these rules. Nothing here removes a rule or a check.
+
+### I-1.33.0-1. A script run through a link no longer passes in silence (`green-receipt.mjs` and five more)
+
+- **What:** `green-receipt.mjs`, `reactor.mjs`, `bounded-run.mjs`, `scope-skip.mjs`, `housekeep.mjs` and the signing
+  pack's `hybrid-sig.mjs` now run when their path goes through a symbolic link or junction.
+- **Why:** started by such a path, they did nothing and exited 0. A label step that trusts the receipt's exit code read
+  that as GREEN with no run at all, and `bounded-run.mjs` never started the command it was given.
+- **Apply:** replace the scripts. If your checkout or runner folder is a link, check the labels you gave by receipt.
+- **Rollback:** put back the 1.32.2 files.
+- **Owner decides:** nothing new.
+
+### I-1.33.0-2. The Reactor sees the changes that matter (`reactor.mjs`, `reactor-seed.json`)
+
+- **What:** the seed gains rows for live-looking keys (S-1), environment files (S-1), public routes (A-1, S-8), skipped
+  tests (P-7), fixed sleeps in tests (T-2), dependencies (W-17, S-5) and stored data (B-1), and knows sign-in code by
+  its words as well as its folder. An `added` condition may take `in`, the files whose lines count. The Reactor reads
+  files git does not track yet, ends with the one command that prints the rules it named, says when there was no change
+  to read, and ignores the person's own git diff settings. With no `--hard`, tables or facts it cannot read are said and
+  no longer fail the run. A heading underlined with seven `=` is no longer taken for a conflict marker.
+- **Why:** of ten ordinary risky changes in a sample project, the old seed named one and missed nine, and it
+  refused a plain Markdown heading. The new one names all ten.
+- **Apply:** replace both files. If you have your own `reactor.json`, copy in the rows you want from the seed.
+- **Rollback:** put back the 1.32.2 files, or delete a row.
+- **Owner decides:** which rows to keep. All of them advise until you name one in `--hard`.
+
+### I-1.33.0-3. Find the right rules for fewer tokens (`rules-check.mjs --find`, `--done`, `--show S`; W-13)
+
+- **What:** `--find password reset` names the few rules that answer, `--show S` prints a whole area, and `--done` prints
+  the closing checklist. The quick start brings the Reactor along (seven files, not five). The line for your entry file
+  now names the Reactor and the list, and tells agents not to read the scripts' code.
+- **Why:** W-13 asked for a search the package did not ship, the Reactor said "read sections A, M, C and S" with no way
+  to print them, and the closing checklist was in no line an agent reads. In the run, agents with the new line used
+  about 55,000 tokens, against 58,000 with 1.32.2. An earlier draft without "do not read their code" cost 69,000.
+- **Apply:** replace `rules-check.mjs`, then put the line from `START-HERE.md` (or `EXISTING-HARNESS.md`, Step 4) in
+  your entry file.
+- **Rollback:** put back the 1.32.2 file and your old line.
+- **Owner decides:** the wording of your entry file.
+
+### I-1.33.0-4. The guide for an existing harness, corrected by agents that followed it (W-18)
+
+- **What:** adopting a gap means the rule holds from the next change on, and existing code is changed only with its own
+  yes; the check command stays as it is, with a new one beside it; postponed gaps have a place in the map; roles that
+  cannot run commands are covered. `harness-scan.mjs --since` also watches the commands in `package.json`, `Makefile`
+  and `justfile`: one that is dropped or cut is NOT KEPT, one that is wrapped is fine. Beside a map, the Reactor writes
+  `RHE:S-1`, so it is never taken for your own S-1.
+- **Why:** the first agent to follow the guide rewrote product code to close gaps, changed the project's test command,
+  and was told KEPT, because the scan did not look there. After the changes, a second agent left the product code alone and used
+  79,000 tokens, against 113,000.
+- **Apply:** replace `EXISTING-HARNESS.md`, `harness-scan.mjs` and `reactor.mjs`. A finished onboarding needs nothing.
+- **Rollback:** put back the 1.32.2 files.
+- **Owner decides:** nothing new.
+
+### I-1.33.0-5. The scripts hold on macOS and Windows (`bounded-run.mjs`, `run-log.mjs`, `rules-check.mjs`)
+
+- **What:** on macOS a time-limited call ends the helpers its command started (T-3). On Windows `run-log.mjs` keeps an
+  argument with a space whole, and an `INDEX.md` checked out with Windows line endings is no longer called out of date.
+  This package's own tests now run on Linux, Windows and macOS on every pull request.
+- **Why:** the first test runs on those systems found all three. On a Mac the process table could not be read, so
+  helpers were left running (the script said so).
+- **Apply:** replace the three scripts.
+- **Rollback:** put back the 1.32.2 files.
+- **Owner decides:** nothing new.
+
 ## 1.32.2, 2026-12-29
 
 A fix to `clean-code.mjs` for a big repository. Nothing here removes a rule or a check.

@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import os from 'node:os';
-import { treeOf, endTree, runGuarded, runBoundedSync, parseArgs, TIMED_OUT } from '../rules-package/bounded-run.mjs';
+import { elapsedSeconds, treeOf, endTree, runGuarded, runBoundedSync, parseArgs, TIMED_OUT } from '../rules-package/bounded-run.mjs';
 import { orphanConsoles } from '../rules-package/housekeep.mjs';
 
 /** The package's folder, for running the command line. */
@@ -62,6 +62,10 @@ test('for real: a timed-out call and the helper it started are both ended', { sk
   fs.rmSync(dir, { recursive: true, force: true });
   assert.ok(g.timedOut && g.reaped.includes(helper) && !g.error, JSON.stringify(g));
   assert.equal(alive, false);
+});
+
+test('elapsed time from ps, in each of its shapes', () => {
+  assert.deepEqual(['00:07', '02:03', '01:02:03', '2-01:00:00'].map(elapsedSeconds), [7, 123, 3723, 176400]);
 });
 
 test('orphaned console hosts: parent gone or newer, and old enough', () => {

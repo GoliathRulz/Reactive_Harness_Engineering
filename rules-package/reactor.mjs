@@ -19,10 +19,13 @@
 // TABLES: { "drive": [...], "start": ["table", ...], "tables": { "<name>": { "hit": "collect|first|unique",
 //   "rows": [ { "id", "rule", "when": <condition>, "then": { "kind": "STEP|READ|ASK|REFUSE", "text", "to" } |
 //   { "case": "<table>" } } ], "otherwise": { "kind", "text" } } } }
+// "rule" names one rule, or several ("A-1, S-8"), or whole areas ("A, M"). The last line printed is the one command that
+// shows their full text.
 // "to" is optional: the agent role YOU already have that does this STEP or READ, by its own name. The engine only prints
 // it. An ASK or REFUSE takes no "to": a person answers those.
 // A condition is an object; every key in it must hold:
 //   "added": "<regex>"    an added line matches       "changed": "<glob>"   a changed path matches (* ** ?)
+//   "in": ["<glob>", ...] with "added": only lines of these files count, and never this package's own scripts
 //   "branch": "<regex>"   the branch name matches     "fact": "<name>"      that fact is true
 //   "equals": { "<fact>": value }                     "not": <condition>
 //   "always": true        every change
@@ -31,7 +34,7 @@
 // guess). A "case" row hands over to another table, one level deep only. Every table needs an "otherwise".
 //
 // PHASES (RULE-ORGANIZER.md section 7): with no --hard the engine only advises (exit 0: phases 1 and 2). With --hard,
-// only the named REFUSE rows can fail the run, and the engine's own faults (a bad table, a bad regex) stop nothing:
+// only the named REFUSE rows can fail the run. The engine's own faults (a bad table, facts it cannot read) stop nothing:
 // they are printed and the exit code stays 0. People decide everything else: an ASK is never answered by the engine.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +42,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+/** An untracked file over this many bytes is named as changed, but its lines are not read. */
+const MAX_NEW_FILE = 1 << 20;
 const KINDS = new Set(['STEP', 'READ', 'ASK', 'REFUSE']);
 
 /** A glob as a RegExp: ** crosses folders, * and ? do not. */
@@ -95,8 +100,12 @@ export function test(cond, facts) {
     let r;
     if (k === 'added') {
       const re = new RegExp(v);
-      const hit = (facts.added || []).find((a) => re.test(a.text));
-      r = hit ? { ok: true, why: `added line matches /${v}/ at ${hit.file}:${hit.line}` } : { ok: false, why: `no added line matches /${v}/` };
+      const where = cond.in && [].concat(cond.in).map(globRe);
+      const hit = (facts.added || []).find((a) => re.test(a.text) && (!where || (!a.own && where.some((g) => g.test(a.file)))));
+      r = hit ? { ok: true, why: `added line at ${hit.file}:${hit.line} matches /${v.length > 40 ? v.slice(0, 40) + '...' : v}/` } : { ok: false, why: `no added line matches /${v}/` };
+    } else if (k === 'in') {
+      if (cond.added === undefined) throw new Error('"in" needs an "added" beside it');
+      continue;
     } else if (k === 'changed') {
       const re = globRe(v);
       const hit = (facts.changed || []).find((f) => re.test(f));
@@ -170,9 +179,15 @@ export function react(doc, facts, tables) {
 
 /** Facts about the change in a git checkout: changed paths, added lines, branch, clean. */
 export function gitFacts(root, { base = null, staged = false } = {}) {
-  const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const git = (...a) => execFileSync('git', ['-c', 'core.quotepath=false', ...a], { cwd: root, encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   const opt = (...a) => { try { return git(...a); } catch { return ''; } };
-  if (!opt('rev-parse', '--git-dir')) throw new Error('not in a git repository: run it inside your project, or pass --facts');
+  // Paths in a diff are from the top of the repository, so everything is read from there.
+  const top = opt('rev-parse', '--show-toplevel');
+  if (!top) throw new Error('not in a git repository: run it inside your project, or pass --facts');
+  root = top;
+  const mine = path.relative(fs.realpathSync(top), fs.realpathSync(here)).replace(/\\/g, '/');
+  // This package's own scripts name the patterns they look for; a row with "in" does not read them.
+  const own = (f) => Boolean(mine) && !mine.startsWith('..') && f.startsWith(mine + '/') && f.endsWith('.mjs');
   let range, note = null;
   if (staged) range = ['--cached'];
   else {
@@ -181,26 +196,45 @@ export function gitFacts(root, { base = null, staged = false } = {}) {
     range = [mb || 'HEAD'];
     if (!mb) note = (b ? `no common commit with ${b}` : 'no default branch found') + ': only uncommitted changes were read. Pass --base <rev> (in CI, fetch the full history).';
   }
-  const changed = opt('diff', '--name-only', ...range).split('\n').filter(Boolean);
+  // The person's own diff settings (an external diff, other prefixes) must not change what is read.
+  const changed = opt('diff', '--no-ext-diff', '--name-only', '-z', ...range).split('\0').filter(Boolean);
   const added = [];
   let file = null, line = 0;
-  for (const l of opt('diff', '-U0', '--no-color', ...range).split('\n')) {
-    if (l.startsWith('+++ ')) { file = l.slice(4).replace(/^b\//, ''); continue; }
+  for (const l of opt('diff', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', '-U0', '--no-color', ...range).split('\n')) {
+    if (l.startsWith('+++ ')) { file = l.slice(4).replace(/\t$/, '').replace(/^b\//, ''); continue; }
     const h = l.match(/^@@ -\S+ \+(\d+)/);
     if (h) { line = Number(h[1]); continue; }
-    if (l.startsWith('+')) { added.push({ file, line, text: l.slice(1) }); line++; }
+    if (l.startsWith('+')) { added.push({ file, line, text: l.slice(1), ...(own(file) ? { own: true } : {}) }); line++; }
   }
+  // A new file git does not track yet is part of the change too: a key in it is found before it is ever committed.
+  if (!staged) {
+    for (const f of opt('ls-files', '-z', '--others', '--exclude-standard').split('\0').filter(Boolean)) {
+      changed.push(f);
+      let text = '';
+      try { const st = fs.lstatSync(path.join(root, f)); if (st.isFile() && st.size <= MAX_NEW_FILE) text = fs.readFileSync(path.join(root, f), 'utf8'); } catch { /* gone since it was listed */ }
+      if (text.includes('\0')) continue;
+      text.split(/\r?\n/).forEach((t, i) => added.push({ file: f, line: i + 1, text: t, ...(own(f) ? { own: true } : {}) }));
+    }
+  }
+  if (!changed.length && !note) note = staged ? 'nothing is staged, so there was no change to read.' : 'no change to read: HEAD is the base itself. Pass --base <rev> (the commit before your work) to read commits already on it.';
   return { changed, added, branch: opt('rev-parse', '--abbrev-ref', 'HEAD'), clean: !opt('status', '--porcelain'), ...(note ? { note } : {}) };
 }
 
-/** The verdict in plain words. */
-export function say(res, hard = []) {
+/** The verdict in plain words. prefix: 'RHE:' beside a harness that has rule ids of its own (EXISTING-HARNESS.md). */
+export function say(res, hard = [], prefix = '') {
   const lines = [];
-  for (const o of res.outputs) lines.push(`${o.kind.padEnd(6)} ${o.to ? '-> ' + o.to + ': ' : ''}${o.rule ? '[' + o.rule + '] ' : ''}${o.text}  (${o.table}/${o.row}: ${o.why})`);
+  for (const o of res.outputs) lines.push(`${o.kind.padEnd(6)} ${o.to ? '-> ' + o.to + ': ' : ''}${o.rule ? '[' + prefix + o.rule + '] ' : ''}${o.text}  (${o.table}/${o.row}: ${o.why})`);
   for (const f of res.faults) lines.push(`FAULT  ${f} (the engine's own fault: it stops nothing)`);
   const stops = res.outputs.filter((o) => o.kind === 'REFUSE' && hard.includes(o.row));
   if (hard.length) lines.push(stops.length ? `STOPPED by hard row ${stops.map((s) => s.row).join(', ')}` : 'No hard row fired.');
   return lines.join('\n');
+}
+
+/** The one command that prints the full text of every rule the outputs send you to (a STEP says it all itself), or '' when there is none to print. */
+export function readCommand(res, script) {
+  const ids = [...new Set(res.outputs.filter((o) => o.kind !== 'STEP').flatMap((o) => String(o.rule || '').split(/[\s,]+/)))].filter((i) => /^[A-Z][A-Z0-9]*(-\d+)?$/.test(i) && !i.startsWith('SEED-'));
+  const need = ids.filter((i) => !i.includes('-') || !ids.includes(i.split('-')[0]));
+  return need.length ? `Read them in full: node ${script} --show ${need.join(' ')}` : '';
 }
 
 /** The usage at the top of this file, for --help. */
@@ -227,18 +261,21 @@ export function main(argv) {
   }
   const tablesFile = o.tables || ['reactor.json', 'reactor-seed.json'].map((f) => path.join(here, f)).find((f) => fs.existsSync(f));
   let doc, facts;
-  try { doc = JSON.parse(fs.readFileSync(tablesFile, 'utf8')); } catch (err) { console.error('reactor: cannot read the tables: ' + err.message); return o.hard.length ? 0 : 2; }
-  try { facts = o.facts ? JSON.parse(fs.readFileSync(o.facts, 'utf8')) : gitFacts(process.cwd(), o); } catch (err) { console.error('reactor: cannot read the facts: ' + err.message); return o.hard.length ? 0 : 2; }
+  try { doc = JSON.parse(fs.readFileSync(tablesFile, 'utf8')); } catch (err) { console.error('reactor: cannot read the tables, so nothing was checked: ' + err.message); return 0; }
+  try { facts = o.facts ? JSON.parse(fs.readFileSync(o.facts, 'utf8')) : gitFacts(process.cwd(), o); } catch (err) { console.error('reactor: cannot read the facts, so nothing was checked: ' + err.message); return 0; }
   const res = react(doc, facts, o.table);
   const stopped = res.outputs.some((x) => x.kind === 'REFUSE' && o.hard.includes(x.row));
   if (o.log) fs.appendFileSync(o.log, JSON.stringify({ at: new Date().toISOString(), branch: facts.branch, changed: (facts.changed || []).length, outputs: res.outputs.map(({ kind, rule, row, table }) => ({ kind, rule, row, table })), faults: res.faults, hard: o.hard, stopped }) + '\n');
   if (o.json) console.log(JSON.stringify({ ...res, stopped, ...(facts.note ? { note: facts.note } : {}) }, null, 2));
   else {
     if (facts.note) console.log('NOTE   ' + facts.note);
-    console.log(say(res, o.hard));
+    console.log(say(res, o.hard, fs.existsSync(path.join(here, 'HARNESS-MAP.md')) ? 'RHE:' : ''));
+    const script = path.join(here, 'rules-check.mjs');
+    const cmd = fs.existsSync(script) ? readCommand(res, (path.relative(fs.realpathSync(process.cwd()), fs.realpathSync(script)) || script).replace(/\\/g, '/')) : '';
+    if (cmd) console.log(cmd);
     if (o.trace) for (const t of res.trace) console.log(`  ${t.fired ? 'fired' : 'no   '} ${t.table}/${t.row} [${t.rule}]: ${t.why}`);
   }
   return stopped ? 1 : 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) process.exit(main(process.argv.slice(2)));
