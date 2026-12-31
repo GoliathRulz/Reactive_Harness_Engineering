@@ -234,4 +234,4 @@ async function main(argv) {
   process.exit(r.status ?? 1);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === SELF) main(process.argv.slice(2));
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(SELF)) main(process.argv.slice(2));

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // rules/green-receipt.mjs - NO READY LABEL WITHOUT A GREEN RECEIPT FOR THAT EXACT COMMIT (GENERIC-RULES.md P-11).
-// Rules package 1.1.0. Node 18 or newer, no packages. It reads a precheck run log and writes nothing.
+// Node 18 or newer, no packages. It reads a precheck run log and writes nothing.
 //
 // Why: a rule that says "prove it green first" in words is followed by eye. A red line gets read as a pass, a label
 // goes on while the precheck still runs, a known environment red is waved through, and more work is folded in after
 // the pass, so the paid gate is the first to run it all together. This script is that rule as a check.
 //
-//   node rules/green-receipt.mjs --runs <run log>              HEAD of this checkout (it must be clean)
-//   node rules/green-receipt.mjs --runs <run log> --commit <rev>   a pushed head (no checkout needed)
+//   node rules/green-receipt.mjs                    HEAD of this checkout (it must be clean)
+//   node rules/green-receipt.mjs --commit <rev>     a pushed head (no checkout needed)
+//   ... --runs <run log>            another run log (default: .harness/runs.jsonl, where run-log.mjs writes)
 //   ... --base origin/main          the base a changed-files run must have been measured against
 //   ... --accepted <file.json>      owner-accepted environment reds (shape below)
 //   ... --flaky <file.json>         suites flaky on the gate, as ["suite", ...] or { "suites": [...] }
@@ -154,7 +155,7 @@ export function sayReceipt(v, tree) {
   if (v.run) lines.push('run ' + v.run.ref + ' on ' + (v.run.place || 'local') + ', ' + String(v.run.started || '').slice(0, 16).replace('T', ' ') + 'Z, commit ' + String(v.run.git.commit || '').slice(0, 9) + ', ' + modeOf(v.run) + ': ' + (v.run.suites || []).filter((x) => x.r === 'pass').length + ' passed, ' + (v.run.suites || []).filter((x) => x.r === 'kept').length + ' kept');
   for (const r of v.reds) lines.push('  RED   ' + r);
   for (const n of v.notes) lines.push('  note  ' + n);
-  lines.push(v.green ? 'GREEN: this head may take the label (or the push onto its labelled pull request).' : 'RED: do not label, do not push onto a labelled pull request. Fix, then run the preflight again on the new head.');
+  lines.push(v.green ? 'GREEN: this head is ready: it may take the label, the merge or the push onto its labelled pull request.' : 'RED: do not label, do not push onto a labelled pull request. Fix, then run the preflight again on the new head.');
   lines.push(bar);
   return lines.join('\n');
 }
@@ -208,4 +209,4 @@ export function main(argv) {
   return v.green ? 0 : 1;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) process.exit(main(process.argv.slice(2)));

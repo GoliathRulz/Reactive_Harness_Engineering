@@ -42,7 +42,7 @@ test('a project with a harness gets rhe/, and its harness is KEPT', () => {
 test('the quick start, followed as written, ends GREEN', () => {
   const p = project();
   assert.equal(p.setup('--quick').code, 0);
-  assert.equal(fs.readdirSync(path.join(p.dir, 'rules')).length, 6);
+  assert.equal(fs.readdirSync(path.join(p.dir, 'rules')).length, 8);
   assert.equal(p.node('rules/rules-check.mjs', '--check').code, 0);
   p.commit();
   assert.equal(p.node('rules/run-log.mjs', '--', 'node', 'app.js').code, 0);
@@ -80,7 +80,9 @@ test('outside git, setup and the Reactor say so in one line', () => {
   const p = project({}, false);
   assert.match(p.setup().out, /git repository/);
   const r = p.node(path.join(PKG, 'reactor.mjs'));
-  assert.equal(r.code, 2);
+  // Advisory: the engine's own faults stop nothing, but it says that nothing was checked.
+  assert.equal(r.code, 0);
+  assert.match(r.out, /nothing was checked/);
   assert.equal(r.out.trim().split('\n').length, 1, r.out);
 });
 
@@ -102,4 +104,15 @@ test('--help works on every command, and a file of functions says it is one', ()
     assert.match(r.out, new RegExp(`node .*${s}\\.mjs`), s);
   }
   for (const s of ['scope-skip', 'housekeep']) assert.match(p.node(path.join(PKG, s + '.mjs')).out, /not a command/);
+});
+
+test('--find names the rules that answer, --show takes an area, --done prints the closing list', () => {
+  const p = project();
+  const rc = (...a) => p.node(path.join(PKG, 'rules-check.mjs'), ...a);
+  assert.match(rc('--find', 'fixed', 'sleeps').out, /^T-2 /);
+  assert.match(rc('--find', 'dependency', 'license').out, /^W-17 /);
+  assert.equal(rc('--find', 'zzzzqq').code, 1);
+  assert.equal([...rc('--show', 'C').out.matchAll(/^- \*\*C-\d+\./gm)].length, 9);
+  assert.match(rc('--done').out, /^## Before you call it done\n[\s\S]*10\. /);
+  assert.doesNotMatch(rc('--done').out, /## References/);
 });

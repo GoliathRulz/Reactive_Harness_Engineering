@@ -12,6 +12,20 @@ permissions:
   contents: read
 
 jobs:
+  # The package says "any OS": its tests run on each one. bash on Windows too, so tests/*.test.mjs is expanded.
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
+        with:
+          persist-credentials: false
+      - name: Tests
+        shell: bash
+        run: node --test tests/*.test.mjs
   check:
     runs-on: ubuntu-latest
     steps:
@@ -24,5 +38,3 @@ jobs:
         run: node scripts/drift-check.mjs
       - name: Rules lint and index
         run: node rules-package/rules-check.mjs --check
-      - name: Tests
-        run: node --test tests/*.test.mjs

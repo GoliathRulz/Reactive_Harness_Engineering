@@ -3,7 +3,7 @@
 // Node 18 or newer, no packages, any OS. Run it from inside your project, by its path in a copy of this repository:
 //
 //   node <copy>/rules-package/setup.mjs                 the core, in rhe/ if you already have a harness, else in rules/
-//   node <copy>/rules-package/setup.mjs --quick         only the five files of the quick start (START-HERE.md)
+//   node <copy>/rules-package/setup.mjs --quick         only the seven files of the quick start (START-HERE.md)
 //   ... --packs browser-game,linux-host,signing         optional packs too; run again later to add one to an install
 //   ... --to <folder>                                   another folder, from the top of your repository
 //   ... --dry-run                                       say what would be copied, and copy nothing
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { proseRoles, readTree, sorter } from './harness-scan.mjs';
 
 const pkg = path.dirname(fileURLToPath(import.meta.url));
-const QUICK = ['GENERIC-RULES.md', 'rules-check.mjs', 'run-log.mjs', 'green-receipt.mjs', 'VERSION'];
+const QUICK = ['GENERIC-RULES.md', 'rules-check.mjs', 'run-log.mjs', 'green-receipt.mjs', 'reactor.mjs', 'reactor-seed.json', 'VERSION'];
 // INDEX.md is written for what was installed, so it is never copied; this script stays with the copy it came from.
 const NOT_COPIED = new Set(['INDEX.md', 'setup.mjs', 'packs']);
 const packNames = () => fs.readdirSync(path.join(pkg, 'packs')).sort();
@@ -86,7 +86,7 @@ function main(argv) {
   console.log(`${have ? 'Added' : 'Copied'} ${files.length} item(s) into ${to}/ and wrote its INDEX.md. Nothing else in your project was changed.`);
   if (have) return 0;
   if (o.quick) {
-    console.log(`\nNext:\n  1. Add this line to the file your agents read first (CLAUDE.md, AGENTS.md or similar):\n     Read \`${to}/INDEX.md\` before a task; print the rules it touches with \`node ${to}/rules-check.mjs --show <id> <id>\`.` +
+    console.log(`\nNext:\n  1. Add this line to the file your agents read first (CLAUDE.md, AGENTS.md or similar):\n     Read \`${to}/INDEX.md\` before a task; print the rules it touches with \`node ${to}/rules-check.mjs --show <id> <id>\`. Before you call it done, run \`node ${to}/reactor.mjs\` and read any rule it names that you have not read, then \`node ${to}/rules-check.mjs --done\`. The scripts have \`--help\`: do not read their code or the setup guides.` +
       `\n  2. Run your checks through: node ${to}/run-log.mjs -- <your check command>\n  3. Commit, run step 2 again, then: node ${to}/green-receipt.mjs`);
   } else {
     console.log('\nNext, paste this to your AI coding agent:\n' + (harness

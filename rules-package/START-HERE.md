@@ -1,6 +1,6 @@
 # START HERE: analyze this harness, then ask the owner what to fix
 
-Version 1.32.2, 2026-12-29. Project-agnostic.
+Version 1.33.0, 2026-12-31. Project-agnostic.
 
 **Already have agent roles, instructions or rules?** Use [`EXISTING-HARNESS.md`](./EXISTING-HARNESS.md) instead of this
 file. It adds RHE beside what you have, keeps every role, and starts with three questions, not sixteen. Not sure? Run
@@ -9,10 +9,12 @@ file. It adds RHE beside what you have, keeps every role, and starts with three 
 **No time for the full setup?** Take the **quick start** instead (about 15 minutes, no assessment, no interview):
 
 1. From inside your project, run `node <copy>/rules-package/setup.mjs --quick`, where `<copy>` is a clone of this
-   repository. By hand instead: copy `GENERIC-RULES.md`, `rules-check.mjs`, `run-log.mjs`, `green-receipt.mjs` and
-   `VERSION` into `rules/`, then run `node rules/rules-check.mjs --write` to make the index.
+   repository. By hand instead: copy `GENERIC-RULES.md`, `rules-check.mjs`, `run-log.mjs`, `green-receipt.mjs`,
+   `reactor.mjs`, `reactor-seed.json` and `VERSION` into `rules/`, then run `node rules/rules-check.mjs --write` to make the index.
 2. Add one line to the file your agents read first (`CLAUDE.md`, `AGENTS.md` or similar): "Read `rules/INDEX.md`
-   before a task; print the rules it touches with `node rules/rules-check.mjs --show <id> <id>`."
+   before a task; print the rules it touches with `node rules/rules-check.mjs --show <id> <id>`. Before you call it
+   done, run `node rules/reactor.mjs` and read any rule it names that you have not read, then
+   `node rules/rules-check.mjs --done`. The scripts have `--help`: do not read their code or the setup guides."
 3. Add `node rules/rules-check.mjs --check` to your precheck, and run your checks through
    `node rules/run-log.mjs -- <your check command>`. `node rules/green-receipt.mjs` then says GREEN or RED for the
    commit (P-11). Once it has shown GREEN, have your ready label wait for it.
@@ -213,6 +215,8 @@ Turn the assessment and the decisions into an ordered plan of small changes, eac
 ```
 | # | Change | Rules it meets | Risk if skipped | Size (S/M/L) | Needs the owner for |
 ```
+
+In item 3, the entry file's line is the one the quick start gives.
 
 Order: (1) rotate and remove any exposed secret, (2) security gaps (A, M, C, S), what the internet reaches first, (3) the rules layout (entry file,
 rules file, index, `rules-check.mjs` in the precheck), (4) the precheck and the gate (P, T), (5) measurement (P-9),

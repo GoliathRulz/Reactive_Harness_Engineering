@@ -8,7 +8,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { lintTables, react, gitFacts } from '../rules-package/reactor.mjs';
-import { lostValue, lostLine, describeRole } from '../rules-package/harness-scan.mjs';
+import { judgeFile, lostValue, lostLine, describeRole } from '../rules-package/harness-scan.mjs';
 
 const PKG = fileURLToPath(new URL('../rules-package', import.meta.url));
 const REVIEWER = '---\nname: code-reviewer\ndescription: Reviews every change\ntools: Read, Grep\n---\nYou review code.\nBe strict.\n';
@@ -180,4 +180,16 @@ test('run-log wraps a command the project already has, and the receipt judges it
   assert.match(log('--', 'exit 0').out, /proves no commit/);
   p.commit('more');
   assert.equal(green(), 1, 'a dirty run, or a run on an older commit, proves nothing here');
+});
+
+test('a check command may be wrapped or joined by another, never dropped or cut', () => {
+  const pkg = (scripts) => JSON.stringify({ name: 'x', scripts });
+  const was = pkg({ test: 'npm run lint && node --test' });
+  const red = (now) => Boolean(judgeFile('checks', 'package.json', was, now).red);
+  assert.equal(red(pkg({ test: 'npm run lint && node --test', check: 'x' })), false);
+  assert.equal(red(pkg({ test: 'node rhe/run-log.mjs -- "npm run lint && node --test"' })), false);
+  assert.equal(red(pkg({ test: 'node --test' })), true);
+  assert.equal(red(pkg({})), true);
+  assert.ok(judgeFile('checks', 'Makefile', 'test:\n\tnpm test\n', 'test:\n\ttrue\n').red);
+  assert.ok(judgeFile('checks', 'Makefile', 'test:\n\tnpm test\n', 'test:\n\tnode rhe/run-log.mjs -- npm test\n').note);
 });

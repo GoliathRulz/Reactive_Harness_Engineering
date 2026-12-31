@@ -14,6 +14,8 @@
 // with it, so it works before and after a commit.
 //   role files          the same set, the same names, the same settings (front matter); the body may only gain lines.
 //                       A role kept as TOML or JSON holds its settings and words together, so any change to it is red.
+//   check commands      every script in package.json, and every line of a Makefile or justfile, is still there whole; it
+//                       may be wrapped ("npm test" inside "node rhe/run-log.mjs -- npm test"), never dropped or cut.
 //   other harness files Markdown, YAML and the like may only gain lines; JSON may only gain keys and list entries.
 // It proves that nothing was taken away. It cannot judge whether an added line contradicts an old one: a reviewer does.
 import fs from 'node:fs';
@@ -33,9 +35,10 @@ export const PLACES = {
   hooks: ['**/.claude/settings.json', '.codex/config.toml', '.codex/hooks.json', '.cursor/hooks.json', '.github/hooks/*.json',
     '.gemini/settings.json', 'opencode.json', '.mcp.json', '.cursor/mcp.json', '.pre-commit-config.yaml', '.husky/*'],
   gate: ['.github/workflows/*', '.gitlab-ci.yml', 'Jenkinsfile', 'azure-pipelines.yml', '.circleci/**/*', 'bitbucket-pipelines.yml'],
+  checks: ['**/package.json', '**/Makefile', '**/justfile'],
 };
 const TITLES = { role: 'Agent roles', instructions: 'Instruction files', rules: 'Rules and lessons', skills: 'Skills and commands',
-  hooks: 'Hooks, tools and settings', gate: 'The gate (CI)' };
+  hooks: 'Hooks, tools and settings', gate: 'The gate (CI)', checks: 'Files that hold check commands' };
 
 function globRe(glob) {
   let re = '';
@@ -120,6 +123,21 @@ export function lostValue(was, now, at = '') {
   return was === now ? null : at || '(top)';
 }
 
+/** The first check command `was` held that no command in `now` still contains whole, or null when all are there. */
+export function lostCommand(file, was, now) {
+  if (file.endsWith('package.json')) {
+    let a, b;
+    try { a = JSON.parse(was).scripts || {}; } catch { return null; }
+    try { b = JSON.parse(now).scripts || {}; } catch { return 'package.json no longer parses'; }
+    const gone = Object.keys(a).find((k) => !String(b[k] ?? '').includes(String(a[k])));
+    return gone === undefined ? null : `${gone}: ${a[gone]}`;
+  }
+  const lines = (t) => String(t).split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const b = lines(now);
+  const gone = lines(was).find((l) => !b.some((x) => x.includes(l)));
+  return gone === undefined ? null : gone;
+}
+
 /** What changed in one file: { red: "why" } or { note: "what" } or null when it is the same. */
 export function judgeFile(kind, file, was, now) {
   if (was === now) return null;
@@ -129,6 +147,10 @@ export function judgeFile(kind, file, was, now) {
     if (a.front.trim() !== b.front.trim()) return { red: 'the role\'s settings (name, description, tools, model) were changed' };
     const l = lostLine(a.body, b.body);
     return l === null ? { note: 'gained lines; its settings and every line it had are still there' } : { red: `the role lost or reworded a line: "${l.trim().slice(0, 90)}"` };
+  }
+  if (kind === 'checks') {
+    const l = lostCommand(file, was, now);
+    return l === null ? { note: 'changed; every check command it had is still there' } : { red: `lost or changed a check command: "${l.slice(0, 90)}"` };
   }
   if (file.endsWith('.json')) {
     try {
@@ -263,8 +285,8 @@ function main(argv) {
       '| Role | File | Its job today | RHE rules it now also reads | Owner agreed (who, date) |', '|---|---|---|---|---|',
       ...roles.map((r) => `| ${cell(r.name)} | \`${r.file}\` | ${cell(r.job).slice(0, 160)} | | |`),
       ...maybe.map((m) => `| ${cell(m.text)} (is this a role?) | \`${m.at}\` | | | |`), '',
-      '## Rules (one row for each rule that is not simply a gap you adopted)', '',
-      '| RHE rule | Held already by (your file, check or role) | Status (Yours / Adopted / Conflict / Not applicable) | Decision (who, date) |', '|---|---|---|---|', ''].join('\n'));
+      '## Rules (one row for each rule you shortlisted, and for each gap the owner answered)', '',
+      '| RHE rule | Held already by (your file, check or role) | Status (Yours / Yours, partly / Gap: adopted, skipped or later / Conflict / Not applicable) | Decision (who, date) |', '|---|---|---|---|', ''].join('\n'));
     return 0;
   }
   for (const k of Object.keys(PLACES)) {

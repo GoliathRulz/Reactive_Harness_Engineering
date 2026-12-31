@@ -157,6 +157,6 @@ export function orphanConsoles(rows, { now = Date.now(), minAgeMs = 10 * 60000, 
 }
 
 // Run by hand, this file does nothing: say so instead of staying silent.
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   console.log('housekeep.mjs is a set of functions for your own precheck to import; it is not a command. The comments at its top say how (rule R-3).');
 }
